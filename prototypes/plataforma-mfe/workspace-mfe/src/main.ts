@@ -216,7 +216,7 @@ export class App {
  enterEnvironment(e:Env){if(!e.configured)return;this.selectedEnv.set(e);this.go('environment')}
  isAppReady(a: WorkspaceApplication){return !!a.environments[this.selectedEnv()?.id??'']}
  enterApp(a: WorkspaceApplication){if(!this.isAppReady(a))return;this.selectedApp.set(a);this.go('application')}
- enterFeature(f:string){this.featureName.set(f);this.selectedKey.set('');this.keyAuditView.set('events');if(f==='Chaves')this.keysMfeUrl.set(this.buildKeysMfeUrl());this.go('feature')}
+ enterFeature(f:string){this.featureName.set(f);this.selectedKey.set('');this.keyAuditView.set('events');this.go('feature')}
  openAppModal(a?: WorkspaceApplication){this.editingAppId=a?.id??'';this.formName=a?.name??'';this.formDescription=a?.description??'';this.modal.set('app')}
  newEnvironment(){this.editingEnvId='';this.formName='';this.formType='CUSTOM';this.formUrl='';this.formPublisher='';this.modal.set('env')}
  editEnvironment(e:Env){this.editingEnvId=e.id;this.formName=e.name;this.formType=e.type;this.formUrl=e.url??'';this.formPublisher=e.publisher??'';this.modal.set('env')}
