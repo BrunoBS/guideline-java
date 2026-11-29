@@ -91,7 +91,7 @@ export class App {
   const url=new URL('../chaves-mfe/index.html',document.baseURI)
   const env=this.selectedEnv()
   const app=this.selectedApp()
-  const envCode=({dev:'DEV',hml:'HML',prd:'PROD'} as Record<string,string>)[String(env?.type||'').toLowerCase()]||String(env?.id||'DEV').toUpperCase()
+  const envCode=({dev:'DEV',hml:'HML',prd:'PROD'} as Record<string,string>)[String(env?.type||'').toLowerCase()]||({dev:'DEV',hml:'HML',prd:'PROD'} as Record<string,string>)[String(env?.id||'').toLowerCase()]||String(env?.id||'DEV').toUpperCase()
   url.searchParams.set('environment',envCode)
   url.searchParams.set('account',String(this.account()||'Conta Varejo'))
   url.searchParams.set('application',String(app?.name||'Portal Web'))
