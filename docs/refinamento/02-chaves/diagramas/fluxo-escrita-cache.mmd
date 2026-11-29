@@ -1,0 +1,12 @@
+flowchart TD
+    A[Requisicao de escrita] --> B[Validar chave, ambiente e autorizacao]
+    B --> C[Resolver schema e versao]
+    C --> D[Validar valor com JSON Schema]
+    D -->|Invalido| E[Retornar erro sem persistir]
+    D -->|Valido| F[Persistir valor corrente no MySQL]
+    F --> G{Persistencia confirmada?}
+    G -->|Nao| H[Retornar falha]
+    G -->|Sim| I[Atualizar ou invalidar Redis]
+    I --> J{Politica de cache definida?}
+    J -->|Nao| K[Pendente de decisao]
+    J -->|Sim| L[Concluir resposta]

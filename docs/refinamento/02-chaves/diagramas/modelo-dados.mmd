@@ -1,0 +1,43 @@
+erDiagram
+    CONTA ||--o{ CHAVE : possui
+    APLICACAO ||--o{ CHAVE : escopo
+    TIPO_CONFIGURACAO ||--o{ CHAVE : classifica
+    CHAVE ||--o{ CHAVE_VALOR : possui_valores
+    AMBIENTE ||--o{ CHAVE_VALOR : define
+    SCHEMA ||--o{ SCHEMA_VERSION : possui_versoes
+    SCHEMA_VERSION ||--o{ CHAVE_VALOR : valida
+    ORIGEM ||--o{ CHAVE_VALOR : identifica
+    STATUS ||--o{ CHAVE_VALOR : define_estado
+
+    CHAVE {
+        bigint id PK
+        bigint conta_id FK
+        bigint aplicacao_id FK
+        bigint tipo_configuracao_id FK
+        string nome UK
+        string descricao
+    }
+
+    CHAVE_VALOR {
+        bigint id PK
+        bigint chave_id FK
+        bigint ambiente_id FK
+        bigint schema_version_id FK
+        json valor
+        bigint origem_id FK
+        bigint status_id FK
+    }
+
+    SCHEMA {
+        bigint id PK
+        bigint conta_id
+    }
+
+    SCHEMA_VERSION {
+        bigint id PK
+        bigint schema_id FK
+        int versao
+        json json_schema
+    }
+
+    %% Lacuna da proposta V1: CHAVE não mostra a associação ao SCHEMA lógico.
