@@ -1,28 +1,37 @@
 # Refinamento 02 — Chaves
 
-> Status: piloto de apresentação do refinamento. O conteúdo técnico continua sujeito às decisões abertas listadas abaixo.
+> **Versão V2 — regras consolidadas para revisão do time.**
+>
+> A V2 reúne o modelo de identidade global da chave, valores ambientais,
+> JSON Schema, revisão, promoção, auditoria e experiência de edição.
+> O documento histórico V1 é preservado.
 
-Esta pasta organiza o refinamento de Chaves em uma fonte técnica para desenvolvimento, uma visualização para revisão do time, diagramas e um protótipo de interface.
+## Leitura recomendada
 
-## Como usar
+1. Comece pela [apresentação HTML](visualizacao.html), preparada para reunião e revisão com o time.
+2. Use [Regras de Negócio e Modelo V2](regras-negocio-modelo_V2.md) como fonte canônica das regras, invariantes, entidades e fluxos.
+3. Consulte o [refinamento técnico](refinamento-tecnico.md) para persistência JSON, validação, cache, eventos, API e limites da implementação.
+4. Abra os arquivos editáveis em [diagramas](diagramas/):
+   - [modelo de dados](diagramas/modelo-dados.mmd);
+   - [escrita, validação e persistência](diagramas/fluxo-escrita-cache.mmd);
+   - [editor Schema, Formulário e JSON](diagramas/fluxo-editor-json-schema.mmd).
+5. Consulte o [protótipo navegável atual de Chaves](../../../prototypes/plataforma-mfe/chaves-mfe/index.html) para a experiência de interface.
 
-- Comece pela [visão do refinamento](visualizacao.html) para entender objetivo, regras e pontos pendentes.
-- Use [refinamento-tecnico.md](refinamento-tecnico.md) como referência principal para discutir e implementar a proposta.
-- Consulte os diagramas em [diagramas](diagramas/) para os modelos e fluxos.
-- Abra o [protótipo navegável](prototipo/index.html) para avaliar a ideia de interface.
-- O documento histórico [modelo_dados_chaves_V1.md](modelo_dados_chaves_V1.md) foi preservado sem alterações.
+## Fonte de verdade e histórico
 
-## Fonte e vigência
-
-O refinamento técnico reorganiza o conteúdo de V1 e explicita lacunas encontradas durante esta revisão. Ele não confirma que as decisões antigas estejam implementadas ou vigentes. Os itens marcados como decisão aberta precisam ser definidos antes de orientar uma implementação.
-
-Os diagramas em Mermaid e a especificação técnica são fontes revisáveis. A página HTML é uma apresentação de leitura e não deve receber regras exclusivas. O protótipo é ilustrativo e não persiste dados.
+- `regras-negocio-modelo_V2.md` é a fonte canônica das regras funcionais e invariantes consolidados.
+- `refinamento-tecnico.md` complementa a V2 e registra o que ainda exige contrato técnico antes da implementação.
+- `visualizacao.html` é uma apresentação de leitura. Não contém regra exclusiva.
+- Os arquivos Mermaid são fontes editáveis dos diagramas.
+- O protótipo atual está no diretório `prototypes/plataforma-mfe/chaves-mfe`; a antiga tela estática em `prototipo/index.html` é apenas referência histórica e não representa a interface vigente.
+- `modelo_dados_chaves_V1.md` permanece inalterado como histórico, não como fonte vigente.
 
 ## Estrutura
 
-- README.md — índice e instruções de leitura
-- refinamento-tecnico.md — requisitos, regras, decisões e pendências
-- visualizacao.html — resumo navegável para o time
-- diagramas/ — fontes editáveis dos diagramas
-- prototipo/ — prova de conceito visual
-- modelo_dados_chaves_V1.md — versão histórica preservada
+- README.md — índice e orientação de leitura
+- regras-negocio-modelo_V2.md — regras consolidadas, modelo e cenários
+- refinamento-tecnico.md — decisões técnicas, fluxos e pendências de implementação
+- visualizacao.html — apresentação navegável para o time
+- diagramas/ — fontes editáveis
+- modelo_dados_chaves_V1.md — histórico preservado
+- prototipo/index.html — protótipo estático antigo, mantido como histórico
