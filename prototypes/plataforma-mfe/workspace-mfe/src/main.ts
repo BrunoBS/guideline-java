@@ -85,8 +85,8 @@ type WorkspaceApplication = {id:string;name:string;description:string;active:boo
  `,
 })
 export class App {
- constructor(private sanitizer:DomSanitizer){this.keysMfeUrl.set(this.buildKeysMfeUrl())}
- keysMfeUrl=signal<SafeResourceUrl>('' as SafeResourceUrl)
+ constructor(private sanitizer:DomSanitizer){}
+ keysMfeUrl=computed(()=>this.buildKeysMfeUrl())
  private buildKeysMfeUrl():SafeResourceUrl{
   const url=new URL('../chaves-mfe/index.html',document.baseURI)
   const env=this.selectedEnv()
