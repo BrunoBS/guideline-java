@@ -32,10 +32,10 @@ jobs:
           npm ci
           npm run build -- --base-href /guideline-java/schema-renderer/
       - name: Build Workspace MFE
-        working-directory: prototypes/workspace-mfe
+        working-directory: prototypes/plataforma-mfe/workspace-mfe
         run: |
           npm install --no-audit --no-fund
-          npm run build -- --base-href /guideline-java/workspace-mfe/
+          npm run build -- --base-href /guideline-java/plataforma-mfe/workspace-mfe/
       - name: Assemble Pages site
         shell: bash
         run: |
@@ -45,11 +45,18 @@ jobs:
           for name in audit-events audit-mfe tse; do
             cp -a "prototypes/$name" "_site/$name"
           done
-          mkdir -p _site/schema-renderer _site/workspace-mfe
+          mkdir -p _site/schema-renderer _site/plataforma-mfe/workspace-mfe
           cp -a prototypes/schema-renderer/dist/schema-renderer-poc/browser/. _site/schema-renderer/
-          cp -a prototypes/workspace-mfe/dist/workspace-mfe/browser/. _site/workspace-mfe/
+          cp -a prototypes/plataforma-mfe/index.html _site/plataforma-mfe/index.html
+          cp -a prototypes/plataforma-mfe/chaves-mfe _site/plataforma-mfe/chaves-mfe
+          cp -a prototypes/plataforma-mfe/workspace-mfe/dist/workspace-mfe/browser/. _site/plataforma-mfe/workspace-mfe/
           cp _site/schema-renderer/index.html _site/schema-renderer/404.html
-          cp _site/workspace-mfe/index.html _site/workspace-mfe/404.html
+          cp _site/plataforma-mfe/workspace-mfe/index.html _site/plataforma-mfe/workspace-mfe/404.html
+          mkdir -p _site/workspace-mfe
+          cat > _site/workspace-mfe/index.html <<'EOF'
+          <!doctype html>
+          <html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../plataforma-mfe/workspace-mfe/"><meta name="robots" content="noindex"><title>Workspace MFE</title></head><body><p>O Workspace MFE foi movido. <a href="../plataforma-mfe/workspace-mfe/">Abrir nova localização</a>.</p></body></html>
+          EOF
           touch _site/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
