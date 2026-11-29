@@ -178,7 +178,7 @@ export class App {
    let state=this.accountStates.get(name);
    if(!state){
      if(name==='Conta Financeiro'){
-       state={environments:[{id:'dev',name:'Desenvolvimento',type:'DEFAULT',configured:true,url:'https://dev.api.exemplo.com',publisher:'APPCONFIG'},{id:'prd',name:'Produção',type:'DEFAULT',configured:false}],apps:[{id:'payments',name:'API de Pagamentos',description:'Integração financeira',active:true,environments:{}}]};
+       state={environments:[{id:'dev',name:'Desenvolvimento',type:'DEFAULT',configured:true,url:'https://dev.api.exemplo.com',publisher:'APPCONFIG'},{id:'prd',name:'Produção',type:'DEFAULT',configured:true,url:'https://prd.api.exemplo.com',publisher:'APPCONFIG'}],apps:[{id:'payments',name:'API de Pagamentos',description:'Integração financeira',active:true,environments:{prd:true}}]};
      }else if(name==='Conta Demonstração'){
        state={environments:[],apps:[]};
      }else if(name==='Conta Varejo'){
@@ -196,7 +196,7 @@ export class App {
  email='colaborador@empresa.com';accountNameEdit='';accountDescriptionEdit='';formName='';formDescription='';formType='CUSTOM';formUrl='';formPublisher='';editingEnvId='';editingAppId='';editingAppName='';copyFromAccount=false;
  accounts=signal([{name:'Conta Varejo',description:'Plataforma de canais digitais · configuração concluída',restricted:false},{name:'Conta Financeiro',description:'Serviços e integrações · configuração parcial',restricted:false},{name:'Conta Demonstração',description:'Primeiros passos · nenhuma configuração concluída',restricted:false},{name:'Minha Nova Conta',description:'Aguardando aprovação corporativa',restricted:true}]);
  environments=signal<Env[]>([{id:'dev',name:'Desenvolvimento',type:'DEFAULT',configured:true,url:'https://dev.api.exemplo.com',publisher:'APPCONFIG'},{id:'hml',name:'Homologação',type:'DEFAULT',configured:true,url:'https://hml.api.exemplo.com',publisher:'CACHE'},{id:'prd',name:'Produção',type:'DEFAULT',configured:false}]);
- apps=signal<WorkspaceApplication[]>([{id:'portal',name:'Portal Web',description:'Aplicação web corporativa',active:true,environments:{dev:true,hml:true}},{id:'payments',name:'API de Pagamentos',description:'Integração financeira',active:true,environments:{}},{id:'backoffice',name:'Backoffice',description:'Sistema administrativo',active:true,environments:{dev:true}}]);
+ apps=signal<WorkspaceApplication[]>([{id:'portal',name:'Portal Web',description:'Aplicação web corporativa',active:true,environments:{dev:true,hml:true,prd:true}},{id:'payments',name:'API de Pagamentos',description:'Integração financeira',active:true,environments:{}},{id:'backoffice',name:'Backoffice',description:'Sistema administrativo',active:true,environments:{dev:true,prd:true}}]);
  features=[{name:'Chaves',icon:'⚿',description:'Parâmetros e configurações'},{name:'Toggles',icon:'◉',description:'Ativação de funcionalidades'},{name:'Menus',icon:'▤',description:'Estrutura de navegação'},{name:'Rotas',icon:'⇢',description:'Caminhos e destinos'},{name:'Regras',icon:'◇',description:'Regras de negócio'}];
  metrics=[{label:'Ambientes',value:'3'},{label:'Aplicações',value:'12'},{label:'Chaves',value:'1.240'},{label:'Pacotes executados',value:'86'},{label:'Menus',value:'50'},{label:'Itens de menu',value:'500'},{label:'Toggles',value:'73'},{label:'Pacotes pendentes',value:'7'},{label:'Rotas',value:'34'},{label:'Regras',value:'18'},{label:'Pacotes com falha',value:'2'},{label:'Microserviços',value:'9'}];
  metricPages=()=>Math.ceil(this.metrics.length/4);
