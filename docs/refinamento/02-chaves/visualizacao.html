@@ -12,21 +12,19 @@ header p{max-width:760px;color:#cbd5e1;margin-bottom:0}.wrap{max-width:1080px;ma
 nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.25rem}button,a.button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:.55rem .85rem;background:white;color:var(--ink);text-decoration:none;cursor:pointer}
 button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem}
-h1{font-size:2rem;margin:0}h2{font-size:1.25rem;margin-top:0}h3{margin-bottom:.25rem}.muted{color:var(--muted)}.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#e8f0ff;color:#1644a0;font-size:.85rem}
+h1{font-size:2rem;margin:0}h2{font-size:1.25rem;margin-top:0}.muted{color:var(--muted)}.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#e8f0ff;color:#1644a0;font-size:.85rem}
 .alert{background:var(--amber);border:1px solid #f1d27a;border-radius:10px;padding:1rem;margin:1rem 0}
-section[hidden]{display:none}.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-ul{padding-left:1.2rem}.metric{font-size:1.7rem;font-weight:700}a{color:#155eef}
+section[hidden]{display:none}.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}ul{padding-left:1.2rem}a{color:#155eef}
+.diagram{width:100%;height:auto;min-height:150px}.diagram text{font:14px system-ui,sans-serif;fill:#17212b}.diagram .box{fill:#fff;stroke:#8091a5;stroke-width:1.5}.diagram .decision{fill:#fff3cd;stroke:#d9a400;stroke-width:1.5}.diagram .arrow{stroke:#53657a;stroke-width:2;fill:none;marker-end:url(#arrow)}
 :focus-visible{outline:3px solid #84adff;outline-offset:2px}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <span class="badge">PILOTO • PROPOSTA EM REVISÃO</span>
-    <h1>Configurações por chave e ambiente</h1>
-    <p>Uma chave define a identidade lógica da configuração. Cada ambiente mantém seu próprio valor corrente, validado por um schema.</p>
-  </div>
-</header>
+<header><div class="wrap">
+  <span class="badge">PILOTO • PROPOSTA EM REVISÃO</span>
+  <h1>Configurações por chave e ambiente</h1>
+  <p>Uma chave define a identidade lógica da configuração. Cada ambiente mantém seu próprio valor corrente, validado por um schema.</p>
+</div></header>
 <main class="wrap">
   <nav aria-label="Seções do refinamento">
     <button data-view="visao" aria-pressed="true">Visão geral</button>
@@ -35,35 +33,40 @@ ul{padding-left:1.2rem}.metric{font-size:1.7rem;font-weight:700}a{color:#155eef}
   </nav>
   <section id="visao">
     <div class="grid">
-      <article class="card"><h2>Identidade da chave</h2><p>Conta + aplicação + nome identificam a chave. O nome é imutável e segue o formato de grupos minúsculos separados por ponto ou hífen.</p><p class="muted">Exemplo: payment.retry-count</p></article>
+      <article class="card"><h2>Identidade da chave</h2><p>Conta + aplicação + nome identificam a chave. O nome é imutável e usa letras minúsculas, números, ponto e hífen.</p><p class="muted">Exemplo: payment.retry-count</p></article>
       <article class="card"><h2>Valor por ambiente</h2><p>DEV, HML e PRD podem ter valores, versões de schema e status independentes.</p><p class="muted">A proposta permite um valor corrente por chave e ambiente.</p></article>
       <article class="card"><h2>Validação</h2><p>A API valida o valor recebido contra a versão de JSON Schema antes de persistir no MySQL.</p></article>
       <article class="card"><h2>Redis</h2><p>Texto cru no Redis exige decodificação tipada. readTree não interpreta texto sem aspas como JSON.</p></article>
     </div>
+    <article class="card">
+      <h2>Fluxo de escrita proposto</h2>
+      <svg class="diagram" viewBox="0 0 900 180" role="img" aria-labelledby="flowTitle flowDesc">
+        <title id="flowTitle">Fluxo de validação da chave</title><desc id="flowDesc">A API verifica o schema, rejeita valores inválidos ou persiste os válidos. A política de atualização do Redis está pendente.</desc>
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#53657a"/></marker></defs>
+        <rect class="box" x="20" y="60" width="150" height="56" rx="8"/><text x="95" y="93" text-anchor="middle">Requisição da API</text>
+        <rect class="box" x="245" y="60" width="170" height="56" rx="8"/><text x="330" y="84" text-anchor="middle">Validar valor com</text><text x="330" y="103" text-anchor="middle">JSON Schema</text>
+        <rect class="box" x="500" y="60" width="150" height="56" rx="8"/><text x="575" y="93" text-anchor="middle">Persistir no MySQL</text>
+        <rect class="decision" x="725" y="60" width="155" height="56" rx="8"/><text x="802" y="84" text-anchor="middle">Redis: política</text><text x="802" y="103" text-anchor="middle">a definir</text>
+        <path class="arrow" d="M170 88 H238"/><path class="arrow" d="M415 88 H493"/><path class="arrow" d="M650 88 H718"/>
+        <text x="332" y="145" text-anchor="middle" fill="#a33">Se inválido: rejeitar sem persistir</text>
+      </svg>
+      <p class="muted">Veja os arquivos editáveis: <a href="diagramas/modelo-dados.mmd">modelo de dados</a> · <a href="diagramas/fluxo-escrita-cache.mmd">fluxo de escrita e cache</a>.</p>
+    </article>
     <div class="actions">
       <a class="button" href="refinamento-tecnico.md">Abrir refinamento técnico</a>
-      <a class="button" href="diagramas/modelo-dados.mmd">Ver modelo de dados</a>
-      <a class="button" href="diagramas/fluxo-escrita-cache.mmd">Ver fluxo de escrita</a>
-      <a class="button" href="prototipo/index.html">Abrir protótipo</a>
+      <a class="button" href="prototipo/index.html">Abrir protótipo navegável</a>
     </div>
   </section>
-  <section id="regras" hidden>
-    <div class="card"><h2>Regras propostas</h2><ul>
-      <li>Rejeitar nomes que não atendam ao formato definido.</li>
-      <li>Rejeitar duplicidade no escopo conta, aplicação e nome.</li>
-      <li>Impedir mudança da identidade da chave após criação.</li>
-      <li>Validar schema e valor antes de gravar.</li>
-      <li>Preservar o tipo JSON no contrato HTTP.</li>
-      <li>Tratar falhas do cache sem retornar dado corrompido.</li>
-    </ul></div>
-  </section>
+  <section id="regras" hidden><div class="card"><h2>Regras propostas</h2><ul>
+    <li>Rejeitar nomes que não atendam ao formato definido.</li><li>Rejeitar duplicidade no escopo conta, aplicação e nome.</li>
+    <li>Impedir mudança da identidade da chave após criação.</li><li>Validar schema e valor antes de gravar.</li>
+    <li>Preservar o tipo JSON no contrato HTTP.</li><li>Tratar falhas do cache sem retornar dado corrompido.</li>
+  </ul></div></section>
   <section id="pendencias" hidden>
     <div class="alert"><strong>Bloqueios para implementação:</strong> confirmar a associação entre CHAVE e SCHEMA, a regra de versionamento e a política de consistência do Redis.</div>
     <div class="card"><h2>Outras decisões</h2><ul>
-      <li>Histórico de alterações e relação com eventos de auditoria.</li>
-      <li>Transições válidas de status.</li>
-      <li>Tratamento do JSON null e do schema permissivo.</li>
-      <li>Endpoints, autorização e códigos de erro.</li>
+      <li>Histórico de alterações e relação com eventos de auditoria.</li><li>Transições válidas de status.</li>
+      <li>Tratamento do JSON null e do schema permissivo.</li><li>Endpoints, autorização e códigos de erro.</li>
       <li>Métrica e cenário para o objetivo de latência.</li>
     </ul></div>
   </section>
