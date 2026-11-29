@@ -23,7 +23,7 @@
 - `refinamento-tecnico.md` complementa a V2 e registra o que ainda exige contrato técnico antes da implementação.
 - `visualizacao.html` é uma apresentação de leitura. Não contém regra exclusiva.
 - Os arquivos Mermaid são fontes editáveis dos diagramas.
-- O protótipo atual está no diretório `prototypes/plataforma-mfe/chaves-mfe`; a antiga tela estática em `prototipo/index.html` é apenas referência histórica e não representa a interface vigente.
+- O protótipo atual está no diretório `prototypes/plataforma-mfe/chaves-mfe`; a pasta de documentação não mantém uma cópia separada da interface.
 - `modelo_dados_chaves_V1.md` permanece inalterado como histórico, não como fonte vigente.
 
 ## Estrutura
@@ -34,4 +34,3 @@
 - visualizacao.html — apresentação navegável para o time
 - diagramas/ — fontes editáveis
 - modelo_dados_chaves_V1.md — histórico preservado
-- prototipo/index.html — protótipo estático antigo, mantido como histórico
