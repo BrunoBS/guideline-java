@@ -43,3 +43,4 @@
 .audit-summary-grid small{font-size:11px;color:#64748b}
 .audit-summary-grid strong{font-size:14px;color:#192b4d;overflow-wrap:anywhere}
 @media(max-width:650px){.audit-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heading-row>.actions{flex-wrap:wrap}}
+\n/* Integração visual do Chaves MFE dentro do fluxo real do Workspace */\n.keys-mfe-host{padding:18px}.keys-mfe-frame{display:block;width:100%;height:940px;border:0;border-radius:12px;background:#f4f7fb}@media(max-width:650px){.keys-mfe-frame{height:1100px}.keys-mfe-host{padding:12px}}\n
