@@ -1,124 +1,331 @@
 # Refinamento técnico — Chaves
 
-## 1. Estado deste documento
+> **Complemento técnico da versão V2.** As regras de negócio, invariantes e
+> modelo conceitual canônicos estão em
+> [regras-negocio-modelo_V2.md](regras-negocio-modelo_V2.md).
+> Este documento detalha contratos de persistência, validação, UI,
+> auditoria e pontos de integração. O protótipo não é especificação de API.
 
-Este documento reorganiza a proposta registrada em modelo_dados_chaves_V1.md e corrige ambiguidades de redação. Ele não é uma confirmação de implementação. Regras que dependem de decisão estão em **Pontos em aberto** e não devem ser inferidas pelo agente.
+## 1. Contexto técnico
 
-O exemplo de Java da V1 menciona Spring Boot 3.x e Hibernate 6. Trate essas versões como contexto histórico, não como requisito de tecnologia vigente.
+- Banco transacional: MySQL 8.
+- Persistência do valor: coluna nativa `JSON`.
+- Contrato: JSON Schema versionado e armazenado separadamente do valor.
+- Plataforma de execução vigente: Java 25 e Spring Boot 4.1.1, conforme o padrão Golden Platform.
+- Cache: biblioteca `platform-redis`; formato e estratégia de atualização devem respeitar seu contrato vigente.
+- Auditoria: outbox transacional, object storage e fila até o Audit Service, conforme o pipeline compartilhado.
 
-## 2. Objetivo e escopo
+A implementação deve verificar as versões e contratos dos repositórios e
+bibliotecas vigentes antes de fixar dependências, nomes de classes ou
+versões de API.
 
-A feature administra chaves de configuração de uma aplicação e seus valores por ambiente. Uma chave representa a identidade lógica da configuração. O valor operacional pode variar entre ambientes.
+## 2. Contrato de tipos JSON
 
-A proposta inclui:
+O valor HTTP e de domínio é um valor JSON sem envelope obrigatório:
 
-- criar e consultar chaves;
-- validar nome, escopo e contrato de valor;
-- manter um valor corrente por combinação de chave e ambiente;
-- representar valores JSON de tipos diferentes;
-- distribuir valores por Redis.
+| Tipo do schema | JSON de entrada | Representação de domínio |
+|---|---|---|
+| `integer` | `3` | `IntNode` / nó numérico inteiro |
+| `boolean` | `true` | `BooleanNode` |
+| `string` | `"Pagamento seguro"` | `TextNode` |
+| `object` | `{"retry":{"maxAttempts":3}}` | `ObjectNode` |
 
-A proposta não define por completo endpoints, autorização, histórico de alterações, promoção entre ambientes, nem consistência transacional entre banco e cache.
+A aplicação deve preservar o tipo sem transformar tudo em string. Em Java,
+o contrato pode ser expresso como `JsonNode` no request, domínio, entidade
+e resposta. O MySQL interpreta a representação JSON e guarda o valor com o
+tipo correspondente; a definição do schema não deve ser copiada para a
+coluna de valor.
 
-## 3. Conceitos e modelo
+A coluna deve ser `JSON NOT NULL`. O JSON literal `null` é permitido
+somente se a versão do schema o autorizar e se houver decisão explícita de
+produto; os schemas iniciais não incluem `null`.
 
-### Chave
+## 3. Catálogo inicial de JSON Schemas
 
-Identifica a configuração e contém conta, aplicação, tipo de configuração, nome e descrição. O nome segue a regra:
+Cada item representa uma versão demonstrativa publicada no catálogo. As
+restrições de tamanho e domínio podem ser evoluídas por novas versões, sem
+alterar versões já referenciadas.
 
-- formato: letras minúsculas, números, ponto e hífen;
-- expressão: ^[a-z0-9]+([.-][a-z0-9]+)*$;
-- unicidade: conta + aplicação + nome;
-- imutabilidade: nome, conta e aplicação não podem ser alterados após a criação.
+### Número inteiro
 
-Exemplo: payment.retry-count.
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Número inteiro",
+  "type": "integer",
+  "minimum": 0
+}
+~~~
 
-### Valor por ambiente
+### Booleano
 
-Representa o valor corrente da chave em um ambiente. Contém referência à chave, ambiente, versão do schema, valor JSON, origem, status e datas de criação e atualização.
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Booleano",
+  "type": "boolean"
+}
+~~~
 
-A restrição proposta UNIQUE(chave_id, ambiente_id) significa que existe no máximo um registro corrente por ambiente. O histórico de alterações deve ser definido em outro mecanismo; esta restrição, sozinha, não mantém histórico.
+### Texto
 
-### Schema e catálogo
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Texto",
+  "type": "string",
+  "maxLength": 80
+}
+~~~
 
-Toda chave deve ter um contrato de valor. A proposta admite schemas do catálogo global ou schemas customizados da conta. O catálogo de exemplos inclui booleano, texto não vazio, inteiro, número, URI, UUID, enum, array não vazio, objeto estruturado e schema permissivo.
+### Política estruturada
 
-A V1 não define o modelo completo das tabelas de schema, as regras de publicação/versionamento do catálogo ou a associação persistida entre a chave e o schema lógico.
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Política estruturada",
+  "type": "object",
+  "properties": {
+    "retry": {
+      "type": "object",
+      "title": "Tentativas",
+      "properties": {
+        "maxAttempts": {
+          "type": "integer",
+          "title": "Máximo de tentativas",
+          "minimum": 1
+        },
+        "delaySeconds": {
+          "type": "integer",
+          "title": "Intervalo (segundos)",
+          "minimum": 0
+        }
+      },
+      "required": ["maxAttempts", "delaySeconds"],
+      "additionalProperties": false
+    },
+    "fallbackEnabled": {
+      "type": "boolean",
+      "title": "Fallback habilitado"
+    },
+    "message": {
+      "type": "string",
+      "title": "Mensagem",
+      "maxLength": 120
+    }
+  },
+  "required": ["retry", "fallbackEnabled", "message"],
+  "additionalProperties": false
+}
+~~~
 
-## 4. Regras de negócio propostas
+Os schemas escalares são válidos sem `properties`. O renderer gera um único
+controle pelo `type`; para `object`, percorre `properties`, `required`
+e restrições relevantes. Não se deve deduzir a forma do schema pelo tamanho
+ou pelo conteúdo do valor.
 
-1. Rejeitar nome fora do formato definido.
-2. Rejeitar chave duplicada no mesmo escopo de conta e aplicação.
-3. Impedir alteração da identidade da chave depois da criação.
-4. Manter isolados os valores e estados de cada ambiente.
-5. Validar o valor recebido contra a versão de schema selecionada.
-6. Rejeitar uma versão de schema que não pertença ao schema lógico autorizado para a chave.
-7. Persistir o valor como JSON nativo no MySQL.
-8. Retornar valores JSON com seu tipo original: texto, booleano, número, array, objeto ou valor nulo, caso seja permitido pela regra de negócio.
+## 4. Fluxo de criação e alteração
 
-A regra 8 depende da decisão sobre JSON null. A coluna SQL NOT NULL não basta, por si só, para documentar se o valor JSON literal null é aceito.
+### 4.1 Criar chave
 
-## 5. Fluxo de escrita proposto
+1. Validar conta, aplicação e ambiente no contexto autorizado.
+2. Normalizar e validar o nome.
+3. Verificar unicidade global por conta + aplicação + nome.
+4. Resolver o schema do catálogo e sua versão; associar a identidade lógica do schema à chave.
+5. Montar o editor dinâmico a partir do JSON Schema.
+6. Converter o formulário em um `JsonNode`, ou fazer parse do JSON digitado.
+7. Validar o nó contra a versão selecionada.
+8. Na mesma unidade transacional, inserir CHAVE, CHAVE_VALOR e evento/outbox aplicável.
+9. Confirmar a persistência e devolver o resultado com JSON tipado.
 
-1. Receber a chave, o ambiente, a versão do schema e o valor.
-2. Validar escopo, existência e autorização da chave e do ambiente.
-3. Confirmar que a versão pertence ao schema associado à chave.
-4. Validar o valor com o JSON Schema.
-5. Em caso de erro, não persistir a alteração e retornar erro de validação compreensível.
-6. Em caso de sucesso, gravar o valor corrente no banco dentro da transação.
-7. Atualizar ou invalidar o cache segundo uma política ainda a definir.
+O valor inicial pertence ao ambiente selecionado. Não propagar criação
+automaticamente para DEV, HML ou PROD.
 
-O passo 7 não deve ser implementado como se fosse atômico com a transação do MySQL sem uma decisão explícita de consistência e recuperação.
+### 4.2 Adicionar valor em outro ambiente
 
-## 6. Leitura e codificação do cache
+1. Resolver a chave global e confirmar que ainda não há valor para o ambiente.
+2. Resolver uma versão ativa do mesmo schema lógico associado à chave.
+3. Validar o valor e inserir CHAVE_VALOR para aquele ambiente.
+4. Não alterar outros valores ambientais.
 
-A V1 propõe gravar texto no Redis sem aspas externas, e outros tipos como JSON serializado. Isso exige decodificação consciente do tipo: readTree sobre texto cru como Minha String não é JSON válido.
+### 4.3 Editar valor
 
-Comportamento coerente com a proposta:
+1. Buscar valor e `schema_version_id`.
+2. Carregar a definição JSON Schema versionada.
+3. Inicializar o formulário e a aba JSON com o mesmo `JsonNode`.
+4. Em edição por JSON, fazer parse a cada alteração válida e validar o schema.
+5. Em edição por formulário, reconstruir o `JsonNode` preservando booleano, inteiro, string e objeto.
+6. Recusar a gravação quando houver erro de parse, tipo ou schema.
+7. Atualizar JSON, revisão, timestamp e evento na transação.
+8. Publicar a mudança para cache somente pelo mecanismo acordado após commit.
 
-- texto: armazenar texto cru e reconstruir um TextNode com o tipo conhecido pelo schema;
-- booleano, número, array e objeto: armazenar JSON serializado e reconstruir com o parser JSON;
-- valor nulo: só aceitar após decisão explícita e definir uma representação inequívoca;
-- erro de parsing ou tipo incompatível: tratar como falha de cache e não devolver valor silenciosamente corrompido.
+### 4.4 Renomear
 
-Não assumir que o cache contém informação suficiente para recuperar o tipo. A forma de obter o tipo e o comportamento em cache miss precisam ser decididos.
+O comando de renomeação é global, exige todos os valores ambientais
+desativados, verifica unicidade do novo nome e persiste a alteração e
+auditoria juntas. A interface mostra aviso de impacto global e solicita
+confirmação antes de liberar o campo.
 
-## 7. Persistência e contratos HTTP
+## 5. Editor JSON Schema / Formulário
 
-A proposta de V1 usa MySQL com coluna JSON e representa o valor Java como JsonNode. O DTO HTTP também expõe um JsonNode para manter o tipo JSON na resposta.
+A interface deve separar três documentos:
 
-O DDL e os exemplos Java históricos estão em modelo_dados_chaves_V1.md. Antes de reutilizá-los, conferir a decisão sobre a chave estrangeira lógica do schema e as versões tecnológicas vigentes.
+| Elemento | Conteúdo |
+|---|---|
+| Schema JSON | Contrato selecionado; botão **Visualizar esquema** abre sua definição. |
+| Formulário | Campos editáveis ou somente leitura gerados pelo schema. |
+| JSON do valor | Representação completa do valor; não inclui o schema como envelope. |
 
-## 8. Critérios de aceite propostos
+Comportamento obrigatório:
 
-- [ ] Nome válido aceita apenas letras minúsculas, números, ponto e hífen nos grupos definidos.
-- [ ] Nome inválido retorna erro de validação sem persistir.
-- [ ] Duplicidade de conta + aplicação + nome é rejeitada pelo banco e pela API.
-- [ ] A identidade da chave não pode ser alterada após a criação.
-- [ ] Cada chave pode ter valores independentes por ambiente.
-- [ ] Uma versão de schema incompatível com o schema autorizado é rejeitada.
-- [ ] Valor incompatível com JSON Schema é rejeitado sem alteração parcial no banco.
-- [ ] Resposta HTTP preserva o tipo JSON original.
-- [ ] Texto cru do Redis é reconstruído como texto sem tentar parseá-lo como JSON.
-- [ ] Falha de cache não produz resposta com valor incorreto.
-- [ ] O objetivo de latência é mensurável somente depois de definir percentil, escopo, carga e ambiente de medição.
+- Formulário e JSON editam o mesmo estado.
+- JSON escalar é mostrado como literal JSON: `3`, `true` ou `"texto"`.
+- JSON estruturado é mostrado como objeto completo com propriedades.
+- JSON válido, mas incompatível com o schema, não preenche/salva como válido.
+- JSON válido e compatível atualiza os controles do formulário.
+- Formulário editado atualiza a representação JSON tipada.
+- A visualização de valor é somente leitura e usa as abas Formulário e JSON.
+- O grid usa link **Visualizar valor** em vez de truncar JSON ou escolher por quantidade de caracteres.
+- A visualização do identificador técnico ocorre nos detalhes, não como coluna do grid.
 
-## 9. Pontos em aberto antes da implementação
+O protótipo atual cobre `integer`, `boolean`, `string` e `object` com
+propriedades, required, additionalProperties, minimum e maxLength. Ele é
+uma demonstração do fluxo, não prova compatibilidade universal com todos
+os vocabulários e recursos do JSON Schema. Para produção, adotar validador
+com suporte à versão de JSON Schema aprovada e documentar a compatibilidade
+do renderer com os recursos permitidos pelo catálogo.
 
-1. Associação do schema: a V1 exige schema por chave, mas a tabela CHAVE não contém schema_id. Definir se CHAVE armazena schema_id ou se a associação é feita por outra entidade.
-2. Versionamento: definir se o schema_version_id do valor corrente pode mudar por ambiente, e como a promoção altera essa referência.
-3. Histórico: confirmar se CHAVE_VALOR guarda apenas estado corrente e se o histórico completo fica no Audit Service.
-4. Cache: definir tipo disponível na leitura, chave Redis, cache miss, atualização/invalidação, TTL e recuperação após falha.
-5. Transação: definir como evitar cache desatualizado se a persistência no MySQL for concluída e a operação no Redis falhar.
-6. Estados: definir valores válidos e transições de status, incluindo publicação, desativação e reativação.
-7. Schema permissivo e null: decidir se JSON null é aceito e o que o schema permissivo permite.
-8. Catálogo: definir propriedade, escopo global, nomes, versionamento e seed inicial dos schemas.
-9. API: definir endpoints, campos obrigatórios, códigos de erro e autorização por conta, aplicação e ambiente.
-10. Desempenho: substituir “abaixo de 5 ms” por um SLO com percentil, cenário cache hit/miss, volume, região e ambiente de teste.
+## 6. Persistência e consistência
 
-## 10. Referências
+### Tabelas conceituais
 
-- Proposta histórica: modelo_dados_chaves_V1.md
-- Modelo de dados: diagramas/modelo-dados.mmd
-- Escrita e cache: diagramas/fluxo-escrita-cache.mmd
-- Protótipo de interface: prototipo/index.html
+~~~text
+CHAVE
+  id, identifier, account_id, application_id,
+  configuration_type_id, schema_id, name, description,
+  created_at, updated_at
+
+CHAVE_VALOR
+  id, identifier, key_id, environment_id, schema_version_id,
+  value JSON, status_id, origin_id, revision,
+  created_at, updated_at
+
+SCHEMA
+  id, identifier, account_id nullable, code, name, lifecycle
+
+SCHEMA_VERSION
+  id, identifier, schema_id, version, json_schema JSON,
+  lifecycle, created_at
+~~~
+
+Restrições mínimas:
+
+~~~sql
+UNIQUE (account_id, application_id, name)
+UNIQUE (key_id, environment_id)
+UNIQUE (schema_id, version)
+~~~
+
+As relações de conta, aplicação e ambiente pertencentes a outros serviços
+são validadas usando seus contratos e views autorizados. Não criar FK
+cross-service por conveniência.
+
+### Unidade de trabalho
+
+- A gravação do valor, revisão e evento de outbox relacionado deve compartilhar a transação local.
+- Não afirmar atomicidade entre MySQL e Redis.
+- Depois do commit, a atualização do cache segue o padrão de biblioteca e a política de recuperação escolhida.
+- Em erro de gravação, manter valor e revisão anteriores.
+
+## 7. Revisão, operação e auditoria
+
+- Revisão é específica de chave + ambiente; cada alteração persistida a incrementa.
+- A promoção leva o conteúdo elegível e revisão de origem para destino.
+- A operação do motor agrupa eventos de feature e rollback.
+- Eventos de início e conclusão da operação pertencem ao motor, não à Feature Chaves.
+- O evento de feature identifica operação quando integrado à promoção/rollback.
+- Snapshot é produzido para os eventos que precisam reconstrução histórica; não presumir snapshot para todos.
+- Rollback restaura/exclui estado de negócio conforme a ação original e emite eventos de reversão; não remove fisicamente o histórico de auditoria.
+- Estado atual de valor: ativo, inativo ou em quarentena; transições e ações devem ser registradas.
+- Quarentena em todos os ambientes habilita remoção física pelo processo de retenção diário definido pelo ciclo de vida.
+
+## 8. Cache Redis
+
+A especificação anterior descrevia uma mistura de texto cru e JSON serializado
+sem contrato suficiente para reconstruir os tipos em todas as leituras. Esta
+V2 exige preservar o valor JSON tipado, mas não inventa a chave física ou o
+fluxo de atualização.
+
+Antes da implementação, fechar:
+
+- chave lógica e namespace Redis do consumidor;
+- se a cache mantém valor, schema/version, status e revisão juntos ou em entradas relacionadas;
+- política de cache miss e fallback;
+- TTL e invalidar/atualizar no fluxo de edição e promoção;
+- recuperação após falha entre commit no MySQL e publicação no Redis;
+- comportamento de conteúdo incompatível ou desserialização inválida.
+
+A implementação deve usar a biblioteca Redis da plataforma, sem prefixação
+manual duplicada e sem resposta com valor silenciosamente corrompido.
+
+## 9. API e autorização
+
+A API deve validar o contexto conta + aplicação + ambiente a partir das
+identidades autorizadas e dos contratos existentes da plataforma. Os
+endpoints, nomes de DTOs, idempotência, paginação, códigos HTTP e política
+de autorização detalhada ainda precisam ser definidos no refinamento de
+contratos da feature.
+
+Requisitos do contrato:
+
+- representar `value` como JSON, não como string contendo JSON;
+- informar identidade/versão do schema necessária para validar o valor;
+- preservar os tipos JSON na resposta;
+- rejeitar nome duplicado e valor incompatível com erro estável e acionável;
+- não expor conteúdo de valores fora do escopo autorizado.
+
+## 10. Observabilidade e falhas
+
+Registrar erros de validação sem incluir valores sensíveis em logs. Usar os
+campos de contexto de observabilidade Golden (serviço, conta, aplicação,
+ambiente, correlationId e usuário quando disponível). Eventos de falha
+devem distinguir erro de parse, incompatibilidade de schema, conflito de
+revisão e falha de persistência/cache.
+
+O log não deve gravar o corpo completo do JSON, tokens ou segredos. Registrar
+schema/version, identificador da chave e caminho de validação quando isso
+não expuser dado sensível.
+
+## 11. Critérios técnicos de aceite
+
+- [ ] JSON escalar e objeto persistem em coluna JSON, preservando o tipo.
+- [ ] JSON Schema é mantido separado do valor e versionado.
+- [ ] API e domínio usam representação JSON polimórfica sem coerção geral para string.
+- [ ] Uma versão incompatível com o schema lógico da chave é rejeitada.
+- [ ] Edição válida sincroniza formulário e JSON nos dois sentidos.
+- [ ] Erro de parse/schema não grava nem avança revisão.
+- [ ] Evento de outbox e valor gravam na mesma transação local.
+- [ ] Promoção e rollback carregam o identificador da operação nos eventos da feature.
+- [ ] Cache preserva tipos e tem política de recuperação explícita antes de produção.
+- [ ] Logs e erros não expõem o conteúdo integral do valor.
+- [ ] Compatibilidade do validador e subconjunto suportado pelo renderer estão documentados.
+
+## 12. Pendências para o refinamento de implementação
+
+1. Definir contrato HTTP, autorização e códigos de erro.
+2. Fechar estratégia Redis, TTL e recuperação após inconsistência.
+3. Fechar API administrativa de catálogo e publicação de versões do schema.
+4. Fechar política de conflito de revisão no ambiente destino durante promoção.
+5. Formalizar retenção e momento da remoção após quarentena.
+6. Definir SLO de leitura/escrita com percentil, carga, cache hit/miss e ambiente.
+7. Validar a versão exata da biblioteca JSON Schema para Java 25 / Spring Boot 4 antes de selecionar dependência.
+
+## 13. Referências
+
+- [Regras de negócio e modelo V2](regras-negocio-modelo_V2.md)
+- [Apresentação HTML](visualizacao.html)
+- [Diagrama de dados](diagramas/modelo-dados.mmd)
+- [Fluxo de escrita e cache](diagramas/fluxo-escrita-cache.mmd)
+- [Fluxo do editor de JSON Schema](diagramas/fluxo-editor-json-schema.mmd)
+- [Protótipo atual](../../../prototypes/plataforma-mfe/chaves-mfe/index.html)
+- [Histórico V1](modelo_dados_chaves_V1.md)
