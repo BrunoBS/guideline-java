@@ -47,7 +47,6 @@ const valueSchemas={
  text:{label:'Texto',default:'Compra segura',schema:{$schema:'https://json-schema.org/draft/2020-12/schema',title:'Texto',type:'string',maxLength:80}},
  policy:{label:'Política estruturada',default:{retry:{maxAttempts:3,delaySeconds:10},fallbackEnabled:true,message:'Pagamento seguro'},schema:{$schema:'https://json-schema.org/draft/2020-12/schema',title:'Política estruturada',type:'object',properties:{retry:{type:'object',title:'Tentativas',properties:{maxAttempts:{type:'integer',title:'Máximo de tentativas',minimum:1},delaySeconds:{type:'integer',title:'Intervalo (segundos)',minimum:0}},required:['maxAttempts','delaySeconds'],additionalProperties:false},fallbackEnabled:{type:'boolean',title:'Fallback habilitado'},message:{type:'string',title:'Mensagem',maxLength:120}},required:['retry','fallbackEnabled','message'],additionalProperties:false}}
 };
-};
 let editorState=null, viewerState=null;
 function inferSchema(k,v){if(v?.schemaId&&valueSchemas[v.schemaId])return v.schemaId;if(k?.schemaId&&valueSchemas[k.schemaId])return k.schemaId;const raw=v?.value??'';if(k?.type==='Booleano')return'boolean';if(k?.type==='Número')return'number';if(k?.type==='JSON')return'policy';if(raw==='true'||raw==='false')return'boolean';if(raw!==''&&!isNaN(Number(raw)))return'number';return'text'}
 function parseSchemaValue(raw,sid){try{return JSON.parse(String(raw))}catch(e){if(sid==='text')return String(raw);throw e}}
