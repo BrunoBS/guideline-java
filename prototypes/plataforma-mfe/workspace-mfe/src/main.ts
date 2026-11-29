@@ -85,6 +85,18 @@ type WorkspaceApplication = {id:string;name:string;description:string;active:boo
  `,
 })
 export class App {
+ constructor(private sanitizer:DomSanitizer){this.keysMfeUrl.set(this.buildKeysMfeUrl())}
+ keysMfeUrl=signal<SafeResourceUrl>('' as SafeResourceUrl)
+ private buildKeysMfeUrl():SafeResourceUrl{
+  const url=new URL('../chaves-mfe/index.html',document.baseURI)
+  const env=this.selectedEnv()
+  const app=this.selectedApp()
+  const envCode=({dev:'DEV',hml:'HML',prd:'PROD'} as Record<string,string>)[String(env?.type||'').toLowerCase()]||String(env?.id||'DEV').toUpperCase()
+  url.searchParams.set('environment',envCode)
+  url.searchParams.set('account',String(this.account()||'Conta Varejo'))
+  url.searchParams.set('application',String(app?.name||'Portal Web'))
+  return this.sanitizer.bypassSecurityTrustResourceUrl(url.toString())
+ }
  toggleSearch=signal('');toggleType=signal('');togglePage=signal(0);expandedToggleEvent=signal('');
  toggleEvents=[
  {id:'EV-TG-001',type:'CRIADA',resource:'checkout.new-flow',environment:'DEV',revision:1,date:'07/11/2026 09:15',actor:'Ana',operation:''},
