@@ -1,0 +1,13 @@
+flowchart TD
+    A[Selecionar JSON Schema] --> B[Visualizar esquema]
+    A --> C{Tipo do schema}
+    C -->|integer boolean string| D[Renderizar controle escalar]
+    C -->|object| E[Ler properties e restricoes]
+    E --> F[Renderizar formulario estruturado]
+    D --> G[Formulario e JSON editam o mesmo valor]
+    F --> G
+    G --> H[Serializar valor JSON tipado]
+    H --> I[Parse e validar no JSON Schema]
+    I -->|Valido| J[Atualizar formulario e JSON]
+    I -->|Invalido| K[Mostrar erro e bloquear salvamento]
+    J --> L[Persistir coluna JSON]
