@@ -1,0 +1,9 @@
+flowchart TD
+ A[Consultar painel e configurações] --> B[Comparar lista recebida]
+ B --> C[Consultar reservas das novas chaves]
+ C --> D{Conflito?}
+ D -->|Sim| E[Informar painel proprietário]
+ D -->|Não| F[Transação: criar novas, remover antigas, atualizar mantidas e revisão]
+ F --> G{Condições satisfeitas?}
+ G -->|Sim| H[Confirmar]
+ G -->|Não| I[Cancelar integralmente]
