@@ -1,0 +1,8 @@
+flowchart LR
+ A[API de Chaves] --> B[Publicador cliente]
+ B --> R[(Redis cliente)]
+ E[Serviço emergencial] --> R
+ E --> D[(DynamoDB local)]
+ E --> Q[Mensageria]
+ Q --> U[Audit Service]
+ R --> C[Aplicação cliente]
