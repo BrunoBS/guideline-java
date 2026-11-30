@@ -84,7 +84,7 @@ footer{border-top:1px solid var(--line);padding:18px 20px;color:var(--muted);fon
 
 <section class="panel" id="schema" hidden>
   <h2 class="section-title">Schema JSON define o formulário</h2>
-  <p class="muted">Os quatro formatos iniciais são JSON Schemas. Para tipos escalares, o schema usa type e gera um campo simples. Para object, properties descreve os campos estruturados.</p>
+  <p class="muted">Os seis formatos iniciais são JSON Schemas. Para tipos escalares, o schema usa type e gera um campo simples. Para object, properties descreve os campos estruturados.</p>
   <div class="schema-grid">
     <article class="schema-card"><h3>Número inteiro</h3><pre>{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -100,6 +100,18 @@ footer{border-top:1px solid var(--line);padding:18px 20px;color:var(--muted);fon
   "type": "string",
   "maxLength": 80
 }</pre><p class="example">Valor JSON: <code>"Pagamento seguro"</code>. O texto é string JSON, não texto serializado de outro objeto.</p></article>
+    <article class="schema-card"><h3>UUID</h3><pre>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "string",
+  "format": "uuid",
+  "maxLength": 36
+}</pre><p class="example">Valor JSON: <code>"f81d4fae-7dec-11d0-a765-00a0c91e6bf6"</code>. O formulário mostra um campo de texto e valida o formato UUID.</p></article>
+    <article class="schema-card"><h3>E-mail</h3><pre>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "string",
+  "format": "email",
+  "maxLength": 254
+}</pre><p class="example">Valor JSON: <code>"bruno@example.com"</code>. A validação verifica sintaxe; não consulta existência nem entrega.</p></article>
     <article class="schema-card"><h3>Política estruturada</h3><pre>{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
