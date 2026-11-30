@@ -1,0 +1,31 @@
+erDiagram
+ PANEL ||--o{ CONFIGURATION : possui
+ CONFIGURATION ||--|| OWNERSHIP : reserva
+ PANEL {
+ string PK
+ string SK
+ string panelId
+ string accountId
+ string applicationId
+ string environmentId
+ string name
+ string description
+ string status
+ int revision
+ }
+ CONFIGURATION {
+ string PK
+ string SK
+ string keyId
+ string keyName
+ json schema
+ json activationValue
+ json deactivationValue
+ }
+ OWNERSHIP {
+ string PK
+ string SK
+ string panelId
+ string keyId
+ string createdAt
+ }
