@@ -78,13 +78,15 @@ e origem pertencem ao registro da chave naquele ambiente.
 
 ### 4.3 Schemas e formatos
 
-Toda definição de formato é um **JSON Schema**, inclusive para valores simples. Para o catálogo inicial do refinamento, os quatro formatos são:
+Toda definição de formato é um **JSON Schema**, inclusive para valores simples. Para o catálogo inicial do refinamento, os seis formatos são:
 
 | Formato | JSON Schema base | Exemplo de valor JSON |
 |---|---|---|
 | Número inteiro | `{"type":"integer"}` | `3` |
 | Booleano | `{"type":"boolean"}` | `true` |
 | Texto | `{"type":"string"}` | `"Pagamento seguro"` |
+| UUID | `{"type":"string","format":"uuid"}` | `"f81d4fae-7dec-11d0-a765-00a0c91e6bf6"` |
+| E-mail | `{"type":"string","format":"email"}` | `"bruno@example.com"` |
 | Política estruturada | `{"type":"object","properties":{...}}` | `{"retry":{"maxAttempts":3},"fallbackEnabled":true}` |
 
 1. `CHAVE` referencia uma identidade lógica de schema; cada valor ambiental referencia uma versão desse schema.
@@ -93,7 +95,7 @@ Toda definição de formato é um **JSON Schema**, inclusive para valores simple
 4. O schema é metadado do contrato. Ele não é embutido dentro do valor salvo.
 5. Schemas escalares usam `type` sem `properties`. O formulário mostra um campo simples para integer, boolean e string.
 6. Schemas do tipo object descrevem os campos em `properties`; o formulário é construído recursivamente a partir dessas propriedades e restrições.
-7. O protótipo inicial apresenta os quatro formatos acima. A criação de schemas arbitrários pelo usuário não faz parte deste escopo.
+7. Os seis schemas iniciais usam type e, para UUID/e-mail, format. A validação do protótipo confere o formato informado; e-mail é verificado sintaticamente, sem consultar existência ou entrega. A criação de schemas arbitrários pelo usuário não faz parte deste escopo.
 
 ### 4.4 Formulário, JSON e visualização
 
@@ -106,7 +108,8 @@ Toda definição de formato é um **JSON Schema**, inclusive para valores simple
 7. JSON válido e compatível atualiza o formulário, que fica preenchido com os dados interpretados.
 8. JSON inválido ou incompatível mostra o erro e não pode ser salvo.
 9. Ao editar o formulário, a aba JSON reflete a representação JSON tipada equivalente.
-10. Não se infere schema pelo comprimento do valor nem pelo conteúdo digitado; o schema selecionado é a fonte do tipo e das regras.
+10. Os formatos UUID e e-mail validam a sintaxe da string; não confirmam a existência de um UUID em outro sistema nem a entrega do e-mail.
+11. Não se infere schema pelo comprimento do valor nem pelo conteúdo digitado; o schema selecionado é a fonte do tipo e das regras.
 
 ### 4.5 Tipagem e persistência
 
@@ -118,7 +121,7 @@ Toda definição de formato é um **JSON Schema**, inclusive para valores simple
    - objeto `{"retry":{"maxAttempts":3}}`.
 3. A representação enviada pela aplicação é serializada em JSON e interpretada pelo banco; isso não converte todos os tipos em texto.
 4. O schema e sua versão ficam armazenados separadamente em `SCHEMA` e `SCHEMA_VERSION`.
-5. O valor JSON `null` só é aceito se o schema da versão permitir explicitamente. Os quatro schemas iniciais não permitem null.
+5. O valor JSON `null` só é aceito se o schema da versão permitir explicitamente. Os seis schemas iniciais não permitem null.
 6. A validação do schema ocorre antes da persistência. Falha de parse ou validação não altera o valor corrente.
 
 ### 4.6 Status, revisão e remoção
@@ -250,6 +253,7 @@ Invariantes para qualquer projeção de cache:
 - [ ] **Visualizar esquema** mostra o schema JSON; **Visualizar valor** mostra formulário e JSON.
 - [ ] JSON escalar mantém número, booleano ou string; objeto mantém propriedades e tipos.
 - [ ] JSON inválido ou fora do schema não é persistido.
+- [ ] UUID e e-mail passam somente quando respeitam o formato textual esperado.
 - [ ] A edição em formulário e JSON mantém sincronização bidirecional.
 - [ ] Revisão/status de um ambiente não altera outro ambiente.
 - [ ] Promoção e rollback são agrupados por operação e auditados.
