@@ -78,6 +78,30 @@ alterar versões já referenciadas.
 }
 ~~~
 
+### UUID
+
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UUID",
+  "type": "string",
+  "format": "uuid",
+  "maxLength": 36
+}
+~~~
+
+### E-mail
+
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-mail",
+  "type": "string",
+  "format": "email",
+  "maxLength": 254
+}
+~~~
+
 ### Política estruturada
 
 ~~~json
@@ -188,8 +212,9 @@ Comportamento obrigatório:
 - O grid usa link **Visualizar valor** em vez de truncar JSON ou escolher por quantidade de caracteres.
 - A visualização do identificador técnico ocorre nos detalhes, não como coluna do grid.
 
-O protótipo atual cobre `integer`, `boolean`, `string` e `object` com
-propriedades, required, additionalProperties, minimum e maxLength. Ele é
+O protótipo atual cobre `integer`, `boolean`, `string` (incluindo os formatos
+UUID e e-mail) e `object` com propriedades, required, additionalProperties,
+minimum, maxLength e os formatos `uuid` e `email`. Ele é
 uma demonstração do fluxo, não prova compatibilidade universal com todos
 os vocabulários e recursos do JSON Schema. Para produção, adotar validador
 com suporte à versão de JSON Schema aprovada e documentar a compatibilidade
@@ -299,6 +324,7 @@ não expuser dado sensível.
 ## 11. Critérios técnicos de aceite
 
 - [ ] JSON escalar e objeto persistem em coluna JSON, preservando o tipo.
+- [ ] As strings UUID e e-mail são validadas por formato antes de persistir.
 - [ ] JSON Schema é mantido separado do valor e versionado.
 - [ ] API e domínio usam representação JSON polimórfica sem coerção geral para string.
 - [ ] Uma versão incompatível com o schema lógico da chave é rejeitada.
