@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172f55">
+<meta name="description" content="Regras, estados e fluxos do Painel do Pânico e da Contingência Individual.">
+<title>Regras e fluxos · Painel do Pânico</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172943;background:#f3f6fa;--ink:#172943;--muted:#718198;--line:#dfe7f0;--blue:#245cbd;--soft:#edf3fc;--paper:#fff}*{box-sizing:border-box}body{margin:0;line-height:1.55}a{color:#1e57ad}a:focus-visible{outline:3px solid #7eaaff;outline-offset:3px}.hero{background:linear-gradient(125deg,#102747,#245cbd);color:#fff;padding:27px max(20px,calc((100vw - 1160px)/2))}.hero .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b8d0ff;font-weight:850}.hero h1{margin:8px 0;font-size:clamp(27px,4vw,42px);line-height:1.15}.hero p{max-width:850px;margin:0;color:#deebff}.top{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.button{display:inline-block;padding:8px 12px;border:1px solid #ffffff70;border-radius:9px;color:#fff;text-decoration:none;font-weight:750;font-size:13px}.button:hover{background:#ffffff18}main{max-width:1160px;margin:auto;padding:22px 20px 55px}.notice{background:#fff8e8;border:1px solid #f1d9a6;color:#64470c;padding:13px 16px;border-radius:12px;margin-bottom:22px}.section{margin:30px 0}.section h2{font-size:23px;margin:0 0 10px;letter-spacing:-.02em}.section>p{color:var(--muted);margin:0 0 15px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 9px 22px #10233d09}.card .tag{display:inline-block;color:#1e4c94;background:var(--soft);font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:4px 8px;margin-bottom:8px}.card h3{font-size:16px;line-height:1.32;margin:0 0 7px}.card p{font-size:13px;color:#53657d;margin:0}.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 13px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#edf2f8;color:#324761;font-size:11px;text-transform:uppercase;letter-spacing:.05em}tr:last-child td{border-bottom:0}.diagram{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;overflow:auto}.mermaid{min-width:680px;text-align:center}.note{font-size:12px;color:var(--muted);margin:9px 0 0}.subheading{margin:18px 0 8px;font-size:16px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:999px;color:#475d78;font-size:12px}.example{background:#eaf6f0;border:1px solid #c7e5d7;border-radius:12px;padding:14px 16px;color:#254c3d}.example ol{margin:8px 0 0;padding-left:20px}.footer{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:12px}@media(max-width:650px){main{padding:15px 12px 38px}.hero{padding:22px 15px}.diagram{padding:9px}.mermaid{min-width:620px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head>
+<body>
+<header class="hero"><div class="top"><a class="button" href="./index.html">← Voltar ao protótipo</a><a class="button" href="https://github.com/BrunoBS/guideline-java/blob/main/docs/refinamento/03-painel-do-panico/regras-e-fluxos-apresentacao.md">Abrir versão Markdown</a></div><span class="eyebrow">Documentação funcional · para apresentação</span><h1>Painel do Pânico e Contingência</h1><p>Regras de operação, estados e fluxos do usuário. Os diagramas mostram o que muda em cada etapa e como os valores coexistem em cache.</p></header>
+<main>
+<div class="notice"><strong>Protótipo demonstrativo.</strong> Os dados são fictícios e ficam no navegador. Painel e Contingência atuam sobre chaves existentes. O usuário informa o valor exato esperado pela chave; não há schema para determinar ou validar o valor.</div>
+<section class="section"><h2>Regras do Painel do Pânico</h2><p>Um painel agrupa chaves de uma jornada e aplica os valores informados pelo operador.</p><div class="cards">
+<article class="card"><span class="tag">Escopo</span><h3>Contexto obrigatório</h3><p>Cada ação ocorre dentro de conta, aplicação e ambiente. O UUID identifica a chave; o nome é informativo.</p></article>
+<article class="card"><span class="tag">Configuração</span><h3>Valores exatos</h3><p>Cada chave tem valor de ativação e desativação informados pelo usuário.</p></article>
+<article class="card"><span class="tag">Exclusividade</span><h3>Uma chave, um painel</h3><p>A chave pertence a no máximo um painel no mesmo contexto. A reserva continua depois de encerrar a intervenção.</p></article>
+<article class="card"><span class="tag">Criação e edição</span><h3>Sem gravação parcial</h3><p>Conflitos identificam o painel proprietário. Edição, inclusão e remoção são aplicadas em conjunto e usam revisão contra concorrência.</p></article>
+<article class="card"><span class="tag">Intervenção</span><h3>Iniciar não publica</h3><p>Iniciar abre o contexto operacional. O cache não muda até ativar ou desativar o painel.</p></article>
+<article class="card"><span class="tag">Ativar e desativar</span><h3>Publica os valores do painel</h3><p>Ativar aplica valores de ativação. Desativar aplica valores de desativação e mantém a intervenção aberta.</p></article>
+<article class="card"><span class="tag">Encerramento</span><h3>Remove só o pânico</h3><p>Encerrar remove valores de pânico daquele painel. Preserva valor oficial e contingência individual.</p></article>
+<article class="card"><span class="tag">Ações da grade</span><h3>Ação conforme estado</h3><p>Detalhe e menu mostram Iniciar ou Encerrar conforme o estado, em qualquer filtro. O Liga/desliga só funciona durante intervenção aberta.</p></article>
+</div><h3 class="subheading">Estado da informação por etapa</h3><div class="table-wrap"><table><thead><tr><th>Ação</th><th>Intervenção</th><th>Painel</th><th>Efeito em cache</th></tr></thead><tbody>
+<tr><td>Painel criado</td><td>Fechada</td><td>Desativado</td><td>Sem alteração.</td></tr><tr><td>Iniciar intervenção</td><td>Aberta</td><td>Desativado</td><td>Sem alteração.</td></tr><tr><td>Ativar painel</td><td>Aberta</td><td>Ativado</td><td>Publica valores de ativação na camada de pânico.</td></tr><tr><td>Desativar painel</td><td>Aberta</td><td>Desativado</td><td>Publica valores de desativação; mantém pânico.</td></tr><tr><td>Encerrar intervenção</td><td>Fechada</td><td>Estado independente</td><td>Remove pânico do painel; preserva oficial e contingência.</td></tr>
+</tbody></table></div><p class="note">Sequência válida: criar painel → iniciar intervenção → ativar/desativar → encerrar. Ativação exige intervenção aberta. Desativar e encerrar são ações diferentes.</p></section>
+<section class="section"><h2>Fluxo completo do Painel do Pânico</h2><p>Da seleção do contexto à aplicação dos valores e ao encerramento da intervenção.</p><div class="diagram"><pre class="mermaid">flowchart TD
+  A["Selecionar conta, aplicação e ambiente"] --> B["Criar painel"]
+  B --> C["Informar nome e descrição"]
+  C --> D["Selecionar chaves existentes por UUID"]
+  D --> E["Informar valores exatos de ativação e desativação"]
+  E --> F{"Chaves livres e revisão válida?"}
+  F -- "Conflito" --> G["Informar painel proprietário"]
+  G --> D
+  F -- "Sim" --> H["Salvar painel e reservas em conjunto"]
+  H --> I["Painel criado; cache sem mudança"]
+  I --> J["Iniciar intervenção"]
+  J --> K["Intervenção aberta; cache sem mudança"]
+  K --> L["Ativar painel"]
+  L --> M["Publicar valores de ativação"]
+  M --> N["Aplicação resolve valor efetivo"]
+  N --> O["Desativar painel"]
+  O --> P["Publicar valores de desativação; intervenção segue aberta"]
+  P --> Q["Encerrar intervenção"]
+  Q --> R["Remover somente pânico deste painel"]
+  R --> S["Preservar oficial e contingência"]</pre></div></section>
+<section class="section"><h2>Regras da Contingência Individual</h2><p>Uma intervenção por chave, independente do Painel do Pânico.</p><div class="cards">
+<article class="card"><span class="tag">Escopo</span><h3>Filtrar e consultar</h3><p>Selecionar conta, aplicação e ambiente. A lista mostra chaves disponíveis em cache nesse contexto.</p></article>
+<article class="card"><span class="tag">Uma chave</span><h3>Publicação individual</h3><p>Escolher uma chave existente, conferir UUID, nome e valor observado, e informar o valor exato a publicar.</p></article>
+<article class="card"><span class="tag">Independente</span><h3>Não muda o oficial</h3><p>A contingência altera somente sua própria camada. Não altera configuração oficial nem cria estado ativo persistente.</p></article>
+<article class="card"><span class="tag">Sem expiração</span><h3>Sem expiração automática</h3><p>Não há expiração automática definida. O valor sai quando o publicador aplica novo valor oficial para a mesma chave.</p></article>
+<article class="card"><span class="tag">Histórico</span><h3>Registrar publicação</h3><p>Criar evento local e encaminhar auditoria de forma assíncrona. O histórico registra eventos, não estado ativo.</p></article>
+<article class="card"><span class="tag">Publicação oficial</span><h3>Limpeza por chave</h3><p>Ao aplicar valor oficial para a mesma chave, remover só sua contingência. Preservar pânico e contingências de outras chaves.</p></article>
+</div></section>
+<section class="section"><h2>Fluxo completo da Contingência</h2><p>O usuário escolhe uma chave disponível, informa o valor exato e confirma. A configuração oficial segue seu próprio fluxo.</p><div class="diagram"><pre class="mermaid">flowchart TD
+  A["Selecionar conta, aplicação e ambiente"] --> B["Consultar chaves disponíveis em cache"]
+  B --> C["Escolher uma chave existente"]
+  C --> D["Conferir UUID, nome e valor observado"]
+  D --> E["Informar valor exato"]
+  E --> F{"Confirmar publicação?"}
+  F -- "Cancelar" --> G["Descartar edição; cache sem mudança"]
+  F -- "Confirmar" --> H["Publicar contingência desta chave"]
+  H --> I["Resolver valor efetivo por prioridade"]
+  H --> J["Registrar evento local"]
+  J --> K["Encaminhar auditoria sem bloquear"]
+  L["Publicador aplica oficial da mesma chave"] --> M["Atualizar oficial e remover só esta contingência"]
+  M --> N["Preservar pânico e outras contingências"]</pre></div></section>
+<section class="section"><h2>Prioridade dos valores em cache</h2><p>Usar presença, não truthiness. false, zero, texto vazio e null podem ser valores presentes.</p><div class="diagram"><pre class="mermaid">flowchart LR
+  A["Contingência presente?"] -- "Sim" --> B["Usar contingência"]
+  A -- "Não" --> C["Pânico presente?"]
+  C -- "Sim" --> D["Usar Painel do Pânico"]
+  C -- "Não" --> E["Oficial presente?"]
+  E -- "Sim" --> F["Usar valor oficial"]
+  E -- "Não" --> G["Sem valor em cache"]</pre></div>
+<h3 class="subheading">Exemplo para a mesma chave</h3><div class="example"><ol><li>Oficial vale 100.</li><li>O Painel publica 200; efetivo 200.</li><li>A Contingência publica 300; efetivo 300.</li><li>Nova publicação oficial grava 400 e remove esta Contingência. Pânico 200 continua efetivo.</li><li>Encerrar intervenção remove pânico; oficial 400 passa a ser efetivo.</li></ol></div></section>
+<section class="section"><h2>Gaps que permanecem</h2><div class="cards">
+<article class="card"><span class="tag">Estados</span><h3>Nomes e persistência</h3><p>Fechar nomes finais e como guardar as transições da intervenção e do painel.</p></article>
+<article class="card"><span class="tag">Edição</span><h3>Intervenção aberta</h3><p>Validar se edição e exclusão ficam bloqueadas até encerrar.</p></article>
+<article class="card"><span class="tag">Escala</span><h3>Limite de chaves</h3><p>Definir limite por ação coletiva e caminho acima dele sem gravação parcial.</p></article>
+<article class="card"><span class="tag">Falhas</span><h3>Retry e retomada</h3><p>Definir idempotência, retomada e reconciliação em falhas parciais ou repetição.</p></article>
+<article class="card"><span class="tag">Ordenação</span><h3>Publicação antiga</h3><p>Evitar que publicação oficial antiga ou repetida remova contingência mais recente.</p></article>
+<article class="card"><span class="tag">Disponibilidade</span><h3>Perda do cache</h3><p>Definir persistência, alta disponibilidade e recuperação. Não restaurar intervenções sem decisão.</p></article>
+<article class="card"><span class="tag">Histórico</span><h3>Contrato e proteção</h3><p>Definir eventos, correlação, filtros, retenção, permissões e proteção de valores sensíveis.</p></article>
+<article class="card"><span class="tag">Consulta</span><h3>Listagem de chaves</h3><p>Definir como localizar chaves disponíveis em cache com segurança e desempenho.</p></article>
+<article class="card"><span class="tag">Resiliência</span><h3>Distribuição física</h3><p>A camada emergencial lógica é separada da oficial e divide Painel e Contingência por namespace. Falta definir a distribuição pelos cinco grupos.</p></article>
+<article class="card"><span class="tag">Acesso</span><h3>Autorização e observabilidade</h3><p>Fechar permissões por contexto/ação, trilha de acesso, alertas e métricas.</p></article>
+</div></section>
+<section class="section"><h2>Resumo da resolução</h2><div class="chips"><span class="chip">Contingência → Pânico → Oficial</span><span class="chip">Atuar só em chaves existentes</span><span class="chip">Valor exato informado pelo usuário</span><span class="chip">Encerrar remove somente pânico do painel</span><span class="chip">Publicação oficial remove contingência da mesma chave</span></div></section>
+<footer class="footer">Documentação do protótipo · revisão funcional para apresentação · <a href="./index.html">voltar à demonstração</a></footer>
+</main>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:"neutral",securityLevel:"strict",flowchart:{curve:"basis",htmlLabels:false}})}</script>
+</body></html>
