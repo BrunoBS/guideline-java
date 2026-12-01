@@ -95,9 +95,11 @@ Uma escrita individual deve validar schema local, contexto, autorização e esta
 
 Script atômico no publicador cliente: conferir revisão/sequência oficial, gravar configuration e remover somente contingency para o mesmo UUID. Não remover panic. Publicação antiga ou duplicada não pode remover contingência mais recente; o protocolo de sequência ainda não foi definido. API de Chaves não acessa esse Redis.
 
-### Acionar, desativar, encerrar
+### Iniciar intervenção, ativar/desativar painel e encerrar
 
-Para acionamento, gravar N activation values na região panic, com identidade do painel. Desativar jornada grava N deactivation values na mesma região. Encerrar remove exclusivamente panic keys do painel e preserva contingency/configuration. A ação coletiva N não é transação DynamoDB+Redis. Definir operação durável, idempotência por chave, retries, progresso, compensação e reconciliação. Falha parcial precisa ser observável e retomável sem duplicar resultados.
+Iniciar intervenção abre o contexto operacional do painel e não escreve no Redis. Ativar painel, com intervenção aberta, grava N `activationValue` na camada panic. Desativar painel grava N `deactivationValue` na mesma camada e mantém a intervenção aberta e as sobrescritas. Encerrar intervenção remove exclusivamente as panic keys do painel e fecha a intervenção, preservando contingency/configuration. A ativação do painel e a intervenção são estados independentes; contingência individual não altera nenhum deles.
+
+A ação coletiva N não é transação DynamoDB+Redis. Definir operação durável, idempotência por chave, retries, progresso, compensação e reconciliação. Falha parcial precisa ser observável e retomável sem duplicar resultados. Registrar separadamente eventos de início, ativação, desativação e encerramento. Persistência/representação dos dois estados no item PANEL ainda precisa de contrato.
 
 ## 9. Histórico e entrega de eventos
 
@@ -136,7 +138,7 @@ Os nomes de erros, status HTTP, timeout, backoff, circuit breaker, DLQ e limites
 ## 11. Segurança e observabilidade
 
 - Autorizar por conta, aplicação, ambiente e ação. Revalidar no servidor, não apenas na interface.
-- Exigir confirmação explícita de acionamento e encerramento; registrar actor e correlationId.
+- Exigir confirmação explícita ao iniciar a intervenção, ativar/desativar o painel e encerrar; registrar actor e correlationId.
 - Tratar valores/schema como potencialmente sensíveis. Aplicar mascaramento antes de log e limitar leitura de histórico.
 - Medir sucesso/falha/latência por operação, painel e grupo sem expor valores em labels.
 - Alertar ownership órfão, revision conflict, falha de outbox, publicação parcial, fila acumulada e divergência de cache.
@@ -144,7 +146,7 @@ Os nomes de erros, status HTTP, timeout, backoff, circuit breaker, DLQ e limites
 
 ## 12. Pendências de validação
 
-1. Máquina de estados e nomes finais das três ações; política de intervenção ativa.
+1. Persistência dos estados independentes da intervenção e da ativação do painel; política de edição durante intervenção ativa.
 2. Fonte e versionamento local de schema; suporte de formatos e `format-assertion`.
 3. GSI de painel e índices de histórico segundo tráfego esperado.
 4. Limite N e estratégia para operações acima do limite de TransactWriteItems.

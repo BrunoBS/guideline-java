@@ -15,11 +15,14 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 | Termo | Significado |
 |---|---|
 | Configuração oficial | Valor publicado pela API de Chaves e aplicado no Redis do cliente pelo publicador cliente. |
-| Panic | Sobrescrita de emergência criada pelo acionamento de um Painel do Pânico. |
+| Panic | Sobrescrita de emergência gravada quando o painel é ativado ou desativado durante uma intervenção. |
 | Contingência | Sobrescrita de emergência individual para uma chave. |
 | Valor efetivo | Primeiro valor presente na ordem contingência, panic, oficial. Presença é diferente de truthiness. |
 | Ownership | Reserva persistente que impede a mesma chave de pertencer a mais de um painel no mesmo escopo. Não é lock temporário. |
-| Encerrar intervenção | Remover apenas sobrescritas panic pertencentes ao próprio painel que executou a intervenção. |
+| Iniciar intervenção | Abrir a intervenção do painel. Não altera valores no cache emergencial. |
+| Ativar painel | Publicar `activationValue` para cada chave do painel na camada panic. Requer intervenção aberta. |
+| Desativar painel | Publicar `deactivationValue` para cada chave do painel na camada panic. Mantém a intervenção aberta. |
+| Encerrar intervenção | Fechar a intervenção e remover apenas as sobrescritas panic pertencentes ao próprio painel. |
 
 ## 3. Regras consolidadas no refinamento
 
@@ -36,7 +39,7 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 ### 3.2 Painel e configurações
 
 1. Um painel agrupa uma ou mais configurações de chave para uma jornada.
-2. O painel possui nome, descrição, identificador, revisão e estado operacional. Os estados e transições finais ainda precisam de validação.
+2. O painel possui nome, descrição, identificador, revisão e estado da intervenção. O estado de ativação do painel é independente do estado da intervenção.
 3. Cada configuração referencia uma chave por UUID e guarda seu nome como informação de leitura.
 4. Para cada configuração, `activationValue` e `deactivationValue` são valores JSON tipados e válidos para o schema associado. Eles não se limitam a booleanos.
 5. O contrato de validação é JSON Schema Draft 2020-12. O escopo inclui números, booleanos, textos, objetos, arrays, UUID, e-mail e outros formatos suportados pelo validador escolhido.
@@ -46,19 +49,21 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 ### 3.3 Exclusividade da chave
 
 1. Uma chave pode pertencer a no máximo um painel por conta, aplicação e ambiente.
-2. A exclusividade persiste independentemente do estado operacional do painel. Desativar o painel não libera ownership.
+2. A exclusividade persiste independentemente dos estados da intervenção e do painel. Desativar o painel não libera ownership.
 3. O conflito de criação ou edição identifica o nome do painel proprietário, quando a leitura de metadados estiver disponível.
 4. Ao editar, ownership do próprio painel não é conflito. Uma configuração local ausente com ownership próprio é inconsistência de dados e deve interromper a gravação com erro explícito.
 5. Ao remover uma configuração, excluir sua configuração e seu ownership na mesma transação, com condição de que o painel atual ainda seja proprietário.
 
-### 3.4 Acionamento e resolução da intervenção
+### 3.4 Intervenção, ativação do painel e resolução de cache
 
-1. Acionar o painel publica `activationValue` para cada chave na região lógica panic.
-2. A ação de desativar a jornada publica `deactivationValue` para cada chave. Isso não encerra a intervenção.
-3. Ao resolver o incidente e encerrar a intervenção, remover somente as sobrescritas panic criadas por aquele painel.
-4. O painel só remove as próprias sobrescritas. Uma publicação oficial nunca remove uma sobrescrita panic.
-5. O encerramento preserva configuração oficial e contingência individual.
-6. A resolução de cache usa a ordem de presença: contingência > panic > configuração oficial. Ausência em todas as regiões resulta em cache miss.
+1. Iniciar a intervenção abre o contexto operacional do painel. Essa ação, por si só, não altera valores no Redis.
+2. Com a intervenção aberta, o operador pode ativar ou desativar o painel. Essa ação é independente da contingência individual.
+3. Ativar o painel publica `activationValue` para cada chave na região lógica panic.
+4. Desativar o painel publica `deactivationValue` para cada chave na mesma região panic. A intervenção continua aberta e as sobrescritas permanecem.
+5. Encerrar a intervenção fecha o contexto e remove somente as sobrescritas panic criadas por aquele painel, mesmo que o painel esteja ativado ou desativado.
+6. O painel só remove as próprias sobrescritas. Uma publicação oficial nunca remove uma sobrescrita panic.
+7. O encerramento preserva configuração oficial e contingência individual.
+8. A resolução de cache usa a ordem de presença: contingência > panic > configuração oficial. Ausência em todas as regiões resulta em cache miss.
 
 ### 3.5 Contingência individual
 
@@ -78,7 +83,7 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 2. Tabela separada para histórico é uma proposta técnica.
 3. Consultas necessárias: conta, aplicação, ambiente, UUID ou nome da chave, intervalo de tempo, paginação e ordenação.
 4. Um evento lógico pode alimentar o histórico local e a auditoria central. Não duplicar eventos independentes sem justificar a semântica.
-5. O contrato de eventos de criação, edição, exclusão, acionamento, desativação e encerramento precisa de decisão. Contingência publicada tem o evento ilustrativo abaixo.
+5. O contrato de eventos de criação, edição, exclusão, início de intervenção, ativação/desativação do painel e encerramento precisa de decisão. Contingência publicada tem o evento ilustrativo abaixo.
 6. Eventos e valores podem conter dados sensíveis. Autorização, mascaramento, retenção e acesso precisam ser definidos.
 7. Redis, DynamoDB e fila não compartilham uma transação. Não prometer atomicidade entre eles. É necessário definir entrega durável, idempotência, reconciliação e tratamento de falhas parciais.
 8. Não restaurar contingência automaticamente após perda de cache sem decisão explícita.
@@ -105,7 +110,7 @@ Exemplo lógico de evento `CONTINGENCY_PUBLISHED`:
 
 | Tema | Proposta para validação | Decisão necessária |
 |---|---|---|
-| Máquina de estados | Usar estado operacional e revisão no item PANEL. | Definir estados, transições e se “ativar”, “desativar” e “encerrar” são os rótulos finais. Não tratar três ações como decisão consolidada. |
+| Estados independentes | Manter estado de intervenção separado do estado de ativação do painel. | Definir persistência e nomes de atributos/estados no contrato técnico. A sequência funcional é iniciar intervenção, ativar/desativar painel e encerrar intervenção. |
 | Edição durante intervenção | Bloquear edição/exclusão do painel enquanto houver sobrescritas panic até encerramento. | Aprovar ou definir política de edição concorrente. |
 | Schema de chave | Armazenar snapshot de schema na configuração para validação offline. | Definir origem confiável, versão, formatos e política quando schema ausente ou desatualizado. |
 | Tabela de histórico | Manter uma tabela dedicada com índices por access pattern. | Confirmar volume, retenção, ordenação e consultas necessárias. |
@@ -131,7 +136,8 @@ A tabela usa Single Table Design. `PK` e `SK` são strings. Há três tipos de i
 | `environmentId` | String UUID | Sim | Ambiente do escopo. |
 | `name` | String | Sim | Nome apresentado ao usuário. Política de unicidade precisa ser definida. |
 | `description` | String | Sim | Finalidade do painel; pode ser vazia. |
-| `status` | String | Sim | Estado operacional proposto; vocabulário final pendente. |
+| `interventionStatus` | String | Proposta | Estado da intervenção: aberta ou encerrada. Nome e representação finais pendentes. |
+| `panelStatus` | String | Proposta | Estado de ativação do painel: ativado ou desativado. Nome e representação finais pendentes. |
 | `revision` | Number inteiro | Sim | Controle otimista de concorrência; inicia em 1. |
 | `createdAt` | String ISO-8601 UTC | Sim | Criação em UTC. |
 | `createdBy` | String | Sim | Usuário que criou. |
@@ -149,7 +155,8 @@ A tabela usa Single Table Design. `PK` e `SK` são strings. Há três tipos de i
   "environmentId": "DEV01",
   "name": "Pagamentos",
   "description": "Controle emergencial",
-  "status": "INACTIVE",
+  "interventionStatus": "CLOSED",
+  "panelStatus": "INACTIVE",
   "revision": 1,
   "createdAt": "2026-11-30T23:00:00Z",
   "createdBy": "user01",
@@ -344,15 +351,16 @@ Ao processar publicação oficial válida para uma chave, publicador cliente dev
 
 API de Chaves não consulta o Redis. Usuário vê no histórico que houve intervenção individual e decide republicar. Falha da operação atômica mantém estado anterior; reconciliação após indisponibilidade do Redis deve ser definida.
 
-## 10. Acionamento coletivo, desativação e encerramento
+## 10. Iniciar intervenção, ativar/desativar painel e encerrar
 
-Acionamento e limpeza de N chaves em Redis também têm risco de falha parcial, pois não compartilham transação com DynamoDB. Definir protocolo de ação, idempotência, progresso, retries e resultado por chave. Não afirmar atomicidade coletiva sem mecanismo demonstrado.
+O fluxo mantém dois estados independentes: intervenção aberta/encerrada e painel ativado/desativado. Iniciar a intervenção não altera valores no cache emergencial.
 
-- **Acionar:** grava as activation values como sobrescritas panic do painel.
-- **Desativar jornada:** grava os deactivation values na mesma camada panic. A intervenção continua aberta.
-- **Encerrar intervenção:** remove apenas as sobrescritas panic do painel. Mantém configuração oficial e contingency.
+- **Iniciar intervenção:** abre o contexto operacional do painel e registra o início. Não grava valores no Redis.
+- **Ativar painel:** com a intervenção aberta, grava `activationValue` de cada configuração como sobrescrita panic.
+- **Desativar painel:** com a intervenção aberta, grava `deactivationValue` de cada configuração na mesma camada. A intervenção continua aberta e as sobrescritas permanecem.
+- **Encerrar intervenção:** remove apenas as sobrescritas panic do painel e fecha a intervenção, mesmo se o painel estiver ativado ou desativado. Mantém configuração oficial e contingência individual.
 
-Nomenclatura, máquina de estados e comportamento quando uma aplicação/painel mudar durante a publicação estão pendentes. Impedir edição e exclusão durante intervenção ativa é proposta de segurança, não regra aprovada.
+A contingência individual é independente e não altera os estados do painel. A ação coletiva em Redis pode falhar parcialmente, pois não compartilha transação com DynamoDB. Definir protocolo durável, idempotência, progresso, retries e resultado por chave. Não afirmar atomicidade coletiva sem mecanismo demonstrado. Persistência/nome dos dois estados e comportamento durante publicação parcial permanecem pendentes. Impedir edição e exclusão durante intervenção ativa é proposta de segurança, não regra aprovada.
 
 ## 11. Histórico local e auditoria central
 

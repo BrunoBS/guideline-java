@@ -1,8 +1,9 @@
 flowchart TD
-  Choose["Escolher ação"] --> Deactivate["Desativar jornada"]
-  Choose --> End["Encerrar intervenção"]
-  Deactivate --> Write["Publicar deactivationValue em panic do painel"]
-  Write --> Keep1["Intervenção continua; ownership e official preservados"]
-  End --> Remove["Remover apenas panic.UUID deste painel"]
-  Remove --> Keep2["Preservar official + contingency + outros painéis"]
-  Keep1 -."não equivale a".-> End
+  Start[Intervenção aberta] --> Choose{Ação do operador}
+  Choose -->|Ativar painel| Activate[Gravar activationValue em panic por chave]
+  Choose -->|Desativar painel| Deactivate[Gravar deactivationValue em panic por chave]
+  Activate --> Open[Intervenção permanece aberta; sobrescritas permanecem]
+  Deactivate --> Open
+  Open --> End[Encerrar intervenção]
+  End --> Remove[Remover somente panic deste painel]
+  Remove --> Preserve[Preservar configuração oficial e contingência individual]
