@@ -83,7 +83,7 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 ### Organização da interface
 
 1. A entrada do MFE apresenta dois cards: **Painel do Pânico** e **Contingência**. Cada card abre sua área.
-2. A página **Painel do Pânico** não exibe totalizadores nem card de intervenções. Mantém **Criar novo painel** e a grade de painéis.
+2. A página **Painel do Pânico** não exibe totalizadores nem card de intervenções. Mantém **Criar novo painel** e a grade de painéis, com quantidade de chaves por painel e sem exibir a revisão interna.
 3. A grade permite seleção múltipla. No filtro **Todos**, os controles de seleção ficam desabilitados. No filtro **Intervenção aberta**, o operador seleciona painéis abertos e usa **Encerrar intervenção**, exibido abaixo da grade. No filtro **Intervenção não iniciada**, seleciona painéis disponíveis e usa **Abrir intervenção**.
 4. A linha não apresenta ação para abrir ou encerrar intervenção. A coluna **Liga/desliga** controla o estado do painel e fica habilitada apenas durante intervenção aberta. O menu de três pontos contém **Detalhes**, **Editar**, **Histórico** e **Excluir**. Edição e exclusão permanecem bloqueadas no protótipo enquanto a intervenção estiver aberta.
 5. A seção **Contingência** apresenta os cards **Contingência individual** e **Histórico de contingências**. A operação individual filtra conta, aplicação e ambiente e lista as chaves disponíveis no cache. A ação **Editar** abre formulário com nome, identificador, valor atual e novo valor em texto.
