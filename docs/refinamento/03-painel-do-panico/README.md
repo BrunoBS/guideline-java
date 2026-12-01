@@ -35,6 +35,10 @@
 - Painel do Pânico e Contingência Individual são funcionalidades diferentes. O primeiro aplica valores em grupo; a segunda altera uma chave por vez.
 - A configuração oficial permanece sob responsabilidade da API de Chaves. O publicador do cliente grava a configuração oficial no Redis do cliente.
 
+## Organização da interface
+
+A página Painel do Pânico apresenta totalizadores do contexto e ações de criação/listagem. A contingência individual fica na seção **Contingência**. Na tabela, **Iniciar intervenção** é a ação principal visível; **Detalhes**, **Editar** e **Excluir** ficam no menu de três pontos. Dentro da intervenção, o liga/desliga do painel permanece separado de **Encerrar intervenção**.
+
 ## Estado das decisões
 
 O escopo, isolamento, identidade UUID, valores JSON tipados, prioridade de resolução, ownership persistente e independência de chamadas síncronas são regras deste refinamento. O fluxo funcional separa estado da intervenção e estado de ativação do painel: iniciar a intervenção não altera o cache; ativar/desativar o painel grava os valores configurados; encerrar a intervenção remove as sobrescritas do painel. Persistência dos estados, origem local do schema, limites funcionais, protocolo de publicação ordenada, distribuição dos cinco grupos e contratos completos de evento ainda precisam de validação. Leia a seção “Propostas e pendências” na fonte canônica antes de tratar essas opções como decisão de produto.

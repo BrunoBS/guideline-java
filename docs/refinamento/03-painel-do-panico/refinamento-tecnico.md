@@ -101,6 +101,10 @@ Iniciar intervenção abre o contexto operacional do painel e não escreve no Re
 
 A ação coletiva N não é transação DynamoDB+Redis. Definir operação durável, idempotência por chave, retries, progresso, compensação e reconciliação. Falha parcial precisa ser observável e retomável sem duplicar resultados. Registrar separadamente eventos de início, ativação, desativação e encerramento. Persistência/representação dos dois estados no item PANEL ainda precisa de contrato.
 
+## 8.1 Organização da interface
+
+A página Painel do Pânico usa três totalizadores do contexto (painéis cadastrados, intervenções abertas e painéis ligados) e dois cartões de ação para criação e acesso à lista de intervenções. Contingência individual é acessada pela seção Contingência, sem atalho duplicado na página de painéis. Na listagem, iniciar intervenção é a ação primária; detalhes, editar e excluir ficam no menu de três pontos. Durante a intervenção, manter o controle liga/desliga e Encerrar intervenção como ações distintas.
+
 ## 9. Histórico e entrega de eventos
 
 A tabela de histórico é proposta e não modela uma entidade ativa de contingência. Access patterns obrigatórios: buscar por conta/aplicação/ambiente, keyId ou nome, intervalo temporal, tipo de evento, autor; paginação e ordenação. `keyId` é identidade. Nome deve ser gravado como snapshot de leitura e pode ficar desatualizado após renomeação.

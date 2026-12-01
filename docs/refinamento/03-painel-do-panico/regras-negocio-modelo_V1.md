@@ -77,6 +77,15 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 8. A API de Chaves não consulta Redis. O usuário encontra a intervenção no histórico e decide se deve republicar a configuração oficial.
 9. É necessário evitar que uma publicação oficial antiga ou repetida remova uma intervenção mais recente. O protocolo de ordenação ainda está pendente.
 
+
+### Organização da interface
+
+1. A página **Painel do Pânico** concentra criação e listagem dos painéis. Não exibe atalho de contingência individual.
+2. Os totalizadores mostram painéis cadastrados, intervenções abertas e painéis ligados no contexto selecionado.
+3. **Iniciar intervenção** permanece como ação principal visível na linha do painel. Detalhes, edição e exclusão ficam no menu de três pontos; edição e exclusão são bloqueadas no protótipo enquanto a intervenção estiver aberta.
+4. A seção **Contingência** concentra as ações individuais por chave. O histórico permanece acessível em sua seção própria.
+5. Com uma intervenção aberta, a tela de execução apresenta um único controle liga/desliga e a ação **Encerrar intervenção** separadamente.
+
 ### 3.6 Histórico e auditoria
 
 1. O histórico local reside em DynamoDB e não representa estado corrente de contingência.
