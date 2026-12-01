@@ -8,7 +8,7 @@ sequenceDiagram
   U->>M: Abrir Histórico de contingências
   M->>D: Consultar eventos do escopo
   D-->>M: Eventos ordenados por data
-  M-->>U: Apresentar timeline horizontal
+  M-->>U: Apresentar timeline vertical com filtros por conta, aplicação, ambiente e período
   Note over M,D: Cada publicação cria evento com autor, data, contexto, chave e valores anterior/novo
   D->>O: Persistir evento e outbox no mesmo limite local, se aprovado
   O->>Q: Entregar evento de forma assíncrona

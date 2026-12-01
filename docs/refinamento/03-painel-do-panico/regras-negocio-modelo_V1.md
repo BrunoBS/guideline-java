@@ -83,11 +83,11 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 ### Organização da interface
 
 1. A entrada do MFE apresenta dois cards: **Painel do Pânico** e **Contingência**. Cada card abre sua área.
-2. A página **Painel do Pânico** não exibe totalizadores nem card de intervenções. Mantém **Criar novo painel** e a grade de painéis, com quantidade de chaves por painel e sem exibir a revisão interna.
+2. A página **Painel do Pânico** não exibe totalizadores nem card de intervenções. Mantém **Criar novo painel** e a grade de painéis, com a quantidade de configurações por painel e sem exibir a revisão interna.
 3. A grade permite seleção múltipla. No filtro **Todos**, os controles de seleção ficam desabilitados. No filtro **Intervenção aberta**, o operador seleciona painéis abertos e usa **Encerrar intervenção**, exibido abaixo da grade. No filtro **Intervenção não iniciada**, seleciona painéis disponíveis e usa **Abrir intervenção**.
 4. A linha não apresenta ação para abrir ou encerrar intervenção. A coluna **Liga/desliga** controla o estado do painel e fica habilitada apenas durante intervenção aberta. O menu de três pontos contém **Detalhes**, **Editar**, **Histórico** e **Excluir**. Edição e exclusão permanecem bloqueadas no protótipo enquanto a intervenção estiver aberta.
 5. A seção **Contingência** apresenta os cards **Contingência individual** e **Histórico de contingências**. A operação individual filtra conta, aplicação e ambiente e lista as chaves disponíveis no cache. A ação **Editar** abre formulário com nome, identificador, valor atual e novo valor em texto.
-6. **Histórico de contingências** apresenta os eventos de publicação em uma timeline horizontal, conforme o padrão de Eventos de Chaves do MFE.
+6. **Histórico de contingências** apresenta os eventos de publicação em uma timeline vertical, com filtros por conta, aplicação, ambiente e período de 10, 30, 60, 90 ou 180 dias.
 7. Com uma intervenção aberta, a tela de execução apresenta um único controle liga/desliga e a ação **Encerrar intervenção** separadamente.
 
 ### 3.6 Histórico e auditoria
