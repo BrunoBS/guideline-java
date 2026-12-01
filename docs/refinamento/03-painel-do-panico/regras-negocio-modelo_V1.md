@@ -67,24 +67,28 @@ Este refinamento cobre comportamento, modelo lógico e fluxos técnicos. Não im
 
 ### 3.5 Contingência individual
 
-1. Usuário escolhe uma chave que está disponível no cache cliente, vê valor efetivo e schema disponível, informa valor válido e confirma a publicação.
-2. A publicação grava a camada contingency daquela chave. Não altera o armazenamento oficial nem a API de Chaves.
-3. Não existe entidade persistente de contingência ativa no DynamoDB e não há TTL automático neste refinamento.
-4. Registrar evento de histórico local e encaminhar auditoria central de forma assíncrona.
-5. Quando o publicador cliente aplica uma publicação oficial válida da mesma chave, atualizar o valor oficial e remover apenas a contingency daquela chave de forma atômica. Preservar panic.
-6. Se panic estiver presente, ele continua prevalecendo sobre o novo valor oficial.
-7. A remoção de contingency não afeta outras chaves.
-8. A API de Chaves não consulta Redis. O usuário encontra a intervenção no histórico e decide se deve republicar a configuração oficial.
-9. É necessário evitar que uma publicação oficial antiga ou repetida remova uma intervenção mais recente. O protocolo de ordenação ainda está pendente.
+1. Usuário informa conta, aplicação e ambiente. O serviço lista as chaves disponíveis no cache cliente para esse escopo. A forma de enumerar esse conjunto no Redis ainda precisa de definição técnica; não assumir `SCAN` como estratégia de produção.
+2. A interface exibe os resultados em uma grade com nome da chave, identificador, valor atual no cache e ação **Editar**. A lista representa chaves encontradas no cache, não um catálogo persistido de chaves.
+3. Ao editar uma chave, exibir nome, identificador e valor atual. O usuário informa o novo valor em um campo de texto e confirma **Salvar e publicar**. Nesta experiência, o valor de contingência é texto; não exibir schema, origem ou valor efetivo.
+4. A publicação grava a camada contingency daquela chave. Não altera o armazenamento oficial nem a API de Chaves.
+5. Não existe entidade persistente de contingência ativa no DynamoDB e não há TTL automático neste refinamento.
+6. Ao salvar uma contingência, registrar um evento de histórico local e encaminhar auditoria central de forma assíncrona. O evento deve aparecer na timeline **Histórico de contingências**.
+7. Quando o publicador cliente aplica uma publicação oficial válida da mesma chave, atualizar o valor oficial e remover apenas a contingency daquela chave de forma atômica. Preservar panic.
+8. Se panic estiver presente, ele continua prevalecendo sobre o novo valor oficial.
+9. A remoção de contingency não afeta outras chaves.
+10. A API de Chaves não consulta Redis. O usuário encontra a intervenção no histórico e decide se deve republicar a configuração oficial.
+11. É necessário evitar que uma publicação oficial antiga ou repetida remova uma intervenção mais recente. O protocolo de ordenação ainda está pendente.
 
 
 ### Organização da interface
 
-1. A página **Painel do Pânico** concentra criação e listagem dos painéis. Não exibe atalho de contingência individual.
-2. Os totalizadores mostram painéis cadastrados, intervenções abertas e painéis ligados no contexto selecionado.
-3. **Iniciar intervenção** permanece como ação principal visível na linha do painel. Detalhes, edição e exclusão ficam no menu de três pontos; edição e exclusão são bloqueadas no protótipo enquanto a intervenção estiver aberta.
-4. A seção **Contingência** concentra as ações individuais por chave. O histórico permanece acessível em sua seção própria.
-5. Com uma intervenção aberta, a tela de execução apresenta um único controle liga/desliga e a ação **Encerrar intervenção** separadamente.
+1. A entrada do MFE apresenta dois cards: **Painel do Pânico** e **Contingência**. Cada card abre sua área.
+2. A página **Painel do Pânico** não exibe totalizadores nem card de intervenções. Mantém **Criar novo painel** e a grade de painéis.
+3. A grade permite seleção múltipla. No filtro **Todos**, os controles de seleção ficam desabilitados. No filtro **Intervenção aberta**, o operador seleciona painéis abertos e usa **Encerrar intervenção**, exibido abaixo da grade. No filtro **Intervenção não iniciada**, seleciona painéis disponíveis e usa **Abrir intervenção**.
+4. A linha não apresenta ação para abrir ou encerrar intervenção. O menu de três pontos contém **Detalhes**, **Editar**, **Histórico** e **Excluir**. Edição e exclusão permanecem bloqueadas no protótipo enquanto a intervenção estiver aberta.
+5. A seção **Contingência** apresenta os cards **Contingência individual** e **Histórico de contingências**. A operação individual filtra conta, aplicação e ambiente e lista as chaves disponíveis no cache. A ação **Editar** abre formulário com nome, identificador, valor atual e novo valor em texto.
+6. **Histórico de contingências** apresenta os eventos de publicação em uma timeline horizontal, conforme o padrão de Eventos de Chaves do MFE.
+7. Com uma intervenção aberta, a tela de execução apresenta um único controle liga/desliga e a ação **Encerrar intervenção** separadamente.
 
 ### 3.6 Histórico e auditoria
 
@@ -108,8 +112,8 @@ Exemplo lógico de evento `CONTINGENCY_PUBLISHED`:
   "environmentId": "DEV01",
   "keyId": "101",
   "keyName": "payment.limit",
-  "previousValue": 100,
-  "newValue": 200,
+  "previousValue": "100",
+  "newValue": "200",
   "username": "user01",
   "occurredAt": "2026-11-30T23:00:00Z"
 }

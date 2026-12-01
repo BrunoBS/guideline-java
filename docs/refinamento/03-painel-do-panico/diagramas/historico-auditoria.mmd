@@ -1,22 +1,15 @@
 sequenceDiagram
-  participant S as Serviço emergencial
-  participant D as DynamoDB local
+  actor U as Operador
+  participant M as MFE Contingência
+  participant D as Histórico local
   participant O as Outbox durável proposta
   participant Q as Mensageria
   participant A as Audit Service
-  S->>D: Transação local: histórico + outbox
-  alt DynamoDB indisponível
-    D-->>S: Falha, operação não confirmada
-    S-->>S: Manter request idempotente para retry/reconciliação
-  else commit local
-    D-->>S: Evento persistido
-    O->>Q: Publicar evento por eventId
-    alt fila/auditoria indisponível
-      Q-->>O: Falha ou timeout
-      O->>O: Manter pendente e tentar novamente
-    else entrega
-      Q->>A: Evento assíncrono
-      A-->>Q: Deduplicar e confirmar
-      O->>D: Marcar entrega confirmada
-    end
-  end
+  U->>M: Abrir Histórico de contingências
+  M->>D: Consultar eventos do escopo
+  D-->>M: Eventos ordenados por data
+  M-->>U: Apresentar timeline horizontal
+  Note over M,D: Cada publicação cria evento com autor, data, contexto, chave e valores anterior/novo
+  D->>O: Persistir evento e outbox no mesmo limite local, se aprovado
+  O->>Q: Entregar evento de forma assíncrona
+  Q->>A: Encaminhar evento para auditoria central

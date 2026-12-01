@@ -103,11 +103,17 @@ A ação coletiva N não é transação DynamoDB+Redis. Definir operação durá
 
 ## 8.1 Organização da interface
 
-A página Painel do Pânico usa três totalizadores do contexto (painéis cadastrados, intervenções abertas e painéis ligados) e dois cartões de ação para criação e acesso à lista de intervenções. Contingência individual é acessada pela seção Contingência, sem atalho duplicado na página de painéis. Na listagem, iniciar intervenção é a ação primária; detalhes, editar e excluir ficam no menu de três pontos. Durante a intervenção, manter o controle liga/desliga e Encerrar intervenção como ações distintas.
+A entrada do MFE contém dois cards: **Painel do Pânico** e **Contingência**. O primeiro abre a grade de painéis. O segundo abre os cards **Contingência individual** e **Histórico de contingências**.
+
+A página Painel do Pânico não apresenta totalizadores nem card de intervenções. Mantém a ação **Criar novo painel**. A grade tem seleção múltipla e filtro por estado. No filtro **Todos**, a seleção fica desabilitada. No filtro **Intervenção aberta**, é possível selecionar vários painéis e encerrar as intervenções. No filtro **Intervenção não iniciada**, é possível selecionar vários painéis e abrir as intervenções. O botão da ação aparece abaixo da grade após a seleção. A linha não contém ação de abrir/encerrar. O menu de ações contém **Detalhes**, **Editar**, **Histórico** e **Excluir**.
+
+A contingência individual filtra conta, aplicação e ambiente, lista as chaves encontradas no cache e permite editar uma chave por vez. A grade apresenta nome, identificador, valor atual e ação **Editar**. O formulário apresenta nome e identificador da chave e valores atual e novo como texto; não apresenta schema, origem ou simulação da resolução de cache. Ao salvar, grava a contingência e cria evento local. O card **Histórico de contingências** apresenta eventos em uma timeline horizontal, seguindo o padrão **Eventos de Chaves** do MFE.
+
+A estratégia de produção para listar todas as chaves de um contexto no Redis continua pendente. Definir um índice ou mecanismo de consulta autorizado antes de implementar a leitura; não usar `SCAN` sem avaliação de volume, latência e impacto. Durante a intervenção, manter o controle liga/desliga e **Encerrar intervenção** como ações distintas.
 
 ## 9. Histórico e entrega de eventos
 
-A tabela de histórico é proposta e não modela uma entidade ativa de contingência. Access patterns obrigatórios: buscar por conta/aplicação/ambiente, keyId ou nome, intervalo temporal, tipo de evento, autor; paginação e ordenação. `keyId` é identidade. Nome deve ser gravado como snapshot de leitura e pode ficar desatualizado após renomeação.
+A tabela de histórico é proposta e não modela uma entidade ativa de contingência. Access patterns obrigatórios: buscar por conta/aplicação/ambiente, keyId ou nome, intervalo temporal, tipo de evento, autor; paginação e ordenação. Na interface, o histórico de contingências é uma timeline horizontal no padrão Eventos de Chaves. Cada evento deve mostrar data/hora, autor, aplicação, ambiente, nome e identificador da chave e valores anterior e novo, com redaction conforme política de dados. `keyId` é identidade. Nome deve ser gravado como snapshot de leitura e pode ficar desatualizado após renomeação.
 
 Chave candidata: `PK=CTX#account#application#environment`, `SK=TIME#<UTC ISO>#EVENT#<eventId>`. GSI candidato: `PK=KEY#keyId`, `SK=TIME#...`; outro para nome só se busca for requisito frequente. GSI é eventualmente consistente. Definir retenção, filtros, índices, custo e limites antes de produção.
 
@@ -116,7 +122,7 @@ Criar um evento lógico com `eventId`, `eventType`, escopo, keyId, keyName, acto
 Evento ilustrativo `CONTINGENCY_PUBLISHED`:
 
 ```json
-{"eventId":"evt-001","eventType":"CONTINGENCY_PUBLISHED","accountId":"ACC01","applicationId":"APP01","environmentId":"DEV01","keyId":"101","keyName":"payment.limit","previousValue":100,"newValue":200,"username":"user01","occurredAt":"2026-11-30T23:00:00Z"}
+{"eventId":"evt-001","eventType":"CONTINGENCY_PUBLISHED","accountId":"ACC01","applicationId":"APP01","environmentId":"DEV01","keyId":"101","keyName":"payment.limit","previousValue":"100","newValue":"200","username":"user01","occurredAt":"2026-11-30T23:00:00Z"}
 ```
 
 Valores podem ser sensíveis. Definir redaction, criptografia, autorização de consulta, retenção e log seguro. Não gravar payload inteiro de configuração em log operacional.
