@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph T["Tabela panic-panel · PK e SK String"]
+    P["PK=PANEL#001<br/>SK=METADATA<br/>entityType=PANEL<br/>panelId, accountId, applicationId, environmentId<br/>name, description, status, revision<br/>createdAt, createdBy, updatedAt, updatedBy"]
+    C1["PK=PANEL#001<br/>SK=KEY#101<br/>entityType=CONFIGURATION<br/>keyId, keyName, schema, schemaVersion<br/>activationValue, deactivationValue"]
+    C2["PK=PANEL#001<br/>SK=KEY#102<br/>CONFIGURATION · JSON tipado"]
+    O["PK=OWNERSHIP#ACC01#APP01#DEV01#101<br/>SK=LOCK<br/>entityType=OWNERSHIP<br/>panelId, keyId, createdAt"]
+  end
+  P --- C1
+  P --- C2
+  C1 -."reserva independente".-> O

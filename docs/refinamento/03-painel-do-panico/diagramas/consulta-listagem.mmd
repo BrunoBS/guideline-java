@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor U as Operador
+  participant S as Serviço emergencial
+  participant D as DynamoDB
+  U->>S: Abrir painel no contexto
+  S->>D: Query PK=PANEL#id
+  loop Enquanto houver LastEvaluatedKey
+    D-->>S: METADATA + CONFIGURATION + cursor opcional
+    S->>D: Query com cursor
+  end
+  S->>S: Validar contexto e autorização
+  S-->>U: Painel e configurações, sem OWNERSHIP
+  U->>S: Listar painéis por contexto
+  S->>D: Query GSI proposto
+  D-->>S: Página eventualmente consistente
+  S-->>U: Itens e cursor da página

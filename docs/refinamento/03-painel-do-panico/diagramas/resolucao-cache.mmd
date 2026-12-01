@@ -1,0 +1,8 @@
+flowchart TD
+  Start["Ler camadas por contexto + keyId"] --> HasCont{"contingency presente?"}
+  HasCont -->|sim, inclusive false/0/null| C["Retornar contingency"]
+  HasCont -->|não| HasPanic{"panic presente?"}
+  HasPanic -->|sim, inclusive false/0/null| P["Retornar panic"]
+  HasPanic -->|não| HasOfficial{"configuration presente?"}
+  HasOfficial -->|sim| O["Retornar official"]
+  HasOfficial -->|não| Miss["Cache miss"]

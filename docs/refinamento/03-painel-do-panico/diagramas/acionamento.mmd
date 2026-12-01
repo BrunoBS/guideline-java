@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor U as Operador
+  participant S as Serviço emergencial
+  participant D as DynamoDB
+  participant R as Redis cliente
+  U->>S: Iniciar intervenção
+  S->>D: Validar painel e registrar intervenção aberta
+  S-->>U: Intervenção aberta; cache sem alteração
+  U->>S: Ativar ou desativar painel
+  S->>D: Ler revisão e configurações do painel
+  S->>S: Validar autorização e valores
+  S->>D: Registrar operação durável proposta + outbox/idempotência
+  alt ativar painel
+    S->>R: Gravar activationValue como panic por keyId
+  else desativar painel
+    S->>R: Gravar deactivationValue como panic por keyId
+  end
+  alt todas as chaves aplicadas
+    R-->>S: Resultado por chave
+    S->>D: Atualizar operação e evento de histórico
+    S-->>U: Painel atualizado; intervenção continua aberta
+  else falha parcial/total
+    R-->>S: Resultado por chave e falhas
+    S->>D: Marcar pendências para retry/reconciliação
+    S-->>U: Mostrar progresso sem declarar sucesso total
+  end

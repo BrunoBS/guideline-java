@@ -1,0 +1,90 @@
+name: Deploy prototypes to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prototypes/**'
+      - '.github/workflows/deploy-audit-mfe-pages.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build Schema Renderer
+        working-directory: prototypes/schema-renderer
+        run: |
+          npm ci
+          npm run build -- --base-href /guideline-java/schema-renderer/
+      - name: Build Workspace MFE
+        working-directory: prototypes/plataforma-mfe/workspace-mfe
+        run: |
+          npm install --no-audit --no-fund
+          npm run build -- --base-href /guideline-java/plataforma-mfe/workspace-mfe/
+      - name: Assemble Pages site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp prototypes/index.html _site/index.html
+          for name in audit-events audit-mfe tse; do
+            cp -a "prototypes/$name" "_site/$name"
+          done
+          mkdir -p _site/schema-renderer _site/plataforma-mfe/workspace-mfe
+          cp -a prototypes/schema-renderer/dist/schema-renderer-poc/browser/. _site/schema-renderer/
+          cp -a prototypes/plataforma-mfe/index.html _site/plataforma-mfe/index.html
+          cp -a prototypes/plataforma-mfe/chaves-mfe _site/plataforma-mfe/chaves-mfe
+          cp -a prototypes/plataforma-mfe/painel-do-panico-mfe _site/plataforma-mfe/painel-do-panico-mfe
+          cp -a prototypes/plataforma-mfe/workspace-mfe/dist/workspace-mfe/browser/. _site/plataforma-mfe/workspace-mfe/
+          cp _site/schema-renderer/index.html _site/schema-renderer/404.html
+          cp _site/plataforma-mfe/workspace-mfe/index.html _site/plataforma-mfe/workspace-mfe/404.html
+          mkdir -p _site/workspace-mfe
+          cat > _site/workspace-mfe/index.html <<'EOF'
+          <!doctype html>
+          <html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../plataforma-mfe/workspace-mfe/"><meta name="robots" content="noindex"><title>Workspace MFE</title></head><body><p>O Workspace MFE foi movido. <a href="../plataforma-mfe/workspace-mfe/">Abrir nova localização</a>.</p></body></html>
+          EOF
+          touch _site/.nojekyll
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _site
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..15}; do
+            artifact_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq ".artifacts[] | select(.name == \"${PAGES_ARTIFACT_NAME}\") | .id" | head -n 1)
+            if [[ -n "${artifact_id}" ]]; then
+              echo "Pages artifact ${PAGES_ARTIFACT_NAME} is available (id ${artifact_id})."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Pages artifact ${PAGES_ARTIFACT_NAME} was not visible in the Actions API after 30 seconds." >&2
+          exit 1
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
