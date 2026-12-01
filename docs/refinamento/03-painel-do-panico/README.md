@@ -1,11 +1,40 @@
-# Refinamento 03 — Painel do Pânico
+# Refinamento 03 — Painel do Pânico e Contingência
 
-> V1 — proposta para revisão, não implementada.
+> Refinamento funcional e técnico para validação. Não descreve serviços produtivos.
 
-- [Regras de negócio e modelo](regras-negocio-modelo_V1.md)
-- [Refinamento técnico](refinamento-tecnico.md)
-- [Apresentação HTML](visualizacao.html)
-- [Diagramas](diagramas/)
-- [Protótipo MFE](../../../prototypes/plataforma-mfe/painel-do-panico-mfe/index.html)
+## Leitura recomendada
 
-A fonte canônica é o documento de regras. O protótipo é uma simulação independente, sem acesso a infraestrutura real.
+1. Abra a [apresentação HTML](visualizacao.html) para uma visão navegável dos fluxos, regras, transações e pontos pendentes.
+2. Consulte [Regras de negócio e modelo V1](regras-negocio-modelo_V1.md), fonte canônica para comportamento, invariantes e decisões propostas.
+3. Consulte o [refinamento técnico](refinamento-tecnico.md) para acesso a DynamoDB, concorrência, Redis, histórico, auditoria e recuperação.
+4. Edite os diagramas Mermaid na pasta [diagramas](diagramas/):
+   - [arquitetura](diagramas/arquitetura.mmd)
+   - [modelo físico e lógico](diagramas/modelo-dados.mmd)
+   - [itens e chaves PK/SK](diagramas/itens-pk-sk.mmd)
+   - [criação](diagramas/criacao-painel.mmd)
+   - [consulta e listagem](diagramas/consulta-listagem.mmd)
+   - [edição A,B,C → A,B,D](diagramas/edicao-painel.mmd)
+   - [fluxo compacto de edição](diagramas/fluxo-edicao.mmd)
+   - [inclusão de configuração](diagramas/inclusao-configuracao.mmd)
+   - [exclusão de configuração](diagramas/exclusao-configuracao.mmd)
+   - [exclusão do painel](diagramas/exclusao-painel.mmd)
+   - [acionamento](diagramas/acionamento.mmd)
+   - [desativação e encerramento](diagramas/encerramento.mmd)
+   - [contingência individual](diagramas/contingencia.mmd)
+   - [publicação oficial](diagramas/publicacao-oficial.mmd)
+   - [resolução do cache](diagramas/resolucao-cache.mmd)
+   - [histórico e auditoria](diagramas/historico-auditoria.mmd)
+5. Experimente o [protótipo Painel do Pânico MFE](../../../prototypes/plataforma-mfe/painel-do-panico-mfe/index.html). Ele usa dados fictícios e estado local do navegador.
+
+## Fonte de verdade e limites
+
+- `regras-negocio-modelo_V1.md` é a fonte canônica. A apresentação resume esse documento e não cria regras próprias.
+- `refinamento-tecnico.md` detalha caminhos técnicos e registra decisões ainda abertas.
+- Os arquivos `.mmd` são editáveis e independentes da apresentação.
+- O protótipo não chama APIs, Redis, DynamoDB, filas, API de Chaves ou Audit Service.
+- Painel do Pânico e Contingência Individual são funcionalidades diferentes. O primeiro aplica valores em grupo; a segunda altera uma chave por vez.
+- A configuração oficial permanece sob responsabilidade da API de Chaves. O publicador do cliente grava a configuração oficial no Redis do cliente.
+
+## Estado das decisões
+
+O escopo, isolamento, identidade UUID, valores JSON tipados, prioridade de resolução, ownership persistente e independência de chamadas síncronas são regras deste refinamento. Estados finais do painel, nomes das ações, origem local do schema, limites funcionais, protocolo de publicação ordenada, distribuição dos cinco grupos e contratos completos de evento ainda precisam de validação. Leia a seção “Propostas e pendências” na fonte canônica antes de tratar essas opções como decisão de produto.

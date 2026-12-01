@@ -1,9 +1,158 @@
-# Refinamento técnico
-## DynamoDB
-Single table para definições e ownership. GetItem PK/SK para exclusividade; consulta prévia não garante integridade. TransactWriteItems com attribute_not_exists(PK) nas reservas novas; exclusão com panelId esperado; revisão condicional nos metadados. Usar leitura consistente e paginação; revisão esperada protege contra leitura concorrente. Validar autorização e escopo antes de gravar. Limites: 400 KB por item, 100 ações e 4 MB por transação. Criação de N chaves usa 1+2N ações; portanto máximo 49 em uma transação, sujeito ao tamanho. Não dividir silenciosamente uma operação que exige atomicidade. Painéis maiores exigem protocolo de staging/commit ou limite funcional a decidir.
-## Redis
-Regiões configuration e emergency; chaves por contexto e UUID. emergency usa panic.UUID e contingency.UUID. MGET quando mesma instância e slot compatível; tratar ausência separadamente de false/0/null serializado. Publicação oficial atualiza configuration e remove contingency atomicamente via Lua, somente se publicação válida e não anterior à intervenção; metadados auxiliares de ordenação a definir sem alterar formato de valor. Preservar panic. Encerramento de painel remove somente suas chaves. Atomicidade de acionamento coletivo e concorrência com edição ainda pendentes.
-## Resiliência e auditoria
-API de Chaves não acessa Redis do cliente. Serviço emergencial não depende dela nem de auditoria central sincronamente. Histórico local DynamoDB; evento assíncrono para Audit Service. Redis e DynamoDB não compartilham transação: definir idempotência, recuperação e entrega durável antes de produção. Perda de Redis pode perder contingências; definir HA e persistência. Não restaurar contingência automaticamente sem decisão.
-## Pendências
-GSI para listagem por contexto e histórico por UUID/nome/período; origem local dos schemas; autorização; estados operacionais e edição durante intervenção; limite de N; atomicidade Redis; distribuição física dos cinco grupos; contratos de eventos e reconciliação. Propostas, não decisões finais.
+# Refinamento técnico — Painel do Pânico e Contingência
+
+> Complementa [as regras canônicas](regras-negocio-modelo_V1.md). As escolhas marcadas como propostas precisam de validação. Não é implementação produtiva.
+
+## 1. Limites de serviço
+
+O serviço emergencial deve executar com dependências locais. Não fazer chamada síncrona para a API de Chaves nem para Audit Service durante acionamento ou contingência. A API de Chaves publica somente a configuração oficial por seu fluxo normal; o publicador cliente aplica a publicação no Redis do cliente. A auditoria central recebe eventos de forma assíncrona.
+
+O requisito de cinco grupos de resiliência é conhecido. Distribuição de tabelas, chaves, Redis, filas, usuários e painéis por grupo ainda não está definida. Deve existir isolamento de falha suficiente para que uma falha de grupo não impeça uma intervenção nos demais grupos.
+
+## 2. DynamoDB Single Table Design
+
+Tabela proposta: `panic-panel`, com `PK` e `SK` String, sem foreign keys. Um item representa PANEL, CONFIGURATION ou OWNERSHIP. Não armazenar N configurações dentro do item PANEL.
+
+| Entidade | PK | SK | Leitura principal |
+|---|---|---|---|
+| PANEL | `PANEL#<panelId>` | `METADATA` | GetItem do painel; Query da partição para painel e configurações. |
+| CONFIGURATION | `PANEL#<panelId>` | `KEY#<keyId>` | Query da partição ou GetItem exato. |
+| OWNERSHIP | `OWNERSHIP#<account>#<application>#<environment>#<keyId>` | `LOCK` | GetItem exato para verificar propriedade. |
+
+IDs curtos nos exemplos são didáticos. Produção usa UUID. Os exemplos são JSON lógico, não formato AttributeValue. A fonte canônica documenta atributo, tipo, obrigatoriedade e significado.
+
+### Índices propostos
+
+- GSI de listagem de painel: partition key do contexto conta/aplicação/ambiente, sort key nome normalizado/data/panelId conforme ordenação desejada. O índice será eventualmente consistente. Evitar Scan.
+- Histórico: tabela separada proposta. Definir índice por contexto + data descendente; adicionar GSI por `keyId` + data. Se busca por nome for obrigatória, decidir entre GSI duplicado, projeção histórica do nome ou consulta por UUID após resolução autorizada. Não presumir que um único índice atende filtros combinados arbitrários.
+
+## 3. Escritas atômicas e condições
+
+### Criar painel
+
+`TransactWriteItems` deve conter Put do item METADATA, N Put de CONFIGURATION e N Put de OWNERSHIP. Cada Put deve exigir inexistência (`attribute_not_exists(PK)` para partição/chave do item) e reserva deve rejeitar ownership já existente. Consultas pontuais GetItem/BatchGet são somente diagnóstico; condição no write garante exclusividade em corrida.
+
+Antes da transação validar escopo, autorização, duplicidade de keyId, JSON parse, schema Draft 2020-12 e tamanho dos itens. Se ownership diferente existir, buscar seu painel e apresentar nome quando autorizado. Se conflito ocorrer depois da consulta, mapear cancel reason sem assumir sucesso de leitura anterior.
+
+### Editar painel
+
+Fazer Query paginada somente na partição `PANEL#<id>` para obter METADATA e configurações desse painel. Não varrer todos os painéis/ownerships. Comparar a lista completa desejada:
+
+| Chave | Ação | Escrita |
+|---|---|---|
+| Mantida e inalterada | Nenhuma na configuração | ownership continua como está. |
+| Mantida, valor/schema mudou | Atualizar config | apenas campos alterados; validar revision e proprietário. |
+| Removida | Excluir config + ownership | ownership com condição `panelId = painel atual`. |
+| Adicionada e livre | Criar config + ownership | Put condicional de ambos. |
+| Adicionada, outro painel possui | Rejeitar | carregar metadados do proprietário para mensagem. |
+| Ownership do painel existe, config local ausente | Rejeitar como inconsistência | não tratar reserva própria como conflito, não reparar silenciosamente. |
+
+Em todas as escritas, atualizar METADATA com `revision = :expectedRevision` e incrementar uma vez. Agrupar tudo em uma transação. A/B/C → A/B/D não muda A/B; remove C e sua reserva; adiciona D e sua reserva. Falha de revisão ou ownership cancela todas as alterações.
+
+### Exclusão
+
+Remover uma configuração e ownership na mesma transação. Exclusão do painel remove metadados, todas as configurações e cada ownership alvo com condição do painel esperado. Fazer Query até terminar a paginação antes de montar o conjunto completo. Preservar histórico. Não tocar itens de outro painel. Bloqueio de painel ativo é proposta pendente.
+
+## 4. Limites e tamanho
+
+DynamoDB limita item a 400 KB e `TransactWriteItems` a 100 ações e 4 MB totais. Criar/excluir painel com N configurações: `1 + 2N` ações, portanto no máximo 49 configurações no caso simples. Edição consome `1 + 2 * inclusão + 2 * remoção + alterações` como estimativa; cada alteração de configuração e qualquer item auxiliar aumenta a contagem. O limite real também depende dos bytes.
+
+Não fragmentar uma operação que requer atomicidade. Antes de persistir, estimar ações e tamanho; rejeitar com erro explícito se exceder o limite conhecido. Decidir limite funcional ou protocolo de staging e commit que mantenha itens invisíveis até a confirmação. O protocolo não deve deixar ownership temporário visível como reserva de negócio.
+
+## 5. Consulta, autorização e consistência
+
+- `GetItem(PK, SK)` para metadados ou ownership exatos.
+- `Query(PK = PANEL#id)` para item principal e configurações. Ownerships ficam noutras partições, logo não retornam nessa Query.
+- Seguir `LastEvaluatedKey` para consultas paginadas. Não limitar à primeira página.
+- Fazer leitura consistente quando a decisão exigir estado atual; GSI não oferece consistência forte.
+- Conferir conta/aplicação/ambiente do painel contra contexto e autorização do solicitante. Não confiar em ID opaco na rota.
+- Em respostas de conflito, revelar nome do proprietário somente se escopo e autorização permitirem.
+- Paginar lista de painéis e histórico. Limitar page size e validar filtros.
+
+## 6. JSON Schema e valores
+
+Use validador compatível com Draft 2020-12. `format: uuid` e `format: email` podem atuar como anotação ou assertion conforme validador/configuração; a implementação deve definir isso. Validar os dois valores em toda criação e edição, incluindo valores escalares, objeto, array e `null` quando permitido. A ausência do campo é diferente de null.
+
+Snapshot do schema dentro de CONFIGURATION é proposta para suportar operação sem chamada central. Incluir versão/hash e limites de tamanho. Definir origem autorizada, atualização, assinatura ou outro controle de integridade e comportamento quando a chave não fornecer schema local. Nome da chave é somente para exibição; validação, ownership e publicação usam `keyId`.
+
+## 7. Redis e semântica de presença
+
+Regiões lógicas propostas:
+
+- `configuration`: valores oficiais.
+- `emergency`: `panic.<panelId>.<keyId>` e `contingency.<keyId>`, com prefixos físicos/contexto ainda pendentes.
+
+A chave física deve incluir conta, aplicação e ambiente, além de UUID. O formato e hash tags para Redis Cluster precisam garantir slots compatíveis nas operações Lua. MGET só funciona em combinações suportadas pelo cluster; caso contrário, particionar por slot ou buscar individualmente.
+
+A função de resolução checa presença (`EXISTS` ou resultado distinto para ausência), depois escolhe contingency, panic e official. Presença de `false`, `0`, string vazia, objeto vazio ou JSON null permanece válida. Retornar tanto valor quanto origem para observabilidade e interface, respeitando política de dados sensíveis.
+
+## 8. Escrita de cache e intervenção coletiva
+
+### Contingência
+
+Uma escrita individual deve validar schema local, contexto, autorização e estado visível. A resolução de `previousValue` pode mudar por concorrência entre leitura e gravação; decidir se usar CAS/revision ou aceitar que evento registre o valor efetivo observado. Nunca atualizar configuração oficial.
+
+### Publicação oficial
+
+Script atômico no publicador cliente: conferir revisão/sequência oficial, gravar configuration e remover somente contingency para o mesmo UUID. Não remover panic. Publicação antiga ou duplicada não pode remover contingência mais recente; o protocolo de sequência ainda não foi definido. API de Chaves não acessa esse Redis.
+
+### Acionar, desativar, encerrar
+
+Para acionamento, gravar N activation values na região panic, com identidade do painel. Desativar jornada grava N deactivation values na mesma região. Encerrar remove exclusivamente panic keys do painel e preserva contingency/configuration. A ação coletiva N não é transação DynamoDB+Redis. Definir operação durável, idempotência por chave, retries, progresso, compensação e reconciliação. Falha parcial precisa ser observável e retomável sem duplicar resultados.
+
+## 9. Histórico e entrega de eventos
+
+A tabela de histórico é proposta e não modela uma entidade ativa de contingência. Access patterns obrigatórios: buscar por conta/aplicação/ambiente, keyId ou nome, intervalo temporal, tipo de evento, autor; paginação e ordenação. `keyId` é identidade. Nome deve ser gravado como snapshot de leitura e pode ficar desatualizado após renomeação.
+
+Chave candidata: `PK=CTX#account#application#environment`, `SK=TIME#<UTC ISO>#EVENT#<eventId>`. GSI candidato: `PK=KEY#keyId`, `SK=TIME#...`; outro para nome só se busca for requisito frequente. GSI é eventualmente consistente. Definir retenção, filtros, índices, custo e limites antes de produção.
+
+Criar um evento lógico com `eventId`, `eventType`, escopo, keyId, keyName, actor, occurredAt, correlação e valores autorizados. O evento pode alimentar histórico e auditoria central; não gerar eventos divergentes para cada destino sem semântica explícita. Gravar histórico e outbox local no mesmo limite transacional quando possível, enviar assíncrono, deduplicar no consumidor e marcar confirmação. Redis, DynamoDB e fila não têm transação compartilhada. Se a gravação Redis ocorreu e Dynamo/outbox falhou, reconciliar com requestId e estado de operação.
+
+Evento ilustrativo `CONTINGENCY_PUBLISHED`:
+
+```json
+{"eventId":"evt-001","eventType":"CONTINGENCY_PUBLISHED","accountId":"ACC01","applicationId":"APP01","environmentId":"DEV01","keyId":"101","keyName":"payment.limit","previousValue":100,"newValue":200,"username":"user01","occurredAt":"2026-11-30T23:00:00Z"}
+```
+
+Valores podem ser sensíveis. Definir redaction, criptografia, autorização de consulta, retenção e log seguro. Não gravar payload inteiro de configuração em log operacional.
+
+## 10. Idempotência, erros e recuperação
+
+| Condição | Resultado esperado |
+|---|---|
+| Ownership de outro painel | conflito com painel proprietário, sem escrita parcial. |
+| Revisão esperada diverge | conflito de edição; carregar estado atual explicitamente. |
+| Ownership próprio sem configuração | erro de integridade; interromper transação e alertar operação. |
+| JSON malformado | rejeitar antes de gravar. |
+| Schema inválido | indicar caminho/campo e regra violada, sem consultar API central. |
+| Limite de transação/item | rejeitar sem dividir silenciosamente. |
+| Repetição com mesmo requestId | devolver resultado idempotente, sem duplicar histórico nem ação. |
+| Fila indisponível | manter evento local pendente e retentar. |
+| Redis indisponível | não declarar publicação concluída; preservar operação para retry/reconciliação. |
+| Falha parcial em N chaves | registrar estado por chave, retomar com idempotência; não declarar sucesso total. |
+| Perda de cache | reconstrução oficial segue publicador; não restaurar contingency/panic automaticamente sem política aprovada. |
+
+Os nomes de erros, status HTTP, timeout, backoff, circuit breaker, DLQ e limites de retry ficam pendentes até definição dos contratos.
+
+## 11. Segurança e observabilidade
+
+- Autorizar por conta, aplicação, ambiente e ação. Revalidar no servidor, não apenas na interface.
+- Exigir confirmação explícita de acionamento e encerramento; registrar actor e correlationId.
+- Tratar valores/schema como potencialmente sensíveis. Aplicar mascaramento antes de log e limitar leitura de histórico.
+- Medir sucesso/falha/latência por operação, painel e grupo sem expor valores em labels.
+- Alertar ownership órfão, revision conflict, falha de outbox, publicação parcial, fila acumulada e divergência de cache.
+- Definir limites, SLO, retenção, trilha de acesso, criptografia e gestão de segredos antes de produção.
+
+## 12. Pendências de validação
+
+1. Máquina de estados e nomes finais das três ações; política de intervenção ativa.
+2. Fonte e versionamento local de schema; suporte de formatos e `format-assertion`.
+3. GSI de painel e índices de histórico segundo tráfego esperado.
+4. Limite N e estratégia para operações acima do limite de TransactWriteItems.
+5. Namespaces, slots, MGET e scripts Redis físicos.
+6. Sequenciamento da publicação oficial e proteção contra mensagem antiga.
+7. Idempotência de APIs/eventos e contrato de correlação.
+8. Entrega durável, reconciliação entre Redis, DynamoDB e fila.
+9. HA, persistência, replicação e recuperação Redis.
+10. Distribuição dos cinco grupos de resiliência.
+11. Política de dados sensíveis, retenção e autorização do histórico.
+12. Semântica de progresso e falha parcial no acionamento coletivo.

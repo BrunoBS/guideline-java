@@ -50,6 +50,7 @@ jobs:
           cp -a prototypes/schema-renderer/dist/schema-renderer-poc/browser/. _site/schema-renderer/
           cp -a prototypes/plataforma-mfe/index.html _site/plataforma-mfe/index.html
           cp -a prototypes/plataforma-mfe/chaves-mfe _site/plataforma-mfe/chaves-mfe
+          cp -a prototypes/plataforma-mfe/painel-do-panico-mfe _site/plataforma-mfe/painel-do-panico-mfe
           cp -a prototypes/plataforma-mfe/workspace-mfe/dist/workspace-mfe/browser/. _site/plataforma-mfe/workspace-mfe/
           cp _site/schema-renderer/index.html _site/schema-renderer/404.html
           cp _site/plataforma-mfe/workspace-mfe/index.html _site/plataforma-mfe/workspace-mfe/404.html

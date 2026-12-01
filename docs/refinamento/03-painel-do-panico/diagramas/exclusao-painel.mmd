@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor U as Operador
+  participant S as Serviço emergencial
+  participant D as DynamoDB
+  U->>S: Excluir painel com revisão esperada
+  S->>D: Query partição alvo com paginação
+  D-->>S: METADATA + configurações
+  S->>S: Validar contexto, autorização e política de intervenção ativa
+  Note over S: Bloqueio de painel ativo é proposta pendente
+  S->>D: TransactWrite: Delete METADATA + configs + ownerships condicionadas
+  alt limite, revisão ou proprietário diverge
+    D-->>S: Rollback integral
+    S-->>U: Nada excluído, erro claro
+  else commit
+    D-->>S: Itens do painel removidos, histórico preservado
+    S-->>U: Painel excluído
+  end

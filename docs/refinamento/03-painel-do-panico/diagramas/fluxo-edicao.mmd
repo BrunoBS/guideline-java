@@ -1,9 +1,12 @@
-flowchart TD
- A[Consultar painel e configurações] --> B[Comparar lista recebida]
- B --> C[Consultar reservas das novas chaves]
- C --> D{Conflito?}
- D -->|Sim| E[Informar painel proprietário]
- D -->|Não| F[Transação: criar novas, remover antigas, atualizar mantidas e revisão]
- F --> G{Condições satisfeitas?}
- G -->|Sim| H[Confirmar]
- G -->|Não| I[Cancelar integralmente]
+flowchart LR
+  Start["Ler somente painel alvo: A,B,C"] --> Desired["Lista completa recebida: A,B,D"]
+  Desired --> Keep["A,B: manter ownership; atualizar só se mudou"]
+  Desired --> Remove["C: excluir CONFIG + OWNERSHIP condicionada"]
+  Desired --> Add["Consultar ownership pontual de D"]
+  Add -->|Livre| Put["Criar CONFIG + OWNERSHIP condicional"]
+  Add -->|Outro painel| Conflict["Informar painel proprietário; abortar"]
+  Keep --> Tx["TransactWrite + revisão esperada"]
+  Remove --> Tx
+  Put --> Tx
+  Tx -->|conflito/limite| Rollback["Cancelar tudo; estado anterior íntegro"]
+  Tx -->|commit| Done["A,B,D salvas; C liberada"]

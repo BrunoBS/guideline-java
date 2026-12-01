@@ -1,8 +1,11 @@
 flowchart LR
- A[API de Chaves] --> B[Publicador cliente]
- B --> R[(Redis cliente)]
- E[Serviço emergencial] --> R
- E --> D[(DynamoDB local)]
- E --> Q[Mensageria]
- Q --> U[Audit Service]
- R --> C[Aplicação cliente]
+  User["Operador autorizado"] --> Emergency["Serviço emergencial"]
+  Emergency --> PanelDB["DynamoDB: painéis, ownership e histórico local"]
+  Emergency --> Redis["Redis cliente: configuration + emergency"]
+  Emergency --> Outbox["Outbox durável proposta"]
+  Outbox --> Queue["Mensageria assíncrona"]
+  Queue --> Audit["Audit Service"]
+  KeyAPI["API de Chaves: fonte oficial"] --> Publisher["Publicador cliente"]
+  Publisher --> Redis
+  Redis --> Runtime["Aplicação cliente"]
+  Groups["Cinco grupos de resiliência; distribuição pendente"] -."isolamento a definir".-> Emergency

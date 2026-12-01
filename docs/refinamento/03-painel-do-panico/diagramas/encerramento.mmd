@@ -1,0 +1,8 @@
+flowchart TD
+  Choose["Escolher ação"] --> Deactivate["Desativar jornada"]
+  Choose --> End["Encerrar intervenção"]
+  Deactivate --> Write["Publicar deactivationValue em panic do painel"]
+  Write --> Keep1["Intervenção continua; ownership e official preservados"]
+  End --> Remove["Remover apenas panic.UUID deste painel"]
+  Remove --> Keep2["Preservar official + contingency + outros painéis"]
+  Keep1 -."não equivale a".-> End

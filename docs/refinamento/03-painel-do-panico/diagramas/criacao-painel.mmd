@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor U as Operador
+  participant S as Serviço emergencial
+  participant D as DynamoDB
+  U->>S: Criar painel + lista completa
+  S->>S: Autorizar, validar escopo, UUIDs e schemas
+  S->>D: GetItem/BatchGet ownership pontual
+  D-->>S: Livre ou proprietário atual
+  alt chave pertence a outro painel
+    S->>D: GetItem metadados do proprietário
+    D-->>S: Nome do painel
+    S-->>U: Conflito com proprietário, sem gravação
+  else chaves livres
+    S->>D: TransactWrite: PANEL + N CONFIG + N OWNERSHIP condicional
+    alt condição ou limite falha
+      D-->>S: Cancelamento integral
+      S-->>U: Erro, nenhuma alteração parcial
+    else commit
+      D-->>S: Sucesso atômico local
+      S-->>U: Painel criado
+    end
+  end

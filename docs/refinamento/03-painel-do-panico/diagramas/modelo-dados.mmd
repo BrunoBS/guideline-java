@@ -1,31 +1,8 @@
-erDiagram
- PANEL ||--o{ CONFIGURATION : possui
- CONFIGURATION ||--|| OWNERSHIP : reserva
- PANEL {
- string PK
- string SK
- string panelId
- string accountId
- string applicationId
- string environmentId
- string name
- string description
- string status
- int revision
- }
- CONFIGURATION {
- string PK
- string SK
- string keyId
- string keyName
- json schema
- json activationValue
- json deactivationValue
- }
- OWNERSHIP {
- string PK
- string SK
- string panelId
- string keyId
- string createdAt
- }
+flowchart TB
+  P["PANEL · PK=String PANEL#panelId · SK=String METADATA<br/>entityType:String · panelId:UUID<br/>accountId:UUID · applicationId:UUID · environmentId:UUID<br/>name:String · description:String · status:String proposto<br/>revision:Number · createdAt:UTC · createdBy:String<br/>updatedAt:UTC · updatedBy:String"]
+  C["CONFIGURATION · PK=String PANEL#panelId · SK=String KEY#keyId<br/>entityType:String · keyId:UUID · keyName:String<br/>schema:Map JSON Schema Draft 2020-12 · schemaVersion:String proposta<br/>activationValue:JSON nativo · deactivationValue:JSON nativo"]
+  O["OWNERSHIP · PK=String OWNERSHIP#account#application#environment#keyId<br/>SK=String LOCK · entityType:String<br/>panelId:UUID · keyId:UUID · createdAt:UTC"]
+  P -->|"uma partição por painel"| C
+  C -.->|"ownership em partição independente"| O
+  NOTE["Sem foreign keys, sem TTL, sem N configurações embutidas"]
+  P -.-> NOTE

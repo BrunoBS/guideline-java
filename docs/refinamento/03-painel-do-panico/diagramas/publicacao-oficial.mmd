@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant K as API de Chaves
+  participant P as Publicador cliente
+  participant R as Redis cliente
+  K->>P: Publicação oficial com keyId e sequência
+  Note over K,R: API de Chaves não consulta Redis
+  P->>P: Validar contexto, payload e ordenação
+  P->>R: Script atômico: SET configuration + DEL contingency da mesma chave
+  Note over R: Nunca remover panic, nunca tocar outra contingency
+  alt publicação antiga, inválida ou repetida fora de ordem
+    R-->>P: Rejeitar/ignorar conforme protocolo pendente
+  else publicação válida e atual
+    R-->>P: configuration atualizada, contingency removida
+  end

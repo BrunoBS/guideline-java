@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant S as Serviço emergencial
+  participant D as DynamoDB local
+  participant O as Outbox durável proposta
+  participant Q as Mensageria
+  participant A as Audit Service
+  S->>D: Transação local: histórico + outbox
+  alt DynamoDB indisponível
+    D-->>S: Falha, operação não confirmada
+    S-->>S: Manter request idempotente para retry/reconciliação
+  else commit local
+    D-->>S: Evento persistido
+    O->>Q: Publicar evento por eventId
+    alt fila/auditoria indisponível
+      Q-->>O: Falha ou timeout
+      O->>O: Manter pendente e tentar novamente
+    else entrega
+      Q->>A: Evento assíncrono
+      A-->>Q: Deduplicar e confirmar
+      O->>D: Marcar entrega confirmada
+    end
+  end

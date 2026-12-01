@@ -1,0 +1,15 @@
+sequenceDiagram
+  actor U as Operador
+  participant S as Serviço emergencial
+  participant R as Redis cliente
+  participant D as DynamoDB
+  participant Q as Mensageria
+  U->>S: Escolher chave, informar valor e confirmar
+  S->>R: Ler valor efetivo, presença e schema disponível
+  R-->>S: Valor/origem/schema em cache
+  S->>S: Validar JSON Schema local Draft 2020-12
+  S->>R: Publicar contingency somente para keyId
+  S->>D: Gravar evento local + outbox durável proposta
+  D-->>S: Evento persistido, não cria entidade ativa
+  S->>Q: Entregar evento assíncrono
+  S-->>U: Contingência registrada no protótipo/serviço
