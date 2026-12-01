@@ -1,9 +1,0 @@
-flowchart TD
-  Start[Intervenção aberta] --> Choose{Ação do operador}
-  Choose -->|Ativar painel| Activate[Gravar activationValue em panic por chave]
-  Choose -->|Desativar painel| Deactivate[Gravar deactivationValue em panic por chave]
-  Activate --> Open[Intervenção permanece aberta; sobrescritas permanecem]
-  Deactivate --> Open
-  Open --> End[Encerrar intervenção]
-  End --> Remove[Remover somente panic deste painel]
-  Remove --> Preserve[Preservar configuração oficial e contingência individual]
