@@ -23,7 +23,7 @@ SEGMENT (Segmentação, externo)
               └── TOGGLE_VALUE_RULE (regras externas do ambiente)
 ```
 
-A relação Segment–Category é mantida pela feature Segmentação. Toda Category associada a um Toggle deve pertencer ao Segment referenciado pelo próprio Toggle.
+A relação Segment–Category é mantida pela feature Segmentação. Toda Category associada a um Toggle deve pertencer ao Segment referenciado pelo próprio Toggle. Os identificadores desses domínios são externos; não são chaves estrangeiras locais.
 
 ## 3. Entidades
 
@@ -31,7 +31,7 @@ A relação Segment–Category é mantida pela feature Segmentação. Toda Categ
 
 Representa a identidade lógica do toggle, sem dados que variam por ambiente.
 
-Campos conceituais: identificador interno; identificador global estável; identificador da aplicação e do Workspace obtidos por APIs externas; identificador do Segment externo; nome; descrição de até 512 caracteres; dados de criação, alteração e exclusão lógica.
+Campos conceituais: `id` interno; `identifier` UUID estável entre ambientes; `application_identifier` e `workspace_identifier` fornecidos por APIs externas; `segment_identifier` externo; nome; descrição de até 512 caracteres; dados de criação, alteração e exclusão lógica.
 
 Cada Toggle referencia um Segment. O modelo não copia o cadastro do Segment para Toggles.
 
@@ -39,7 +39,7 @@ Cada Toggle referencia um Segment. O modelo não copia o cadastro do Segment par
 
 Associa Toggle a Category do catálogo externo da Segmentação.
 
-Campos conceituais: identificador do Toggle (referência local), UUID da Category (referência externa) e data de criação, se necessária.
+Campos conceituais: `toggle_id` (FK local), `category_identifier` (identificador externo) e data de criação, se necessária.
 
 Restrições propostas:
 
@@ -55,28 +55,28 @@ Segment e Category são domínios da feature Segmentação do account-service. C
 
 ### 3.4 ToggleValue e tipo de conteúdo
 
-ToggleValue representa a configuração de um Toggle em um ambiente. Contém identificador interno, referências a Toggle e ambiente, estado ligado/desligado, conteúdos para os estados ligado/desligado, tipo de conteúdo e dados de criação/alteração.
+ToggleValue representa a configuração de um Toggle em um ambiente. Contém `id` interno, `toggle_id` (FK local), `environment_identifier` externo, estado ligado/desligado, conteúdos para os estados ligado/desligado, tipo de conteúdo e dados de criação/alteração.
 
 Tipos iniciais propostos: BOOLEAN, STRING, INTEGER e JSON. O tipo pertence a ToggleValue, pois a configuração é por ambiente. O conteúdo deve corresponder ao tipo. Não há JSON Schema configurável nesta versão.
 
 ### 3.5 ToggleValueRule e regra externa
 
-A definição da regra pertence ao motor externo. ToggleValueRule associa um ToggleValue a uma regra externa e guarda seu identificador e nome usados na publicação. Cada ToggleValue deve ter uma ou mais associações. Cada ambiente mantém seu conjunto próprio; uma regra de piloto em DEV não é adicionada automaticamente em HML ou PROD. A tabela local não armazena a definição da regra.
+A definição da regra pertence ao motor externo. ToggleValueRule associa um ToggleValue a uma regra externa e guarda seu rule_identifier e nome usados na publicação. Cada ToggleValue deve ter uma ou mais associações. Cada ambiente mantém seu conjunto próprio; uma regra de piloto em DEV não é adicionada automaticamente em HML ou PROD. A tabela local não armazena a definição da regra.
 
 ## 4. Regras de negócio
 
-1. O nome do Toggle é único dentro da aplicação: `UNIQUE(application_id, name)`.
-2. O identificador global do Toggle permanece estável entre ambientes.
+1. O nome do Toggle é único dentro da aplicação: `UNIQUE(application_identifier, name)`.
+2. O identifier do Toggle permanece estável entre ambientes.
 3. Cada Toggle referencia um Segment externo.
 4. Um Toggle pode ter zero ou várias Category associadas por ToggleCategory.
 5. Todas as Category de um Toggle devem pertencer ao Segment referenciado pelo Toggle.
 6. A mesma Category externa pode ser associada a vários Toggles. O catálogo não é duplicado.
-7. Um Toggle pode ter no máximo um ToggleValue por ambiente: `UNIQUE(toggle_id, environment_id)`.
+7. Um Toggle pode ter no máximo um ToggleValue por ambiente: `UNIQUE(toggle_id, environment_identifier)`.
 8. ToggleValue ausente significa que ainda não há configuração naquele ambiente.
 9. Criar ou alterar ToggleValue não altera valores de outros ambientes.
 10. Estado, conteúdo e tipo pertencem a ToggleValue. As regras são associadas por ToggleValueRule.
 11. Aplicação, Workspace, ambiente, Segment e Category são referências externas. Não são tabelas locais neste modelo.
-12. Cada ToggleValueRule aponta para uma regra definida no motor externo.
+12. Cada ToggleValueRule armazena o rule_identifier da regra definida no motor externo.
 13. O conteúdo deve corresponder ao tipo selecionado. JSON é aceito sem schema configurável.
 
 ## 5. Relações e restrições
@@ -92,7 +92,7 @@ A definição da regra pertence ao motor externo. ToggleValueRule associa um Tog
 | ToggleValue → ToggleValueRule | 1:N | Cada valor mantém seu próprio conjunto de regras externas. |
 | ToggleValueRule → regra externa | N:1 | Cada vínculo aponta para regra do motor externo. |
 
-A validação de ToggleCategory confirma que o Segment da Category é igual ao Segment do Toggle. Não há chave estrangeira física para Segment ou Category neste modelo, pois pertencem a outro domínio/serviço.
+A validação de ToggleCategory confirma que o Segment da Category é igual ao Segment do Toggle. Não há chave estrangeira física para Segment ou Category neste modelo, pois pertencem a outro domínio/serviço. Para referências externas, usar `<dominio>_identifier`; para relações locais, usar `id` e `<entidade>_id`.
 
 ## 6. Pontos para próxima revisão
 

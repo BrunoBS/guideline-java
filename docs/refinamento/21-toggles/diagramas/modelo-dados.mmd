@@ -6,10 +6,10 @@ erDiagram
 
     TOGGLE {
         bigint id PK
-        uuid global_identifier UK "Estavel entre ambientes"
-        bigint application_id "Referencia externa"
-        bigint workspace_id "Referencia externa"
-        uuid segment_identifier "ID externo do Segment"
+        uuid identifier UK "Estavel entre ambientes"
+        identifier application_identifier "ID externo"
+        identifier workspace_identifier "ID externo"
+        identifier segment_identifier "ID externo do Segment"
         varchar name
         varchar description "Ate 512 caracteres"
         datetime created_at
@@ -26,7 +26,7 @@ erDiagram
     TOGGLE_VALUE {
         bigint id PK
         bigint toggle_id FK
-        bigint environment_id "Referencia externa"
+        identifier environment_identifier "ID externo do ambiente"
         bigint content_type_id FK
         boolean enabled
         json content_when_enabled
@@ -38,7 +38,7 @@ erDiagram
     TOGGLE_VALUE_RULE {
         bigint id PK
         bigint toggle_value_id FK
-        uuid external_rule_identifier "Referencia ao motor externo"
+        identifier rule_identifier "ID externo da regra"
         varchar external_rule_name "Nome usado na publicacao"
         datetime created_at
         datetime updated_at
@@ -50,10 +50,11 @@ erDiagram
     }
 
     %% Apenas entidades persistidas pela feature Toggles aparecem como tabelas.
+    %% id e toggle_id sao internos; identificadores externos usam o sufixo _identifier.
     %% Segment e Category ja existem na feature Segmentacao e nao sao criadas aqui.
     %% TOGGLE.segment_identifier e TOGGLE_CATEGORY.category_identifier sao referencias externas.
     %% Cada Category associada deve pertencer ao Segment de TOGGLE.segment_identifier.
-    %% Unicidades: TOGGLE(application_id, name)
-    %%             TOGGLE_VALUE(toggle_id, environment_id)
+    %% Unicidades: TOGGLE(application_identifier, name)
+    %%             TOGGLE_VALUE(toggle_id, environment_identifier)
     %%             TOGGLE_CATEGORY(toggle_id, category_identifier)
-    %%             TOGGLE_VALUE_RULE(toggle_value_id, external_rule_identifier)
+    %%             TOGGLE_VALUE_RULE(toggle_value_id, rule_identifier)
