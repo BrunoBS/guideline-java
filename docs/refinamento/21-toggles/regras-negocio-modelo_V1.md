@@ -77,7 +77,7 @@ Tag classifica Toggle e tem escopo de Workspace. ToggleTag representa a associa�
 
 ### 3.6 ToggleValueRule e regra externa
 
-A definição da regra pertence ao motor externo. A tabela local ToggleValueRule associa um ToggleValue a uma regra externa e guarda o identificador e o nome usados na publicação. Um ToggleValue pode ter várias associações. Cada ambiente mantém seu próprio conjunto; adicionar uma regra de piloto em DEV não a adiciona automaticamente em HML ou PROD.
+A definição da regra pertence ao motor externo. A tabela local ToggleValueRule associa um ToggleValue a uma regra externa e guarda o identificador e o nome usados na publicação. Cada ToggleValue deve ter uma ou mais associações. Cada ambiente mantém seu próprio conjunto; adicionar uma regra de piloto em DEV não a adiciona automaticamente em HML ou PROD.
 
 A tabela local não armazena a definição da regra. O histórico de inclusão e remoção de vínculos será refinado em etapa posterior.
 
@@ -113,7 +113,6 @@ As referências a aplicação, Workspace e ambiente são validadas por integraç
 - Definir se os conteúdos de ligado e desligado são sempre necessários para todos os tipos.
 - Definir como promover um ToggleValue e sua regra entre ambientes.
 - Definir histórico e auditoria de inclusão e remoção de regras por ambiente.
-- Confirmar se todo ToggleValue deve ter ao menos uma regra ou se o conjunto pode ficar vazio.
 - Confirmar se o catálogo Tag será compartilhado com Chaves ou ficará específico de Toggles.
 - Definir regras de exclusão lógica e remoção de ToggleValue.
 - Confirmar nomes físicos, tipos de coluna e contratos de API.

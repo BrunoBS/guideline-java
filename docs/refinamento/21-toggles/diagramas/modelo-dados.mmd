@@ -1,7 +1,7 @@
 erDiagram
     CATEGORIA ||--o{ TOGGLE : classifica
     TOGGLE ||--o{ TOGGLE_VALUE : possui_por_ambiente
-    TOGGLE_VALUE ||--o{ TOGGLE_VALUE_RULE : possui_regras
+    TOGGLE_VALUE ||--|{ TOGGLE_VALUE_RULE : possui_regras
     TIPO_CONTEUDO ||--o{ TOGGLE_VALUE : define_formato
     TOGGLE ||--o{ TOGGLE_TAG : possui
     TAG ||--o{ TOGGLE_TAG : associa
