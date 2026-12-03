@@ -115,39 +115,84 @@ A definição e a execução das regras pertencem à API de Regras. Toggles guar
 
 ### 6.1 Registro de uso
 
-Cada uso representa o vínculo de uma regra com uma Toggle em um ambiente. O registro conceitual na API de Regras contém:
+Cada registro representa o uso ativo de uma regra por uma Feature consumidora, em um ambiente. A tabela pertence à API de Regras e aceita diferentes tipos de Feature. Ela contém:
 
-- `rule_identifier`: identificador da regra na API de Regras;
-- `consumer_feature`: feature consumidora, por exemplo `TOGGLES`;
-- `toggle_identifier`: identificador estável da Toggle;
+- `workspace_identifier`: Workspace dono do vínculo;
+- `application_identifier`: aplicação dona do vínculo;
 - `environment_identifier`: ambiente em que o vínculo existe;
-- dados de criação e atualização, se necessários.
+- `consumer_feature_type`: tipo da Feature consumidora, por exemplo `TOGGLES`;
+- `consumer_feature_identifier`: identificador da Feature consumidora; para Toggles, é o identificador estável da Toggle;
+- `rule_identifier`: identificador da regra na API de Regras;
+- datas de criação e atualização, se necessárias.
 
-A combinação da regra, feature consumidora, Toggle e ambiente deve ser única. O registro é atualizado por eventos de vínculo e remoção. A API de Regras não cria uma chave estrangeira para dados da API de Configuração.
+A combinação `(workspace_identifier, application_identifier, environment_identifier, consumer_feature_type, consumer_feature_identifier, rule_identifier)` deve ser única. Os campos de escopo e os identificadores fazem parte da mesma chave composta; nenhum deles é único isoladamente. Assim, a mesma Feature pode usar várias regras, e uma regra pode ser usada por várias Features e ambientes.
 
-### 6.2 Outbox e confirmação do processamento
+A tabela de uso guarda somente os vínculos ativos. Ela não guarda o evento recebido. A API de Regras mantém o `event_id` processado em uma tabela de entrada/idempotência separada, na mesma transação que altera os vínculos. Se receber novamente o mesmo `event_id`, retorna sucesso sem aplicar as mudanças outra vez. A tabela de uso não depende de uma chave estrangeira para dados da API de Configuração.
 
-A API de Configuração mantém uma Outbox genérica para eventos de integração. Chaves e Toggles podem publicar eventos nela. A Outbox não é uma fila genérica de tarefas: cada registro representa um evento de integração com tipo, origem, identificador estável, data, estado de publicação e payload.
+### 6.2 Outbox genérica da API de Configuração
 
-Ao salvar ou remover um vínculo entre ToggleValue e regra, a API de Configuração grava a alteração e o evento correspondente na mesma transação local. Assim, não existe alteração persistida sem o evento necessário para sincronizar o registro de uso.
+A API de Configuração mantém uma única tabela Outbox genérica para os eventos que ela produz, incluindo alterações que devem ser auditadas e mudanças no uso de regras. O tipo do evento separa o trabalho dos workers:
 
-Para a V1, um worker da API de Configuração lê eventos pendentes e chama a API de Regras por HTTP. O evento inclui, no mínimo:
+- `AUDIT`: o worker de auditoria envia os dados da alteração de chave ou Toggle ao fluxo de auditoria;
+- `USAGE`: o worker de uso envia à API de Regras as inclusões ou remoções de vínculos.
 
-- `event_id`: identificador estável usado como chave de idempotência;
-- `event_type`: `ToggleRuleLinked` ou `ToggleRuleUnlinked`;
-- identificadores da regra, Toggle e ambiente;
-- feature de origem e data do evento.
+A tabela representa eventos de integração, não tarefas arbitrárias. Um modelo conceitual é:
 
-A API de Regras aplica o evento na tabela de uso e registra o `event_id` de forma idempotente na mesma transação. Depois do commit, responde com sucesso HTTP. O worker marca o evento da Outbox como processado somente após receber essa confirmação. Se a chamada falhar ou expirar, mantém o evento pendente e tenta novamente com o mesmo `event_id`. Se Regras tiver feito o commit e a resposta se perder, a repetição não duplica o uso. Após o limite de tentativas, o evento fica em falha para alerta e reprocessamento; não deve ser descartado silenciosamente. Eventos processados podem ser arquivados ou removidos após o prazo de retenção definido.
+| Campo | Uso |
+|---|---|
+| `event_id` | Identificador único e estável do evento; também é a chave de idempotência nas tentativas |
+| `aggregate_type` | Tipo da origem, por exemplo `TOGGLE`, `TOGGLE_VALUE` ou `KEY` |
+| `aggregate_identifier` | Identificador da entidade alterada |
+| `event_type` | Tipo de roteamento: `AUDIT` ou `USAGE` |
+| `payload` | Dados específicos do evento, em JSON |
+| `status` | Estado de publicação, por exemplo `PENDING`, `PROCESSING`, `PROCESSED` ou `FAILED` |
+| `attempts` | Número de tentativas de envio |
+| `created_at` | Data e hora de gravação do evento |
+| `processed_at` | Data e hora de confirmação do envio |
+| `last_error` | Última falha, quando houver |
+
+A forma física e os tipos das colunas devem seguir o padrão da API de Configuração. O `event_id` permanece igual em todas as tentativas do mesmo evento. O worker seleciona eventos pendentes pelo `event_type`, registra ou renova a tentativa de processamento, envia o evento e marca `PROCESSED` somente após confirmação. Falhas mantêm o evento para nova tentativa; após o limite definido, o evento fica em `FAILED` para alerta e reprocessamento. Nenhum evento deve ser descartado silenciosamente.
+
+Ao salvar uma alteração, a API de Configuração grava os dados da configuração e os eventos necessários na mesma transação local. Se uma edição de Toggle gerar tanto auditoria quanto mudança de uso, grava dois registros na mesma transação: um `AUDIT` e um `USAGE`. Cada worker processa somente o seu tipo.
+
+Um evento `USAGE` pode agrupar as mudanças de regras da edição em uma lista. Cada item contém `rule_identifier` e a ação `ADD` ou `REMOVE`. O evento também contém `consumer_feature_type`, `consumer_feature_identifier`, `workspace_identifier`, `application_identifier` e `environment_identifier`. Para Toggles, o tipo é `TOGGLES` e o identificador é o da Toggle. Outras Features podem usar a mesma tabela de uso, informando seu próprio tipo e identificador.
+
+Um evento `AUDIT` contém os dados exigidos pelo contrato de auditoria, como a origem, a ação, o escopo, a data e o snapshot aplicável. O payload de auditoria é separado do payload de uso. Ambos podem ser gravados pela mesma tabela Outbox, cada um com seu `event_type` e `event_id`.
+
+Para a V1, o worker `USAGE` chama a API de Regras por HTTP com a lista de mudanças e o `event_id`. A API de Regras aplica a lista e registra o `event_id` na mesma transação. Depois do commit, responde com sucesso. Se a chamada falhar ou expirar, o worker repete o envio com o mesmo `event_id`. Se Regras tiver feito o commit e a resposta se perder, a repetição não duplica o uso.
+
+```json
+{
+  "event_id": "identificador-estavel-do-evento",
+  "event_type": "USAGE",
+  "consumer_feature_type": "TOGGLES",
+  "consumer_feature_identifier": "identificador-da-toggle",
+  "workspace_identifier": "identificador-do-workspace",
+  "application_identifier": "identificador-da-aplicacao",
+  "environment_identifier": "identificador-do-ambiente",
+  "changes": [
+    {
+      "rule_identifier": "identificador-da-regra",
+      "action": "ADD"
+    },
+    {
+      "rule_identifier": "outro-identificador-de-regra",
+      "action": "REMOVE"
+    }
+  ]
+}
+```
+
+O diagrama a seguir resume o fluxo de uso. O evento de auditoria, se necessário, é gravado como outro registro `AUDIT` na mesma Outbox.
 
 ```mermaid
 sequenceDiagram
     participant C as API de Configuração
-    participant O as Outbox e worker
+    participant O as Outbox e workers
     participant R as API de Regras
-    C->>C: Salva ToggleValue e vínculo
-    C->>O: Grava evento na mesma transação
-    O->>R: Envia evento por HTTP com event_id
+    C->>C: Salva configuração alterada
+    C->>O: Grava evento USAGE na mesma transação
+    O->>R: Envia lista e event_id por HTTP
     R->>R: Atualiza uso e registra event_id
     R-->>O: Confirma após o commit
     O->>O: Marca evento como processado
@@ -155,9 +200,9 @@ sequenceDiagram
 
 ### 6.3 Desativação ou remoção de uma regra
 
-Antes de desativar uma regra, a API de Regras consulta sua tabela de uso e apresenta os vínculos afetados, incluindo Toggle e ambiente. A desativação não remove vínculos em cascata. O responsável pela configuração decide se remove ou substitui cada vínculo. A regra deve manter seu identificador e histórico; a remoção física de uma regra vinculada não é permitida.
+Antes de desativar ou remover uma regra, a API de Regras consulta sua tabela de uso. Se existir ao menos um vínculo ativo, bloqueia a operação e retorna as referências das Features e o escopo afetado. A regra não é removida em cascata quando uma Toggle é editada. Ao remover uma regra da lista da Toggle, a API de Configuração grava a alteração e um evento `USAGE` com ação `REMOVE`; o worker remove apenas aquele vínculo em Regras. A regra continua existindo. A remoção física de uma regra vinculada não é permitida.
 
-A atualização da tabela de uso é assíncrona. Portanto, pode existir um intervalo curto entre salvar um vínculo na API de Configuração e seu registro na API de Regras. A V1 deve definir como tratar eventos ainda pendentes antes de confirmar a desativação, para que a lista de impacto não seja considerada completa enquanto houver sincronização pendente. O fluxo não consulta todas as APIs em tempo real.
+A tabela de uso é atualizada por eventos assíncronos. Um evento `ADD` pendente pode ainda não aparecer na consulta de uso. Portanto, a API de Regras não deve tratar uma consulta vazia como prova suficiente enquanto houver sincronização pendente. O fluxo de desativação precisa coordenar novas inclusões com o bloqueio da regra ou aguardar a confirmação de eventos pendentes antes de concluir a operação. Essa coordenação permanece como decisão da V1.
 
 ## 7. Pontos para próxima revisão
 
@@ -165,8 +210,9 @@ A atualização da tabela de uso é assíncrona. Portanto, pode existir um inter
 - Definir se os conteúdos ligado e desligado são obrigatórios para todos os tipos.
 - Definir como promover ToggleValue e suas regras entre ambientes.
 - Definir histórico e auditoria de alterações em categorias e regras.
-- Definir prazo de retenção da Outbox e procedimento de alerta/reprocessamento após falhas.
-- Definir como a API de Regras identifica e trata eventos de vínculo ainda pendentes antes de desativar uma regra.
+- Definir prazo de retenção da Outbox genérica e procedimento de alerta/reprocessamento após falhas.
+- Confirmar nomes e tipos físicos dos campos da Outbox e do registro de eventos processados na API de Regras.
+- Definir como a API de Regras coordena eventos `ADD` pendentes e novas inclusões com a desativação de uma regra.
 - Definir como validar referências se um Segment ou Category for alterado ou removido.
 - Definir regras de exclusão lógica e remoção de ToggleValue.
 - Confirmar nomes físicos, tipos de coluna e contratos de API.
