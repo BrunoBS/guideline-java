@@ -83,8 +83,10 @@ erDiagram
 
     %% TOGGLE_VALUE_RULE e opcional: cada valor por ambiente pode ter zero ou varias regras.
     %% A CONFIGURATION_OUTBOX e generica e pertence a API de Configuracao.
-    %% Workers filtram event_type: AUDIT para auditoria e USAGE para uso de regras.
+    %% A Lib de Auditoria existente trata event_type AUDIT, sem worker paralelo na Configuration.
+    %% O worker de uso da Configuration processa event_type USAGE.
     %% Se uma alteracao exigir os dois efeitos, sao gravados dois eventos na mesma transacao.
     %% O payload USAGE contem tipo e identificador da Feature consumidora, escopo e lista de ADD/REMOVE.
+    %% A Lib de Auditoria deve usar esta Outbox generica, sem criar tabela Outbox duplicada.
     %% A tabela de uso e a tabela de eventos processados pertencem a API de Regras e ficam fora deste ERD.
     %% RULE_USAGE tem unicidade composta por workspace, aplicacao, ambiente, tipo/id da Feature e regra.
