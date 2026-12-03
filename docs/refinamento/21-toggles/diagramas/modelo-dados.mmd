@@ -1,8 +1,13 @@
 erDiagram
+    FOUNDATION_TIPO_CONFIGURACAO ||--o{ TOGGLE : classifica
     TOGGLE ||--o{ TOGGLE_CATEGORY : classifica
     TOGGLE ||--o{ TOGGLE_VALUE : possui_por_ambiente
     TOGGLE_VALUE ||--|{ TOGGLE_VALUE_RULE : possui_regras
     TIPO_CONTEUDO ||--o{ TOGGLE_VALUE : define_formato
+
+    FOUNDATION_TIPO_CONFIGURACAO {
+        identifier identifier PK "Catalogo compartilhado: TECHNICAL ou BUSINESS"
+    }
 
     TOGGLE {
         bigint id PK
@@ -10,6 +15,7 @@ erDiagram
         identifier application_identifier "ID externo"
         identifier workspace_identifier "ID externo"
         identifier segment_identifier "ID externo do Segment"
+        identifier configuration_type_identifier "Referencia ao catalogo compartilhado da Foundation"
         varchar name
         varchar description "Ate 512 caracteres"
         datetime created_at
@@ -49,10 +55,13 @@ erDiagram
         varchar name UK "BOOLEAN STRING INTEGER JSON"
     }
 
-    %% Apenas entidades persistidas pela feature Toggles aparecem como tabelas.
+    %% FOUNDATION_TIPO_CONFIGURACAO e compartilhado, mantido pela Foundation.
+    %% A relacao no diagrama e conceitual; Toggles nao cria uma copia desse catalogo.
+    %% Apenas entidades persistidas pela feature Toggles aparecem como tabelas locais.
     %% id e toggle_id sao internos; identificadores externos usam o sufixo _identifier.
     %% Segment e Category ja existem na feature Segmentacao e nao sao criadas aqui.
     %% TOGGLE.segment_identifier e TOGGLE_CATEGORY.category_identifier sao referencias externas.
+    %% TOGGLE.configuration_type_identifier referencia o catalogo compartilhado da Foundation.
     %% Cada Category associada deve pertencer ao Segment de TOGGLE.segment_identifier.
     %% Unicidades: TOGGLE(application_identifier, name)
     %%             TOGGLE_VALUE(toggle_id, environment_identifier)
