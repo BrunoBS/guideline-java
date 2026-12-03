@@ -15,7 +15,7 @@
 - ToggleCategory guarda o vínculo com o identificador externo da Category. Toggles não duplica o catálogo de Segmentação.
 - ToggleValue mantém estado, conteúdos, tipo de conteúdo e regras por ambiente.
 - Tipo de conteúdo: BOOLEAN, STRING, INTEGER ou JSON. Não há editor de JSON Schema nesta proposta.
-- Referências a aplicação, Workspace, ambiente, Segment e Category usam os identificadores externos dos domínios donos. As tabelas locais mantêm `id` interno.
+- Referências a aplicação, Workspace, ambiente, Segment e Category usam o identificador e o tipo fornecidos pelos domínios donos. As tabelas locais mantêm `id` interno; referências externas usam o sufixo `_identifier`.
 
 ## Estado do refinamento
 

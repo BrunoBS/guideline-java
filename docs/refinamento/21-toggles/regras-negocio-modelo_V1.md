@@ -92,7 +92,7 @@ A definição da regra pertence ao motor externo. ToggleValueRule associa um Tog
 | ToggleValue → ToggleValueRule | 1:N | Cada valor mantém seu próprio conjunto de regras externas. |
 | ToggleValueRule → regra externa | N:1 | Cada vínculo aponta para regra do motor externo. |
 
-A validação de ToggleCategory confirma que o Segment da Category é igual ao Segment do Toggle. Não há chave estrangeira física para Segment ou Category neste modelo, pois pertencem a outro domínio/serviço. Para referências externas, usar `<dominio>_identifier`; para relações locais, usar `id` e `<entidade>_id`.
+A validação de ToggleCategory confirma que o Segment da Category é igual ao Segment do Toggle. Não há chave estrangeira física para Segment ou Category neste modelo, pois pertencem a outro domínio/serviço. Para referências externas, usar `<dominio>_identifier` e persistir exatamente o identificador e o tipo fornecidos pela API dona, sem convertê-los para um ID local. Para relações locais, usar `id` e `<entidade>_id`.
 
 ## 6. Pontos para próxima revisão
 
