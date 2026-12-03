@@ -2,7 +2,7 @@ erDiagram
     FOUNDATION_TIPO_CONFIGURACAO ||--o{ TOGGLE : classifica
     TOGGLE ||--o{ TOGGLE_CATEGORY : classifica
     TOGGLE ||--o{ TOGGLE_VALUE : possui_por_ambiente
-    TOGGLE_VALUE ||--|{ TOGGLE_VALUE_RULE : possui_regras
+    TOGGLE_VALUE ||--o{ TOGGLE_VALUE_RULE : possui_regras
     TIPO_CONTEUDO ||--o{ TOGGLE_VALUE : define_formato
 
     FOUNDATION_TIPO_CONFIGURACAO {
@@ -67,3 +67,9 @@ erDiagram
     %%             TOGGLE_VALUE(toggle_id, environment_identifier)
     %%             TOGGLE_CATEGORY(toggle_id, category_identifier)
     %%             TOGGLE_VALUE_RULE(toggle_value_id, rule_identifier)
+
+    %% TOGGLE_VALUE_RULE e opcional: cada valor por ambiente pode ter zero ou varias regras.
+    %% A API de Configuracao grava eventos de vinculo/remocao na sua Outbox na mesma transacao.
+    %% Um worker envia os eventos por HTTP para a API de Regras usando event_id idempotente.
+    %% A API de Regras mantem sua propria tabela de uso por regra, feature, Toggle e ambiente.
+    %% Outbox e registro de uso pertencem a APIs diferentes e nao sao tabelas locais deste ERD.
