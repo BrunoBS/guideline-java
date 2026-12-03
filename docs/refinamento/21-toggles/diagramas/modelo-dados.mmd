@@ -1,29 +1,15 @@
 erDiagram
-    SEGMENTACAO_SEGMENT ||--o{ TOGGLE : escopo
-    SEGMENTACAO_SEGMENT ||--o{ SEGMENTACAO_CATEGORY : contem
     TOGGLE ||--o{ TOGGLE_CATEGORY : classifica
-    SEGMENTACAO_CATEGORY ||--o{ TOGGLE_CATEGORY : associada
     TOGGLE ||--o{ TOGGLE_VALUE : possui_por_ambiente
     TOGGLE_VALUE ||--|{ TOGGLE_VALUE_RULE : possui_regras
     TIPO_CONTEUDO ||--o{ TOGGLE_VALUE : define_formato
-
-    SEGMENTACAO_SEGMENT {
-        uuid identifier PK "Catalogo externo Segmentacao"
-        varchar code
-    }
-
-    SEGMENTACAO_CATEGORY {
-        uuid identifier PK "Catalogo externo Segmentacao"
-        uuid segment_identifier FK "Pertence a Segment externo"
-        varchar code "Unico dentro do Segment"
-    }
 
     TOGGLE {
         bigint id PK
         uuid global_identifier UK "Estavel entre ambientes"
         bigint application_id "Referencia externa"
         bigint workspace_id "Referencia externa"
-        uuid segment_identifier "Referencia externa ao Segment"
+        uuid segment_identifier "ID externo do Segment"
         varchar name
         varchar description "Ate 512 caracteres"
         datetime created_at
@@ -33,7 +19,7 @@ erDiagram
 
     TOGGLE_CATEGORY {
         bigint toggle_id PK, FK
-        uuid category_identifier PK "Referencia externa a Category"
+        uuid category_identifier PK "ID externo da Category"
         datetime created_at
     }
 
@@ -63,8 +49,10 @@ erDiagram
         varchar name UK "BOOLEAN STRING INTEGER JSON"
     }
 
-    %% Segmentacao Segment e Category sao referencias externas, nao tabelas locais de Toggles.
-    %% Toda Category associada deve pertencer ao Segment identificado em TOGGLE.segment_identifier.
+    %% Apenas entidades persistidas pela feature Toggles aparecem como tabelas.
+    %% Segment e Category ja existem na feature Segmentacao e nao sao criadas aqui.
+    %% TOGGLE.segment_identifier e TOGGLE_CATEGORY.category_identifier sao referencias externas.
+    %% Cada Category associada deve pertencer ao Segment de TOGGLE.segment_identifier.
     %% Unicidades: TOGGLE(application_id, name)
     %%             TOGGLE_VALUE(toggle_id, environment_id)
     %%             TOGGLE_CATEGORY(toggle_id, category_identifier)
