@@ -72,7 +72,7 @@ Tipos iniciais propostos: BOOLEAN, STRING, INTEGER e JSON. O tipo pertence a Tog
 
 ### 3.6 ToggleValueRule e regra externa
 
-A definição da regra pertence ao motor externo. ToggleValueRule associa um ToggleValue a uma regra externa e guarda seu rule_identifier e nome usados na publicação. Cada ToggleValue deve ter uma ou mais associações. Cada ambiente mantém seu conjunto próprio; uma regra de piloto em DEV não é adicionada automaticamente em HML ou PROD. A tabela local não armazena a definição da regra.
+A definição da regra pertence ao motor externo. ToggleValueRule associa um ToggleValue a uma regra externa e guarda seu rule_identifier e nome usados na publicação. Cada ToggleValue pode ter zero ou várias associações. Cada ambiente mantém seu conjunto próprio; uma regra de piloto em DEV não é adicionada automaticamente em HML ou PROD. A regra é opcional: sem vínculo, o estado da Toggle continua determinando o conteúdo aplicável (ligado ou desligado). A tabela local não armazena a definição da regra.
 
 ## 4. Regras de negócio
 
@@ -104,17 +104,67 @@ A definição da regra pertence ao motor externo. ToggleValueRule associa um Tog
 | Category externa → ToggleCategory | 1:0..N | Uma Category pode classificar vários Toggles. |
 | Toggle → ToggleValue | 1:N | Um Toggle pode ter valores em vários ambientes. |
 | Tipo de conteúdo → ToggleValue | 1:N | Cada valor usa um tipo do catálogo Toggles. |
-| ToggleValue → ToggleValueRule | 1:N | Cada valor mantém seu próprio conjunto de regras externas. |
+| ToggleValue → ToggleValueRule | 1:0..N | Cada valor pode manter zero ou várias regras externas. |
 | ToggleValueRule → regra externa | N:1 | Cada vínculo aponta para regra do motor externo. |
 
 A validação de ToggleCategory confirma que o Segment da Category é igual ao Segment do Toggle. Não há chave estrangeira física para Segment ou Category neste modelo, pois pertencem a outro domínio/serviço. O Tipo de Configuração é um catálogo compartilhado e mantido pela Foundation; a forma de referência física deve seguir o padrão adotado por ela e a separação de schemas. Para referências externas, usar `<dominio>_identifier` e persistir exatamente o identificador e o tipo fornecidos pela API dona, sem convertê-los para um ID local. Para relações locais, usar `id` e `<entidade>_id`.
 
-## 6. Pontos para próxima revisão
+## 6. Integração com a API de Regras
+
+A definição e a execução das regras pertencem à API de Regras. Toggles guarda somente o identificador externo e o nome usado na publicação. A API de Regras mantém uma tabela própria de uso, para localizar quais configurações dependem de cada regra sem consultar todas as APIs em tempo real.
+
+### 6.1 Registro de uso
+
+Cada uso representa o vínculo de uma regra com uma Toggle em um ambiente. O registro conceitual na API de Regras contém:
+
+- `rule_identifier`: identificador da regra na API de Regras;
+- `consumer_feature`: feature consumidora, por exemplo `TOGGLES`;
+- `toggle_identifier`: identificador estável da Toggle;
+- `environment_identifier`: ambiente em que o vínculo existe;
+- dados de criação e atualização, se necessários.
+
+A combinação da regra, feature consumidora, Toggle e ambiente deve ser única. O registro é atualizado por eventos de vínculo e remoção. A API de Regras não cria uma chave estrangeira para dados da API de Configuração.
+
+### 6.2 Outbox e confirmação do processamento
+
+A API de Configuração mantém uma Outbox genérica para eventos de integração. Chaves e Toggles podem publicar eventos nela. A Outbox não é uma fila genérica de tarefas: cada registro representa um evento de integração com tipo, origem, identificador estável, data, estado de publicação e payload.
+
+Ao salvar ou remover um vínculo entre ToggleValue e regra, a API de Configuração grava a alteração e o evento correspondente na mesma transação local. Assim, não existe alteração persistida sem o evento necessário para sincronizar o registro de uso.
+
+Para a V1, um worker da API de Configuração lê eventos pendentes e chama a API de Regras por HTTP. O evento inclui, no mínimo:
+
+- `event_id`: identificador estável usado como chave de idempotência;
+- `event_type`: `ToggleRuleLinked` ou `ToggleRuleUnlinked`;
+- identificadores da regra, Toggle e ambiente;
+- feature de origem e data do evento.
+
+A API de Regras aplica o evento na tabela de uso e registra o `event_id` de forma idempotente na mesma transação. Depois do commit, responde com sucesso HTTP. O worker marca o evento da Outbox como processado somente após receber essa confirmação. Se a chamada falhar ou expirar, mantém o evento pendente e tenta novamente com o mesmo `event_id`. Se Regras tiver feito o commit e a resposta se perder, a repetição não duplica o uso. Após o limite de tentativas, o evento fica em falha para alerta e reprocessamento; não deve ser descartado silenciosamente. Eventos processados podem ser arquivados ou removidos após o prazo de retenção definido.
+
+```mermaid
+sequenceDiagram
+    participant C as API de Configuração
+    participant O as Outbox e worker
+    participant R as API de Regras
+    C->>C: Salva ToggleValue e vínculo
+    C->>O: Grava evento na mesma transação
+    O->>R: Envia evento por HTTP com event_id
+    R->>R: Atualiza uso e registra event_id
+    R-->>O: Confirma após o commit
+    O->>O: Marca evento como processado
+```
+
+### 6.3 Desativação ou remoção de uma regra
+
+Antes de desativar uma regra, a API de Regras consulta sua tabela de uso e apresenta os vínculos afetados, incluindo Toggle e ambiente. A desativação não remove vínculos em cascata. O responsável pela configuração decide se remove ou substitui cada vínculo. A regra deve manter seu identificador e histórico; a remoção física de uma regra vinculada não é permitida.
+
+A atualização da tabela de uso é assíncrona. Portanto, pode existir um intervalo curto entre salvar um vínculo na API de Configuração e seu registro na API de Regras. A V1 deve definir como tratar eventos ainda pendentes antes de confirmar a desativação, para que a lista de impacto não seja considerada completa enquanto houver sincronização pendente. O fluxo não consulta todas as APIs em tempo real.
+
+## 7. Pontos para próxima revisão
 
 - Confirmar os identificadores e nomes oficiais das opções do catálogo da Foundation para Técnica e Negócio.
 - Definir se os conteúdos ligado e desligado são obrigatórios para todos os tipos.
 - Definir como promover ToggleValue e suas regras entre ambientes.
-- Definir histórico e auditoria de alterações em categorias e regras.
+- Definir histórico e auditoria de alterações em categorias e regras.\n- Definir prazo de retenção da Outbox e procedimento de alerta/reprocessamento após falhas.\n- Definir como a API de Regras identifica e trata eventos de vínculo ainda pendentes antes de desativar uma regra.
 - Definir como validar referências se um Segment ou Category for alterado ou removido.
 - Definir regras de exclusão lógica e remoção de ToggleValue.
 - Confirmar nomes físicos, tipos de coluna e contratos de API.
