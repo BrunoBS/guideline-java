@@ -26,6 +26,7 @@ Esta pasta organiza refinamentos funcionais e técnicos em sequência de desenvo
 18. [Micro frontends](18-micro-frontends/)
 19. [Platform Object Storage](19-platform-object-storage/)
 20. [Platform Scheduling](20-platform-scheduling/)
+21. [Toggles — modelo inicial](21-toggles/)
 
 ## Refinamentos complementares
 

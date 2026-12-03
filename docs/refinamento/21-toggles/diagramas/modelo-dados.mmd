@@ -1,0 +1,59 @@
+erDiagram
+    CATEGORIA ||--o{ TOGGLE : classifica
+    TOGGLE ||--o{ TOGGLE_VALUE : possui_por_ambiente
+    TIPO_CONTEUDO ||--o{ TOGGLE_VALUE : define_formato
+    TOGGLE ||--o{ TOGGLE_TAG : possui
+    TAG ||--o{ TOGGLE_TAG : associa
+
+    CATEGORIA {
+        bigint id PK "Catalogo existente em Chaves"
+        varchar nome UK "Tecnica ou negocio"
+    }
+
+    TOGGLE {
+        bigint id PK
+        uuid global_identifier UK "Estavel entre ambientes"
+        bigint application_id "Referencia da API externa"
+        bigint workspace_id "Referencia da API externa"
+        bigint category_id FK "Catalogo existente em Chaves"
+        varchar name
+        varchar description "Ate 512 caracteres"
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    TOGGLE_VALUE {
+        bigint id PK
+        bigint toggle_id FK
+        bigint environment_id "Referencia da API externa"
+        bigint content_type_id FK
+        boolean enabled
+        json content_when_enabled
+        json content_when_disabled
+        uuid external_rule_identifier "Referencia ao motor externo"
+        varchar external_rule_name "Nome usado na publicacao"
+        datetime created_at
+        datetime updated_at
+    }
+
+    TIPO_CONTEUDO {
+        bigint id PK
+        varchar name UK "BOOLEAN STRING INTEGER JSON"
+    }
+
+    TAG {
+        bigint id PK
+        bigint workspace_id "Referencia da API externa"
+        varchar name "Normalizado em minusculas"
+    }
+
+    TOGGLE_TAG {
+        bigint toggle_id PK, FK
+        bigint tag_id PK, FK
+    }
+
+    %% Unicidades: TOGGLE(application_id, name)
+    %%             TOGGLE_VALUE(toggle_id, environment_id)
+    %% CATEGORIA representa o catalogo existente de Chaves; nao criar outro.
+    %% A definicao da regra existe no motor externo; nao ha tabela local de regra.
