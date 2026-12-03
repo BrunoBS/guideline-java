@@ -131,10 +131,10 @@ A tabela de uso guarda somente os vínculos ativos. Ela não guarda o evento rec
 
 ### 6.2 Outbox genérica da API de Configuração
 
-A API de Configuração mantém uma única tabela Outbox genérica para os eventos que ela produz, incluindo alterações que devem ser auditadas e mudanças no uso de regras. O tipo do evento separa o trabalho dos workers:
+A API de Configuração mantém uma única tabela Outbox genérica para os eventos que ela produz, incluindo alterações que devem ser auditadas e mudanças no uso de regras. A Lib de Auditoria existente continua responsável pelo fluxo de auditoria; a Configuration não cria um segundo worker nem uma implementação paralela de auditoria. O worker de uso da Configuration processa os eventos `USAGE` e chama a API de Regras.
 
-- `AUDIT`: o worker de auditoria envia os dados da alteração de chave ou Toggle ao fluxo de auditoria;
-- `USAGE`: o worker de uso envia à API de Regras as inclusões ou remoções de vínculos.
+- `AUDIT`: evento de alteração de chave ou Toggle tratado pela Lib de Auditoria, conforme o contrato e o fluxo já usados pela plataforma;
+- `USAGE`: evento de inclusão ou remoção de vínculo processado pelo worker de uso da Configuration.
 
 A tabela representa eventos de integração, não tarefas arbitrárias. Um modelo conceitual é:
 
@@ -151,13 +151,11 @@ A tabela representa eventos de integração, não tarefas arbitrárias. Um model
 | `processed_at` | Data e hora de confirmação do envio |
 | `last_error` | Última falha, quando houver |
 
-A forma física e os tipos das colunas devem seguir o padrão da API de Configuração. O `event_id` permanece igual em todas as tentativas do mesmo evento. O worker seleciona eventos pendentes pelo `event_type`, registra ou renova a tentativa de processamento, envia o evento e marca `PROCESSED` somente após confirmação. Falhas mantêm o evento para nova tentativa; após o limite definido, o evento fica em `FAILED` para alerta e reprocessamento. Nenhum evento deve ser descartado silenciosamente.
+A forma física e os tipos das colunas devem seguir o padrão adotado pela API de Configuração e pela Lib de Auditoria. O `event_id` permanece igual em todas as tentativas do mesmo evento. A Lib de Auditoria trata os registros `AUDIT`; o worker de uso seleciona registros `USAGE`. Cada consumidor atualiza o estado do evento sob sua responsabilidade. Falhas mantêm o evento para nova tentativa; após o limite definido, o evento fica em `FAILED` para alerta e reprocessamento. Nenhum evento deve ser descartado silenciosamente.
 
-Ao salvar uma alteração, a API de Configuração grava os dados da configuração e os eventos necessários na mesma transação local. Se uma edição de Toggle gerar tanto auditoria quanto mudança de uso, grava dois registros na mesma transação: um `AUDIT` e um `USAGE`. Cada worker processa somente o seu tipo.
+Ao salvar uma alteração, a API de Configuração grava os dados da configuração e os eventos necessários na mesma transação local. Se uma edição de Toggle gerar tanto auditoria quanto mudança de uso, grava dois registros na mesma transação: um `AUDIT`, tratado pela Lib de Auditoria, e um `USAGE`, tratado pelo worker de uso. A Lib de Auditoria deve usar a Outbox genérica da Configuration para esse fluxo, sem criar uma segunda tabela ou um segundo worker de auditoria. O contrato físico precisa ser compatível com a biblioteca; os campos específicos de auditoria ficam no payload `AUDIT).
 
 Um evento `USAGE` pode agrupar as mudanças de regras da edição em uma lista. Cada item contém `rule_identifier` e a ação `ADD` ou `REMOVE`. O evento também contém `consumer_feature_type`, `consumer_feature_identifier`, `workspace_identifier`, `application_identifier` e `environment_identifier`. Para Toggles, o tipo é `TOGGLES` e o identificador é o da Toggle. Outras Features podem usar a mesma tabela de uso, informando seu próprio tipo e identificador.
-
-Um evento `AUDIT` contém os dados exigidos pelo contrato de auditoria, como a origem, a ação, o escopo, a data e o snapshot aplicável. O payload de auditoria é separado do payload de uso. Ambos podem ser gravados pela mesma tabela Outbox, cada um com seu `event_type` e `event_id`.
 
 Para a V1, o worker `USAGE` chama a API de Regras por HTTP com a lista de mudanças e o `event_id`. A API de Regras aplica a lista e registra o `event_id` na mesma transação. Depois do commit, responde com sucesso. Se a chamada falhar ou expirar, o worker repete o envio com o mesmo `event_id`. Se Regras tiver feito o commit e a resposta se perder, a repetição não duplica o uso.
 
@@ -183,19 +181,24 @@ Para a V1, o worker `USAGE` chama a API de Regras por HTTP com a lista de mudan�
 }
 ```
 
-O diagrama a seguir resume o fluxo de uso. O evento de auditoria, se necessário, é gravado como outro registro `AUDIT` na mesma Outbox.
+O diagrama resume os dois consumidores. A Lib de Auditoria trata `AUDIT`; o worker de uso envia `USAGE` à API de Regras.
 
 ```mermaid
 sequenceDiagram
     participant C as API de Configuração
-    participant O as Outbox e workers
+    participant O as Outbox genérica
+    participant L as Lib de Auditoria
+    participant W as Worker de uso
     participant R as API de Regras
     C->>C: Salva configuração alterada
-    C->>O: Grava evento USAGE na mesma transação
-    O->>R: Envia lista e event_id por HTTP
+    C->>O: Grava AUDIT e USAGE na mesma transação
+    O->>L: Disponibiliza evento AUDIT
+    L->>L: Executa o fluxo de auditoria existente
+    O->>W: Disponibiliza evento USAGE
+    W->>R: Envia lista e event_id por HTTP
     R->>R: Atualiza uso e registra event_id
-    R-->>O: Confirma após o commit
-    O->>O: Marca evento como processado
+    R-->>W: Confirma após o commit
+    W->>O: Marca USAGE como processado
 ```
 
 ### 6.3 Desativação ou remoção de uma regra
