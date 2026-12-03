@@ -164,7 +164,9 @@ A atualização da tabela de uso é assíncrona. Portanto, pode existir um inter
 - Confirmar os identificadores e nomes oficiais das opções do catálogo da Foundation para Técnica e Negócio.
 - Definir se os conteúdos ligado e desligado são obrigatórios para todos os tipos.
 - Definir como promover ToggleValue e suas regras entre ambientes.
-- Definir histórico e auditoria de alterações em categorias e regras.\n- Definir prazo de retenção da Outbox e procedimento de alerta/reprocessamento após falhas.\n- Definir como a API de Regras identifica e trata eventos de vínculo ainda pendentes antes de desativar uma regra.
+- Definir histórico e auditoria de alterações em categorias e regras.
+- Definir prazo de retenção da Outbox e procedimento de alerta/reprocessamento após falhas.
+- Definir como a API de Regras identifica e trata eventos de vínculo ainda pendentes antes de desativar uma regra.
 - Definir como validar referências se um Segment ou Category for alterado ou removido.
 - Definir regras de exclusão lógica e remoção de ToggleValue.
 - Confirmar nomes físicos, tipos de coluna e contratos de API.
