@@ -15,7 +15,7 @@
 - ToggleValue mantém estado, conteúdos e tipo de conteúdo por ambiente.
 - O tipo de conteúdo usa um novo catálogo da feature Toggles: boolean, string, integer ou JSON. Não há editor de JSON Schema nesta proposta.
 - Categoria reutiliza o catálogo existente na feature Chaves, com as categorias técnica e de negócio.
-- Cada ToggleValue mantém a referência da regra vigente no motor externo para aquele ambiente.
+- Cada ToggleValue mantém seu conjunto próprio de vínculos com regras do motor externo; os conjuntos podem variar por ambiente.
 - Workspace, aplicação e ambiente são referências obtidas por APIs externas; este modelo não cria tabelas locais para esses recursos.
 
 ## Estado do refinamento

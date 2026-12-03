@@ -1,6 +1,7 @@
 erDiagram
     CATEGORIA ||--o{ TOGGLE : classifica
     TOGGLE ||--o{ TOGGLE_VALUE : possui_por_ambiente
+    TOGGLE_VALUE ||--o{ TOGGLE_VALUE_RULE : possui_regras
     TIPO_CONTEUDO ||--o{ TOGGLE_VALUE : define_formato
     TOGGLE ||--o{ TOGGLE_TAG : possui
     TAG ||--o{ TOGGLE_TAG : associa
@@ -31,6 +32,13 @@ erDiagram
         boolean enabled
         json content_when_enabled
         json content_when_disabled
+        datetime created_at
+        datetime updated_at
+    }
+
+    TOGGLE_VALUE_RULE {
+        bigint id PK
+        bigint toggle_value_id FK
         uuid external_rule_identifier "Referencia ao motor externo"
         varchar external_rule_name "Nome usado na publicacao"
         datetime created_at
@@ -55,5 +63,6 @@ erDiagram
 
     %% Unicidades: TOGGLE(application_id, name)
     %%             TOGGLE_VALUE(toggle_id, environment_id)
+    %%             TOGGLE_VALUE_RULE(toggle_value_id, external_rule_identifier)
     %% CATEGORIA representa o catalogo existente de Chaves; nao criar outro.
-    %% A definicao da regra existe no motor externo; nao ha tabela local de regra.
+    %% A definicao da regra existe no motor externo; TOGGLE_VALUE_RULE guarda somente o vinculo e os metadados de publicacao.
