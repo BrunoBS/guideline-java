@@ -16,7 +16,7 @@
 - ToggleValue mantém estado, conteúdos, tipo de conteúdo e regras por ambiente.
 - Tipo de conteúdo: BOOLEAN, STRING, INTEGER ou JSON. Não há editor de JSON Schema nesta proposta.
 - Referências a aplicação, Workspace, ambiente, Segment e Category usam o identificador e o tipo fornecidos pelos domínios donos. As tabelas locais mantêm `id` interno; referências externas usam o sufixo `_identifier`.
-- A API de Configuração mantém uma Outbox genérica. Workers filtram eventos `AUDIT` e `USAGE`; uma edição pode gravar os dois tipos na mesma transação.
+- A API de Configuração mantém uma Outbox genérica. A Lib de Auditoria trata `AUDIT`; o worker de uso trata `USAGE`. Uma edição pode gravar os dois tipos na mesma transação.
 - A API de Regras mantém uso por escopo e Feature consumidora. O vínculo único inclui Workspace, aplicação, ambiente, tipo e identificador da Feature e identificador da regra.
 
 ## Estado do refinamento
