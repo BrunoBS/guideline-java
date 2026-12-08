@@ -12,7 +12,6 @@ const day = timestamp => {
 const displayTime = value => new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
 let events = [], types = new Map(), loaded = false, scoped = [], demoMode = false;
 const identity = event => JSON.stringify([event.microserviceCode,event.featureCode,event.resourceIdentifier]);
-const revisionKey = event => JSON.stringify([identity(event),event.resourceRevision]);
 const sameResource = (a,b) => identity(a) === identity(b);
 const action = e => !e.originEventIdentifier && e.actorIdentifier && e.actorIdentifier !== 'AUDIT_RECONCILER' && types.get(e.eventType).outcome === 'NONE';
 const countDistinct = (rows,key) => new Set(rows.map(key)).size;
@@ -109,13 +108,10 @@ function render() {
  $('operation-summary').innerHTML=!active?empty():!roots.length?empty('Nenhum agrupamento iniciado neste recorte.'):'<div class="status-grid">'+statuses.map(([s,label])=>'<div><span>'+label+'</span><strong>'+number(summaries.filter(x=>x.status===s).length)+'</strong></div>').join('')+'<div><span>Timeout recuperado</span><strong>'+number(summaries.filter(s=>s.timedOut&&s.status==='SUCCESS').length)+'</strong></div></div><div class="duration">Tempo médio até resultado real: <strong>'+(duration==null?'—':number(Math.round(duration))+' min')+'</strong> · Base: '+completed.length+' operações</div>';
  const users=group(origins,e=>e.actorIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
  $('user-ranking').innerHTML=!users.length?empty('Sem ações de origem com ator identificado.') : users.slice(0,10).map(([actor,rows],i)=>'<div class="rank"><span class="position">'+String(i+1).padStart(2,'0')+'</span><div><button type="button" data-actor="'+escape(actor)+'">'+escape(actor)+'</button><div class="track"><div class="fill" style="width:'+rows.length/users[0][1].length*100+'%"></div></div></div><strong>'+number(rows.length)+'</strong></div>').join('');
- const revisions=group(scoped.filter(e=>e.resourceRevision!=null),revisionKey).sort((a,b)=>b[1].length-a[1].length);
- $('revision-count').textContent=(loaded?number(revisions.length):'—')+' revisões';
- $('revision-rows').innerHTML=!revisions.length?'<tr><td colspan="6">'+empty('Sem revisão informada neste recorte.')+'</td></tr>':revisions.slice(0,20).map(([,rows])=>{
- const sorted=[...rows].sort((a,b)=>Date.parse(a.occurredAt)-Date.parse(b.occurredAt));
- return '<tr><td>'+escape(rows[0].resourceIdentifier)+'<small>'+escape(rows[0].microserviceCode+' / '+rows[0].featureCode)+'</small></td><td>r'+rows[0].resourceRevision+'</td><td>'+[...new Set(rows.map(e=>e.environmentIdentifier||'Sem ambiente'))].map(e=>'<span class="pill">'+escape(e)+'</span>').join('')+'</td><td>'+escape(displayTime(sorted[0].occurredAt))+'<small>'+escape(displayTime(sorted.at(-1).occurredAt))+'</small></td><td>'+rows.length+'</td><td>'+escape([...new Set(rows.filter(e=>types.get(e.eventType).outcome!=='NONE').map(e=>labels[e.eventType]||e.eventType))].join(', ')||'Sem desfecho registrado')+'</td></tr>';
- }).join('');
- $('revision-note').textContent='Não indica ciclo concluído. Identidade entre ambientes depende do produtor. '+(loaded?number(scoped.filter(e=>e.resourceRevision==null).length):'—')+' eventos sem revisão. Exibição limitada às 20 revisões com mais eventos.';
+ const timelines=demoMode?(window.AUDIT_DEMO_TIMELINES||[]).filter(t=>(!$('feature').value||t.feature===$('feature').value)&&(!$('service').value||t.service===$('service').value)):[];
+ $('delivery-timelines').innerHTML=!demoMode?empty('Timeline ilustrativa disponível no modo de demonstração. As regras de cálculo ainda serão refinadas.'):!timelines.length?empty('Sem exemplo visual para a feature selecionada.'):timelines.map(t=>
+ '<article class="delivery-row"><div class="delivery-label"><strong>'+escape(t.label)+'</strong><small>'+escape(t.feature)+'</small><span class="delivery-total">'+escape(t.total)+' até publicação</span></div><ol class="delivery-stages">'+t.stages.map((step,i)=>'<li><div class="stage-dot">'+(i===2?'✓':i+1)+'</div><strong>'+escape(step.environment)+'</strong><span>'+escape(step.elapsed)+'</span><small>'+escape(step.caption)+'</small></li>').join('')+'</ol></article>').join('');
+
 }
 function applyDataset(input,isDemo=false) {
  const data=readDataset(input);

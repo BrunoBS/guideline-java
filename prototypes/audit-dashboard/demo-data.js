@@ -51,5 +51,16 @@ for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length
  }
 }
 window.AUDIT_DEMO_DATA={events,eventTypes:types};
+// Valores de apresentação: não são agregações dos eventos do mock.
+window.AUDIT_DEMO_TIMELINES=[
+ {feature:'PARAMETER_KEY',service:'account-service',label:'Chaves',total:'3 dias e 6 horas',stages:[
+  {environment:'Dev',elapsed:'Início',caption:'Criação da chave'},
+  {environment:'Homo',elapsed:'1 dia e 8 horas',caption:'Desde a criação'},
+  {environment:'Prod',elapsed:'3 dias e 6 horas',caption:'Publicação final'}]},
+ {feature:'MENU',service:'portal-service',label:'Menus',total:'2 dias e 4 horas',stages:[
+  {environment:'Dev',elapsed:'Início',caption:'Criação do menu'},
+  {environment:'Homo',elapsed:'18 horas',caption:'Desde a criação'},
+  {environment:'Prod',elapsed:'2 dias e 4 horas',caption:'Publicação final'}]}
+];
 window.AUDIT_DEMO_LABELS=names;
 })();

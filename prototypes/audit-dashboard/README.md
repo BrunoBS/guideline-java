@@ -51,8 +51,7 @@ O campo message não é exibido; o ranking usa o identificador de ator fornecido
   Resultado real prevalece sobre timeout, preservando timeout recuperado.
 - Tempo médio: raiz até terminal real de operações com SUCCESS ou FAILURE.
   Timeout e operações abertas não entram na média.
-- Revisão: recurso, serviço, feature e revisão dentro da conta. Exibe ambientes
-  observados e informa eventos sem revisão. Não calcula conclusão de ciclo.
+- Timeline de entrega por feature: somente ilustração de tempo acumulado de criação até publicação, com dados de apresentação separados dos eventos.
 
 Snapshots e tombstones não são necessários para essas medidas. Sem cadastro externo
 não há estoque atual de usuários ou recursos. Tabelas de fatos ainda são refinamento;
@@ -76,3 +75,12 @@ e recuperação após timeout. Cada registro segue os mesmos campos de EventView
 Nenhum dado representa atividade real ou evidência de produção. O botão de demonstração
 restaura o mock; importar substitui inteiramente o conjunto de dados. Totais nunca são
 constantes decorativas: são recalculados pelos mesmos algoritmos do dashboard.
+
+## Timeline de entrega — apenas visualização
+
+A tabela de trajetória foi substituída por timelines horizontais de Chaves e Menus:
+Dev (criação), Homo e Prod (publicação final). Os tempos acumulados são exemplos
+de apresentação em AUDIT_DEMO_TIMELINES, separados dos eventos. Não são resultados
+calculados nem definem ordenação real de ambientes, fechamento de revisão ou regra
+de consolidação. O modelo definitivo permanece dinâmico. Ao importar dados reais,
+a ilustração não é misturada aos indicadores e fica indisponível.
