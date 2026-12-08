@@ -7,7 +7,7 @@ const accounts=[uuid(900001),uuid(900002)];
 const names={};
 names[accounts[0]]='Conta demonstração · Comércio';
 names[accounts[1]]='Conta demonstração · Serviços';
-const actors=['usuario.demo01','usuario.demo02','usuario.demo03','usuario.demo04','usuario.demo05'];
+const actors=Array.from({length:12},(_,i)=>'usuario.demo'+String(i+1).padStart(2,'0'));
 const types=['CREATED','UPDATED','ACTIVATED','DEACTIVATED','DELETED'].map(code=>({code,settings:{grouping:false,eventTerminal:[],outcome:'NONE'}}));
 for(const [request,success,failure,timeout] of [
  ['PUBLISH_REQUESTED','PUBLISHED','PUBLISH_FAILED','PUBLISH_TIMED_OUT'],

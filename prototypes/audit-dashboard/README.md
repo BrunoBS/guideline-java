@@ -42,7 +42,7 @@ O campo message não é exibido; o ranking usa o identificador de ator fornecido
   A conta continua sendo a do evento, sem inferir escopo global.
 - Usuários com ações: atores distintos com evento sem origem, ator informado,
   outcome NONE, excluindo AUDIT_RECONCILER. Não soma filhos automáticos.
-- Ranking: quantidade dessas ações por ator. Não mede navegação nem produtividade.
+- Ranking: até dez usuários com mais ações, em ordem decrescente; empates ordenados pelo identificador. Quantidade dessas ações por ator. Não mede navegação nem produtividade.
   Atores técnicos adicionais dependem de classificação externa; ator sozinho não
   comprova uma pessoa humana.
 - Distintos semanais são recalculados sobre a seleção inteira, não somados dos dias.
@@ -69,7 +69,7 @@ no GitHub Pages, junto dos demais protótipos.
 
 ## Dados de demonstração
 
-A tela inicia com demo-data.js: duas contas de demonstração, cinco atores fictícios,
+A tela inicia com demo-data.js: duas contas de demonstração, doze atores fictícios,
 features PARAMETER_KEY, MENU, WORKSPACE, APPLICATION, ACCOUNT e pacotes PACKAGE,
 duas semanas de eventos e operações com sucesso, falha, timeout, ausência de desfecho
 e recuperação após timeout. Cada registro segue os mesmos campos de EventView.
