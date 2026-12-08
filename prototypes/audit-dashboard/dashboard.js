@@ -133,23 +133,40 @@ function render() {
   const terminal=real.length===1?real[0]:real.length===0?terminals[0]:null;
   return {root,terminal,timedOut:terminals.some(e=>types.get(e.eventType).outcome==='TIMEOUT'),status:real.length>1?'CONFLICT':terminal?types.get(terminal.eventType).outcome:'NO_OUTCOME'};
  });
- const completed=summaries.filter(s=>['SUCCESS','FAILURE'].includes(s.status));
- const duration=completed.length?completed.reduce((n,s)=>n+(Date.parse(s.terminal.occurredAt)-Date.parse(s.root.occurredAt))/60000,0)/completed.length:null;
- const statuses=[['SUCCESS','Concluídas'],['FAILURE','Falhas'],['TIMEOUT','Timeout atual'],['NO_OUTCOME','Sem desfecho'],['CONFLICT','Conflitos']];
- $('operation-summary').innerHTML=!active?empty():!roots.length?empty('Nenhum agrupamento iniciado neste recorte.'):'<div class="status-grid">'+statuses.map(([s,label])=>'<div><span>'+label+'</span><strong>'+number(summaries.filter(x=>x.status===s).length)+'</strong></div>').join('')+'<div><span>Timeout recuperado</span><strong>'+number(summaries.filter(s=>s.timedOut&&s.status==='SUCCESS').length)+'</strong></div></div><div class="duration">Tempo médio até resultado real: <strong>'+(duration==null?'—':number(Math.round(duration))+' min')+'</strong> · Base: '+completed.length+' operações</div>';
- const packages=summaries.filter(s=>s.root.featureCode==='PACKAGE');
+ const ended=summaries.filter(s=>['SUCCESS','FAILURE','TIMEOUT'].includes(s.status));
+ const timedExecutions=ended.map(s=>{
+  const start=demoMode?window.AUDIT_DEMO_EXECUTION_STARTS?.[s.root.identifier]:null;
+  const minutes=start&&s.terminal?(Date.parse(s.terminal.occurredAt)-Date.parse(start))/60000:null;
+  return {...s,minutes};
+ }).filter(s=>s.minutes!=null&&s.minutes>=0);
+ const duration=timedExecutions.length?timedExecutions.reduce((n,s)=>n+s.minutes,0)/timedExecutions.length:null;
+ const packages=group(ended.filter(s=>s.root.featureCode==='PACKAGE'),s=>identity(s.root)).map(([,rows])=>
+  [...rows].sort((a,b)=>Date.parse(a.terminal.occurredAt)-Date.parse(b.terminal.occurredAt)).at(-1));
  const packageSuccess=packages.filter(s=>s.status==='SUCCESS').length;
- const packageExecuted=packages.filter(s=>['SUCCESS','FAILURE'].includes(s.status)).length;
+ const packageExecuted=packages.length;
+ const packageFailures=packages.filter(s=>['FAILURE','TIMEOUT'].includes(s.status)).length;
+ const rootsById=new Map(events.map(e=>[e.identifier,e]));
+ const processedResources=countDistinct(scoped.filter(e=>{
+  const root=rootsById.get(e.originEventIdentifier);
+  return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&
+   !sameResource(e,root)&&['SUCCESS','FAILURE'].includes(types.get(e.eventType).outcome);
+ }),e=>JSON.stringify([e.originEventIdentifier,identity(e)]));
+ const executionRows=group(ended,s=>s.root.eventType);
+ $('operation-summary').innerHTML=!active?empty():!executionRows.length?empty('Nenhuma execução encerrada neste recorte.'):'<div class="table-wrap"><table><thead><tr><th>Tipo de execução</th><th>Sucessos</th><th>Falhas</th><th>Tempo médio</th></tr></thead><tbody>'+executionRows.map(([code,rows])=>{
+  const measured=timedExecutions.filter(s=>s.root.eventType===code);
+  const mean=measured.length?number(Math.round(measured.reduce((n,s)=>n+s.minutes,0)/measured.length))+' min':'—';
+  return '<tr><td>'+escape(labels[code]||code)+'</td><td>'+rows.filter(s=>s.status==='SUCCESS').length+'</td><td>'+rows.filter(s=>['FAILURE','TIMEOUT'].includes(s.status)).length+'</td><td>'+mean+'</td></tr>';
+ }).join('')+'</tbody></table></div><p class="footnote">Timeout integra falhas. Média do início efetivo até sucesso ou falha, incluindo timeout. '+(demoMode?'Inícios fictícios do mock; não são campos existentes do Audit.':'Sem média disponível: a exportação atual não informa início efetivo.')+'</p>';
  const summaryGroup=(title,caption,content)=>'<section class="summary-group"><div class="summary-group-heading"><h3>'+title+'</h3><span>'+caption+'</span></div><div class="kpis">'+content+'</div></section>';
  $('kpis').innerHTML=
- summaryGroup('Motor de promoção','Criação, execução e resultado dos pacotes',
+ summaryGroup('Motor de promoção','Pacotes e execuções no período',
   metric('Pacotes criados',featureCreated(['PACKAGE']),'Eventos CREATED de pacotes')+
-  metric('Pacotes executados',packageExecuted,'Com resultado real recebido')+
-  metric('Concluídos com sucesso',packageSuccess,'Resultado global de sucesso')+
-  metric('Pacotes com falha',packages.filter(s=>s.status==='FAILURE').length,'Resultado global de falha')+
-  metric('Pacotes pendentes',packages.filter(s=>s.status==='NO_OUTCOME').length,'Sem desfecho global recebido')+
-  metric('Pacotes com timeout',packages.filter(s=>s.timedOut).length,'Inclui timeout depois recuperado')+
-  metric('Taxa de sucesso',packageExecuted?(packageSuccess/packageExecuted*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—','Entre pacotes com resultado real'))+
+  metric('Pacotes executados',packageExecuted,'Com desfecho de sucesso ou falha')+
+  metric('Pacotes executados com sucesso',packageSuccess,'Último desfecho considerado por pacote')+
+  metric('Pacotes executados com falha',packageFailures,'Inclui encerramento por timeout')+
+  metric('Taxa de sucesso',packageExecuted?(packageSuccess/packageExecuted*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—','Sucessos sobre pacotes executados')+
+  metric('Tempo médio de execução',duration==null?'—':number(Math.round(duration))+' min','Início efetivo até sucesso ou falha')+
+  metric('Recursos processados',processedResources,'Recursos com resultado, por agrupamento'))+
  summaryGroup('Features','Atividade dos recursos no período',
   metric('Chaves criadas',featureCreated(['PARAMETER_KEY']),'Eventos CREATED da feature')+
   metric('Menus criados',featureCreated(['MENU']),'Eventos CREATED da feature')+

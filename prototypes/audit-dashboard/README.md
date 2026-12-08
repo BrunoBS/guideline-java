@@ -119,3 +119,25 @@ A legenda do gráfico diferencia Total de eventos auditados e Ações iniciadas 
 usuários. Os eventos filhos e resultados técnicos aparecem somente no primeiro.
 As ações continuam representadas por eventos de origem com ator e outcome NONE;
 não são cliques nem navegação. As duas séries não são parcelas para somar.
+
+## Ajuste aprovado do motor
+
+Cinco indicadores de resultado: pacotes criados, executados, executados com sucesso,
+executados com falha e taxa de sucesso. Pendentes e timeout não têm cards próprios:
+timeout sem resultado real posterior entra em falha; sucesso real tardio prevalece.
+Executados é sucesso + falha. Quando há vários desfechos do mesmo pacote no recorte,
+considera-se o último encerrado pela identidade serviço/feature/recurso; sem desfecho
+fica fora. A coorte continua sendo execuções iniciadas no período selecionado.
+
+Complementos: tempo médio de execução e recursos processados. A média considera
+início efetivo até desfecho de sucesso/falha, incluindo timeout. O Audit atual não
+possui campo/evento dedicado ao início efetivo. Para demonstrar a definição visual,
+AUDIT_DEMO_EXECUTION_STARTS contém horários fictícios separados do contrato de eventos.
+Ao importar exportação real, não há fallback para o horário de solicitação: a média
+fica indisponível. Não se implementou novo contrato ou regra no audit-service.
+
+Recursos processados contam serviço/feature/recurso por agrupamento, com resultado
+SUCCESS ou FAILURE em evento filho, excluindo o próprio recurso da raiz. Vários eventos
+do mesmo recurso no mesmo agrupamento contam uma vez; execução em outro agrupamento
+constitui outro processamento. O detalhamento por tipo substitui os números repetidos
+da antiga seção Saúde das operações.

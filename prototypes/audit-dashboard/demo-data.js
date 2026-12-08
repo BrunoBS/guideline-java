@@ -16,6 +16,7 @@ for(const [request,success,failure,timeout] of [
  types.push({code:request,settings:{grouping:true,eventTerminal:[success,failure,timeout],outcome:'NONE',timeoutSeconds:7200,timeoutEventType:timeout}});
  for(const [code,outcome] of [[success,'SUCCESS'],[failure,'FAILURE'],[timeout,'TIMEOUT']])types.push({code,settings:{grouping:false,eventTerminal:[],outcome}});
 }
+const executionStarts={};
 const events=[],features=['PARAMETER_KEY','MENU','WORKSPACE','APPLICATION','ACCOUNT','MENU_ITEM','TOGGLE','ROUTE','RULE'];
 const timestamp=(date,hour,minute=0)=>date+'T'+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':00-03:00';
 function add(data){events.push({id:sequence,identifier:uuid(sequence++),applicationIdentifier:null,environmentIdentifier:null,originEventIdentifier:null,snapshotId:null,actorIdentifier:null,correlationId:null,resourceRevision:null,changeIdentifier:null,message:null,...data,createdAt:new Date(Date.parse(data.occurredAt)+1500).toISOString()});return events.at(-1);}
@@ -38,6 +39,7 @@ for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length
   const request=operation+'_REQUESTED',success={PUBLISH:'PUBLISHED',PROMOTION:'PROMOTED',ROLLBACK:'ROLLBACK'}[operation];
   add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:'CREATED',actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,9),environmentIdentifier:'HML'});
   const root=add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:request,actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,10),environmentIdentifier:'HML',changeIdentifier:'DEMO-MUDANCA-'+(d+1)});
+  executionStarts[root.identifier]=timestamp(day,10,5);
   // Um recurso por pacote aparece em DEV/HML com a mesma revisão, sem contar filho como interação.
   const target=uuid(300000+accountIndex*10000+week*1000+f*100+d);
   for(const env of ['DEV','HML'])add({...common,resourceIdentifier:target,resourceRevision:2,eventType:'UPDATED',actorIdentifier:root.actorIdentifier,originEventIdentifier:root.identifier,occurredAt:timestamp(day,11,env==='DEV'?5:15),environmentIdentifier:env});
@@ -52,6 +54,8 @@ for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length
  }
 }
 window.AUDIT_DEMO_DATA={events,eventTypes:types};
+// Horários de início efetivo são apenas dados de apresentação: esse campo não existe no Audit atual.
+window.AUDIT_DEMO_EXECUTION_STARTS=executionStarts;
 // Valores de apresentação: não são agregações dos eventos do mock.
 window.AUDIT_DEMO_TIMELINES=[
  {feature:'PARAMETER_KEY',service:'account-service',label:'Chaves',total:'3 dias e 6 horas',stages:[
