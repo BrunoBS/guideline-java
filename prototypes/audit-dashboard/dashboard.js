@@ -38,7 +38,42 @@ function scope(e) {
 function weekDays() {
  const start=$('week').value;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return [];
- return Array.from({length:7},(_,i)=>{const date=new Date(start+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+i);return date.toISOString().slice(0,10);});
+ const preset=$('period').value;
+ const date=new Date(start+'T12:00:00Z');
+ let end=new Date(date);
+ if(preset==='custom'){
+  $('end').readOnly=false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test($('end').value))return [];
+  end=new Date($('end').value+'T12:00:00Z');
+ }else{
+  $('end').readOnly=true;
+  if(preset==='week'||preset==='fortnight')end.setUTCDate(end.getUTCDate()+(preset==='week'?6:14));
+  else {
+   const months={month:1,bimonth:2,quarter:3,semester:6,year:12}[preset]||1;
+   const lastDay=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+months+1,0)).getUTCDate();
+   end=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+months,Math.min(date.getUTCDate(),lastDay),12));
+   end.setUTCDate(end.getUTCDate()-1);
+  }
+  $('end').value=end.toISOString().slice(0,10);
+ }
+ const length=Math.floor((end-date)/86400000)+1;
+ if(length<1||length>1096)return [];
+ return Array.from({length},(_,i)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10);});
+}
+function chartBuckets(days,origins) {
+ const size=days.length<=15?'day':days.length<=100?'week':'month';
+ $('granularity').textContent={day:'Por dia',week:'Por semana',month:'Por mês'}[size];
+ const groups=new Map();
+ for(let i=0;i<days.length;i++){
+  const key=size==='month'?days[i].slice(0,7):size==='week'?days[Math.floor(i/7)*7]:days[i];
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(days[i]);
+ }
+ return [...groups].map(([key,dates])=>({
+  date:key,label:size==='month'?key.slice(5)+'/'+key.slice(2,4):key.slice(8)+'/'+key.slice(5,7),
+  total:scoped.filter(e=>dates.includes(day(e.occurredAt))).length,
+  actions:origins.filter(e=>dates.includes(day(e.occurredAt))).length
+ }));
 }
 function readDataset(input) {
  if(!input || !Array.isArray(input.events) || !Array.isArray(input.eventTypes))throw Error('Informe events e eventTypes como listas. Consulte o contrato.');
@@ -75,20 +110,16 @@ function readDataset(input) {
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 function render() {
  const days=weekDays(), active=loaded&&$('account').value;
+ $('end').setCustomValidity(days.length?'':'Informe um período válido de até três anos.');
  scoped=events.filter(e=>scope(e)&&days.includes(day(e.occurredAt)));
  const origins=scoped.filter(action);
  const created=scoped.filter(e=>e.eventType==='CREATED');
  // These are display aliases, not new catalog entries. The table always preserves exact imported codes.
  const featureCreated = codes => created.filter(e=>codes.includes(e.featureCode.toUpperCase())).length;
- $('kpis').innerHTML=metric('Chaves criadas',featureCreated(['PARAMETER_KEY']),'Eventos CREATED da feature')+
- metric('Menus criados',featureCreated(['MENU']),'Eventos CREATED da feature')+
- metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
- metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
- metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos na semana');
- $('scope-label').textContent=active?($('account').selectedOptions[0]?.textContent||$('account').value)+' · '+days[0]+' a '+days.at(-1):'Conta não selecionada';
- const daily=days.map(d=>({date:d,total:scoped.filter(e=>day(e.occurredAt)===d).length,actions:origins.filter(e=>day(e.occurredAt)===d).length}));
+ $('scope-label').textContent=active?($('account').selectedOptions[0]?.textContent||$('account').value)+' · '+(days.length?days[0]+' a '+days.at(-1):'Período inválido'):'Conta não selecionada';
+ const daily=chartBuckets(days,origins);
  const max=Math.max(1,...daily.map(d=>d.total));
- $('daily').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day"><span class="day-value">'+number(d.total)+' / '+number(d.actions)+'</span><div class="bar-pair"><div class="bar blue" style="height:'+d.total/max*100+'%"></div><div class="bar teal" style="height:'+d.actions/max*100+'%"></div></div><span class="day-label">'+d.date.slice(8)+'/'+d.date.slice(5,7)+'</span></div>').join('');
+ $('daily').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day"><span class="day-value">'+number(d.total)+' / '+number(d.actions)+'</span><div class="bar-pair"><div class="bar blue" style="height:'+d.total/max*100+'%"></div><div class="bar teal" style="height:'+d.actions/max*100+'%"></div></div><span class="day-label">'+d.label+'</span></div>').join('');
  const byType=group(scoped,e=>e.eventType).sort((a,b)=>b[1].length-a[1].length);
  $('type-chart').innerHTML=!byType.length?empty():byType.map(([code,rows])=>'<div class="distribution"><div class="distribution-head"><span>'+escape(labels[code]||code)+'</span><strong>'+number(rows.length)+'</strong></div><div class="track"><div class="fill" style="width:'+rows.length/scoped.length*100+'%"></div></div></div>').join('');
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
@@ -106,6 +137,23 @@ function render() {
  const duration=completed.length?completed.reduce((n,s)=>n+(Date.parse(s.terminal.occurredAt)-Date.parse(s.root.occurredAt))/60000,0)/completed.length:null;
  const statuses=[['SUCCESS','Concluídas'],['FAILURE','Falhas'],['TIMEOUT','Timeout atual'],['NO_OUTCOME','Sem desfecho'],['CONFLICT','Conflitos']];
  $('operation-summary').innerHTML=!active?empty():!roots.length?empty('Nenhum agrupamento iniciado neste recorte.'):'<div class="status-grid">'+statuses.map(([s,label])=>'<div><span>'+label+'</span><strong>'+number(summaries.filter(x=>x.status===s).length)+'</strong></div>').join('')+'<div><span>Timeout recuperado</span><strong>'+number(summaries.filter(s=>s.timedOut&&s.status==='SUCCESS').length)+'</strong></div></div><div class="duration">Tempo médio até resultado real: <strong>'+(duration==null?'—':number(Math.round(duration))+' min')+'</strong> · Base: '+completed.length+' operações</div>';
+ const packages=summaries.filter(s=>s.root.featureCode==='PACKAGE');
+ $('kpis').innerHTML=
+ metric('Ambientes observados',countDistinct(scoped.filter(e=>e.environmentIdentifier),e=>e.environmentIdentifier),'Ambientes com eventos no período')+
+ metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
+ metric('Chaves criadas',featureCreated(['PARAMETER_KEY']),'Eventos CREATED da feature')+
+ metric('Pacotes executados',packages.filter(s=>['SUCCESS','FAILURE'].includes(s.status)).length,'Com resultado real recebido')+
+ metric('Menus criados',featureCreated(['MENU']),'Eventos CREATED da feature')+
+ metric('Itens de menu criados',featureCreated(['MENU_ITEM']),'Eventos CREATED da feature')+
+ metric('Toggles criados',featureCreated(['TOGGLE']),'Eventos CREATED da feature')+
+ metric('Pacotes pendentes',packages.filter(s=>s.status==='NO_OUTCOME').length,'Sem desfecho global recebido')+
+ metric('Rotas criadas',featureCreated(['ROUTE']),'Eventos CREATED da feature')+
+ metric('Regras criadas',featureCreated(['RULE']),'Eventos CREATED da feature')+
+ metric('Pacotes com falha',packages.filter(s=>s.status==='FAILURE').length,'Resultado global de falha')+
+ metric('Microserviços observados',countDistinct(scoped,e=>e.microserviceCode),'Serviços com eventos no período')+
+ metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
+ metric('Contas criadas',featureCreated(['ACCOUNT']),'Eventos CREATED no escopo selecionado')+
+ metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período');
  const users=group(origins,e=>e.actorIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
  $('user-ranking').innerHTML=!users.length?empty('Sem ações de origem com ator identificado.') : users.slice(0,10).map(([actor,rows],i)=>'<div class="rank"><span class="position">'+String(i+1).padStart(2,'0')+'</span><div><button type="button" data-actor="'+escape(actor)+'">'+escape(actor)+'</button><div class="track"><div class="fill" style="width:'+rows.length/users[0][1].length*100+'%"></div></div></div><strong>'+number(rows.length)+'</strong></div>').join('');
  const timelines=demoMode?(window.AUDIT_DEMO_TIMELINES||[]).filter(t=>(!$('feature').value||t.feature===$('feature').value)&&(!$('service').value||t.service===$('service').value)):[];
@@ -139,7 +187,7 @@ $('demo').addEventListener('click',()=>{if(window.AUDIT_DEMO_DATA)applyDataset(w
 $('filters').addEventListener('submit',e=>e.preventDefault());
 $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
-for(const id of ['feature','environment','week'])$(id).addEventListener('change',render);
+for(const id of ['feature','environment','week','period','end'])$(id).addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
  events=[];types=new Map();loaded=false;scoped=[];demoMode=false;setOptions('account',[],'Importe dados para selecionar');refreshOptions();
  $('clear').disabled=true;$('error').hidden=true;document.querySelector('.badge').textContent='PROTÓTIPO · SEM DADOS';$('data-status').textContent='Aguardando dados de auditoria';

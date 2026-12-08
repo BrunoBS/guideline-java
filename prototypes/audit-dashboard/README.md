@@ -84,3 +84,23 @@ de apresentação em AUDIT_DEMO_TIMELINES, separados dos eventos. Não são resu
 calculados nem definem ordenação real de ambientes, fechamento de revisão ou regra
 de consolidação. O modelo definitivo permanece dinâmico. Ao importar dados reais,
 a ilustração não é misturada aos indicadores e fica indisponível.
+
+## Resumo alinhado ao Workspace e períodos
+
+Os doze indicadores do Workspace MFE são apresentados na visão de atividade auditada:
+ambientes observados, aplicações/chaves/menus/itens de menu/toggles/rotas/regras criados,
+pacotes executados, pendentes e com falha, além de microserviços observados. Mantidos
+workspaces criados, contas criadas e usuários com ações: quinze cards visíveis.
+Contagens de criações não representam o estoque do cadastro. Pacotes consideram
+raízes com feature PACKAGE; executados possuem resultado real, pendentes não têm
+desfecho e falhas têm outcome FAILURE. Os códigos adicionais do mock representam
+features de demonstração e não afirmam existência de produtores implementados.
+
+Períodos: semana, quinzena, mês, bimestre, trimestre, semestre, ano e personalizado.
+Intervalos são inclusivos e suas datas estão sempre visíveis. Semana e quinzena
+representam 7/15 dias a partir da data inicial. Demais presets usam meses a partir
+da data inicial (com ajuste do dia no mês de destino). Personalizado permite até
+três anos. Gráficos: até 15 dias, por dia; até 100 dias, por semana; acima disso,
+por mês. Cards e ranking recalculam sobre o intervalo inteiro; distintos não são
+somados de resumos diários. Mock permanece restrito às duas semanas demonstrativas;
+ampliar o período não cria eventos onde não existem dados.
