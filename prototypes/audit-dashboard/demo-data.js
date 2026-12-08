@@ -36,6 +36,7 @@ for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length
   const operationIndex=d+f+week+accountIndex;
   const operation=operationIndex%5===0?'ROLLBACK':operationIndex%2===0?'PUBLISH':'PROMOTION';
   const request=operation+'_REQUESTED',success={PUBLISH:'PUBLISHED',PROMOTION:'PROMOTED',ROLLBACK:'ROLLBACK'}[operation];
+  add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:'CREATED',actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,9),environmentIdentifier:'HML'});
   const root=add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:request,actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,10),environmentIdentifier:'HML',changeIdentifier:'DEMO-MUDANCA-'+(d+1)});
   // Um recurso por pacote aparece em DEV/HML com a mesma revisão, sem contar filho como interação.
   const target=uuid(300000+accountIndex*10000+week*1000+f*100+d);

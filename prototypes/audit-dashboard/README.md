@@ -104,3 +104,18 @@ três anos. Gráficos: até 15 dias, por dia; até 100 dias, por semana; acima d
 por mês. Cards e ranking recalculam sobre o intervalo inteiro; distintos não são
 somados de resumos diários. Mock permanece restrito às duas semanas demonstrativas;
 ampliar o período não cria eventos onde não existem dados.
+
+## Organização do resumo
+
+Resumo dividido em Motor de promoção, Features e Estrutura e uso, com vinte cards.
+Motor: pacotes criados, executados, sucesso, falha, pendentes, timeout e taxa de sucesso.
+Features: seis contagens de criação e recursos distintos com evento UPDATED.
+Estrutura: contas, aplicações, workspaces, ambientes, microserviços e usuários.
+Taxa de sucesso usa sucesso / (sucesso + falha); não inclui ausência de desfecho ou
+timeout sem resultado real. Pacotes com timeout preserva ocorrência histórica,
+inclusive quando posteriormente houve sucesso. O mock inclui CREATED de PACKAGE.
+
+A legenda do gráfico diferencia Total de eventos auditados e Ações iniciadas por
+usuários. Os eventos filhos e resultados técnicos aparecem somente no primeiro.
+As ações continuam representadas por eventos de origem com ator e outcome NONE;
+não são cliques nem navegação. As duas séries não são parcelas para somar.

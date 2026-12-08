@@ -138,22 +138,33 @@ function render() {
  const statuses=[['SUCCESS','Concluídas'],['FAILURE','Falhas'],['TIMEOUT','Timeout atual'],['NO_OUTCOME','Sem desfecho'],['CONFLICT','Conflitos']];
  $('operation-summary').innerHTML=!active?empty():!roots.length?empty('Nenhum agrupamento iniciado neste recorte.'):'<div class="status-grid">'+statuses.map(([s,label])=>'<div><span>'+label+'</span><strong>'+number(summaries.filter(x=>x.status===s).length)+'</strong></div>').join('')+'<div><span>Timeout recuperado</span><strong>'+number(summaries.filter(s=>s.timedOut&&s.status==='SUCCESS').length)+'</strong></div></div><div class="duration">Tempo médio até resultado real: <strong>'+(duration==null?'—':number(Math.round(duration))+' min')+'</strong> · Base: '+completed.length+' operações</div>';
  const packages=summaries.filter(s=>s.root.featureCode==='PACKAGE');
+ const packageSuccess=packages.filter(s=>s.status==='SUCCESS').length;
+ const packageExecuted=packages.filter(s=>['SUCCESS','FAILURE'].includes(s.status)).length;
+ const summaryGroup=(title,caption,content)=>'<section class="summary-group"><div class="summary-group-heading"><h3>'+title+'</h3><span>'+caption+'</span></div><div class="kpis">'+content+'</div></section>';
  $('kpis').innerHTML=
- metric('Ambientes observados',countDistinct(scoped.filter(e=>e.environmentIdentifier),e=>e.environmentIdentifier),'Ambientes com eventos no período')+
- metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
- metric('Chaves criadas',featureCreated(['PARAMETER_KEY']),'Eventos CREATED da feature')+
- metric('Pacotes executados',packages.filter(s=>['SUCCESS','FAILURE'].includes(s.status)).length,'Com resultado real recebido')+
- metric('Menus criados',featureCreated(['MENU']),'Eventos CREATED da feature')+
- metric('Itens de menu criados',featureCreated(['MENU_ITEM']),'Eventos CREATED da feature')+
- metric('Toggles criados',featureCreated(['TOGGLE']),'Eventos CREATED da feature')+
- metric('Pacotes pendentes',packages.filter(s=>s.status==='NO_OUTCOME').length,'Sem desfecho global recebido')+
- metric('Rotas criadas',featureCreated(['ROUTE']),'Eventos CREATED da feature')+
- metric('Regras criadas',featureCreated(['RULE']),'Eventos CREATED da feature')+
- metric('Pacotes com falha',packages.filter(s=>s.status==='FAILURE').length,'Resultado global de falha')+
- metric('Microserviços observados',countDistinct(scoped,e=>e.microserviceCode),'Serviços com eventos no período')+
- metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
- metric('Contas criadas',featureCreated(['ACCOUNT']),'Eventos CREATED no escopo selecionado')+
- metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período');
+ summaryGroup('Motor de promoção','Criação, execução e resultado dos pacotes',
+  metric('Pacotes criados',featureCreated(['PACKAGE']),'Eventos CREATED de pacotes')+
+  metric('Pacotes executados',packageExecuted,'Com resultado real recebido')+
+  metric('Concluídos com sucesso',packageSuccess,'Resultado global de sucesso')+
+  metric('Pacotes com falha',packages.filter(s=>s.status==='FAILURE').length,'Resultado global de falha')+
+  metric('Pacotes pendentes',packages.filter(s=>s.status==='NO_OUTCOME').length,'Sem desfecho global recebido')+
+  metric('Pacotes com timeout',packages.filter(s=>s.timedOut).length,'Inclui timeout depois recuperado')+
+  metric('Taxa de sucesso',packageExecuted?(packageSuccess/packageExecuted*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—','Entre pacotes com resultado real'))+
+ summaryGroup('Features','Atividade dos recursos no período',
+  metric('Chaves criadas',featureCreated(['PARAMETER_KEY']),'Eventos CREATED da feature')+
+  metric('Menus criados',featureCreated(['MENU']),'Eventos CREATED da feature')+
+  metric('Itens de menu criados',featureCreated(['MENU_ITEM']),'Eventos CREATED da feature')+
+  metric('Toggles criados',featureCreated(['TOGGLE']),'Eventos CREATED da feature')+
+  metric('Rotas criadas',featureCreated(['ROUTE']),'Eventos CREATED da feature')+
+  metric('Regras criadas',featureCreated(['RULE']),'Eventos CREATED da feature')+
+  metric('Recursos distintos alterados',countDistinct(scoped.filter(e=>e.eventType==='UPDATED'),identity),'Recursos com evento UPDATED'))+
+ summaryGroup('Estrutura e uso','Conta, plataforma e participação dos usuários',
+  metric('Contas criadas',featureCreated(['ACCOUNT']),'Eventos CREATED no escopo selecionado')+
+  metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
+  metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
+  metric('Ambientes observados',countDistinct(scoped.filter(e=>e.environmentIdentifier),e=>e.environmentIdentifier),'Ambientes com eventos no período')+
+  metric('Microserviços observados',countDistinct(scoped,e=>e.microserviceCode),'Serviços com eventos no período')+
+  metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período'));
  const users=group(origins,e=>e.actorIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
  $('user-ranking').innerHTML=!users.length?empty('Sem ações de origem com ator identificado.') : users.slice(0,10).map(([actor,rows],i)=>'<div class="rank"><span class="position">'+String(i+1).padStart(2,'0')+'</span><div><button type="button" data-actor="'+escape(actor)+'">'+escape(actor)+'</button><div class="track"><div class="fill" style="width:'+rows.length/users[0][1].length*100+'%"></div></div></div><strong>'+number(rows.length)+'</strong></div>').join('');
  const timelines=demoMode?(window.AUDIT_DEMO_TIMELINES||[]).filter(t=>(!$('feature').value||t.feature===$('feature').value)&&(!$('service').value||t.service===$('service').value)):[];
