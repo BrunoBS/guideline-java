@@ -1,0 +1,68 @@
+# Audit Insights — protótipo de gestão
+
+Tela estática navegável acessível pelo índice de protótipos.
+Não acessa banco, API ou cadastro de usuários e não inclui números fictícios.
+Os indicadores são calculados localmente a partir de uma exportação autorizada; dados
+importados não são enviados à rede nem persistidos em localStorage.
+
+## Fonte e contrato
+
+Importar um objeto JSON com duas listas:
+
+- events: projeções de AUDIT_EVENT no formato camelCase de EventView.
+  Campos obrigatórios: identifier, accountIdentifier, microserviceCode, featureCode,
+  resourceIdentifier, eventType, occurredAt e createdAt. Campos opcionais utilizados:
+  originEventIdentifier, actorIdentifier, environmentIdentifier, resourceRevision.
+- eventTypes: code e settings de AUDIT_EVENT_TYPE. Settings pode ser objeto ou
+  JSON serializado; inclui grouping, eventTerminal, outcome e configuração de timeout
+  quando existente.
+
+Timestamps precisam de fuso explícito. O recorte diário é America/Sao_Paulo, sete dias
+consecutivos da data selecionada. Na importação, a semana começa na segunda-feira da
+ocorrência mais recente. Campos do catálogo e referências são validados.
+Identifiers repetidos são rejeitados. A exportação deve incluir as raízes e terminais
+relacionados mesmo fora da semana: o resultado da operação usa todos os eventos
+importados, com coorte definida pelo início. Não é possível garantir completude
+de uma exportação manual; a origem deve fornecer uma extração consistente.
+Tamanho máximo: 10 MB. Revisões maiores que Number.MAX_SAFE_INTEGER são rejeitadas.
+
+A tela usa códigos e identificadores reais, sem transformá-los em nomes presumidos.
+Não inclua dados pessoais desnecessários nem publique exportações no Git.
+O campo message não é exibido; o ranking usa o identificador de ator fornecido.
+
+## Indicadores
+
+- Conta é filtro obrigatório. Serviço, feature e ambiente refinam o recorte.
+- Cards de chaves, menus, workspaces e aplicações contam CREATED. São criações
+  auditadas no período, não o estoque atual.
+- O mapeamento dos cards está explícito na função featureCreated. Não cria entradas
+  no catálogo nem altera linhas importadas; códigos desconhecidos continuam na tabela
+  de features. Confirmar esse vínculo por produtor antes da implementação definitiva.
+- Contas criadas aparecem na tabela dinâmica quando há eventos dessa feature.
+  A conta continua sendo a do evento, sem inferir escopo global.
+- Usuários com ações: atores distintos com evento sem origem, ator informado,
+  outcome NONE, excluindo AUDIT_RECONCILER. Não soma filhos automáticos.
+- Ranking: quantidade dessas ações por ator. Não mede navegação nem produtividade.
+  Atores técnicos adicionais dependem de classificação externa; ator sozinho não
+  comprova uma pessoa humana.
+- Distintos semanais são recalculados sobre a seleção inteira, não somados dos dias.
+- Operações: raízes agrupadoras iniciadas na semana, incluindo as com filhos da feature
+  filtrada. Terminais globais exigem mesmo serviço, feature e recurso da raiz.
+  Resultado real prevalece sobre timeout, preservando timeout recuperado.
+- Tempo médio: raiz até terminal real de operações com SUCCESS ou FAILURE.
+  Timeout e operações abertas não entram na média.
+- Revisão: recurso, serviço, feature e revisão dentro da conta. Exibe ambientes
+  observados e informa eventos sem revisão. Não calcula conclusão de ciclo.
+
+Snapshots e tombstones não são necessários para essas medidas. Sem cadastro externo
+não há estoque atual de usuários ou recursos. Tabelas de fatos ainda são refinamento;
+a tela não afirma que a consolidação semanal já esteja implementada.
+
+## Interações e publicação
+
+Importação, filtros, estados vazio/erro, limpeza, gráficos, ranking com detalhamento
+e tabela de revisões. Sem dependências externas. Seleção de conta não substitui
+autorização: publique somente o código do protótipo, nunca uma exportação.
+
+O workflow deploy-audit-mfe-pages.yml copia esta pasta para audit-dashboard/
+no GitHub Pages, junto dos demais protótipos.

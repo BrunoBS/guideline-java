@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp prototypes/index.html _site/index.html
-          for name in audit-events audit-mfe tse; do
+          for name in audit-events audit-mfe audit-dashboard tse; do
             cp -a "prototypes/$name" "_site/$name"
           done
           mkdir -p _site/schema-renderer _site/plataforma-mfe/workspace-mfe
