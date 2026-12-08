@@ -1,8 +1,8 @@
 # Audit Insights — protótipo de gestão
 
 Tela estática navegável acessível pelo índice de protótipos.
-Não acessa banco, API ou cadastro de usuários e não inclui números fictícios.
-Os indicadores são calculados localmente a partir de uma exportação autorizada; dados
+Não acessa banco, API ou cadastro de usuários. Inicia com dados fictícios, explicitamente identificados, conforme solicitação do refinamento.
+Os indicadores são calculados localmente sobre o mock ou uma exportação autorizada; dados
 importados não são enviados à rede nem persistidos em localStorage.
 
 ## Fonte e contrato
@@ -66,3 +66,13 @@ autorização: publique somente o código do protótipo, nunca uma exportação.
 
 O workflow deploy-audit-mfe-pages.yml copia esta pasta para audit-dashboard/
 no GitHub Pages, junto dos demais protótipos.
+
+## Dados de demonstração
+
+A tela inicia com demo-data.js: duas contas de demonstração, cinco atores fictícios,
+features PARAMETER_KEY, MENU, WORKSPACE, APPLICATION, ACCOUNT e pacotes PACKAGE,
+duas semanas de eventos e operações com sucesso, falha, timeout, ausência de desfecho
+e recuperação após timeout. Cada registro segue os mesmos campos de EventView.
+Nenhum dado representa atividade real ou evidência de produção. O botão de demonstração
+restaura o mock; importar substitui inteiramente o conjunto de dados. Totais nunca são
+constantes decorativas: são recalculados pelos mesmos algoritmos do dashboard.

@@ -10,7 +10,7 @@ const day = timestamp => {
  return parts.year+'-'+parts.month+'-'+parts.day;
 };
 const displayTime = value => new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
-let events = [], types = new Map(), loaded = false, scoped = [];
+let events = [], types = new Map(), loaded = false, scoped = [], demoMode = false;
 const identity = event => JSON.stringify([event.microserviceCode,event.featureCode,event.resourceIdentifier]);
 const revisionKey = event => JSON.stringify([identity(event),event.resourceRevision]);
 const sameResource = (a,b) => identity(a) === identity(b);
@@ -20,7 +20,7 @@ function group(rows,key) { const map = new Map(); for(const row of rows){const k
 function empty(message='Nenhum evento neste recorte.') { return '<div class="empty">'+escape(loaded?message:'Importe dados reais para visualizar os indicadores.')+'</div>'; }
 function setOptions(id,values,placeholder) {
  const old=$(id).value; $(id).replaceChildren(new Option(placeholder,''));
- for(const value of [...new Set(values.filter(Boolean))].sort())$(id).add(new Option(value,value));
+ for(const value of [...new Set(values.filter(Boolean))].sort())$(id).add(new Option(demoMode && id==='account' ? (window.AUDIT_DEMO_LABELS?.[value]||value) : value,value));
  if([...$(id).options].some(o=>o.value===old))$(id).value=old;
 }
 function refreshOptions() {
@@ -86,7 +86,7 @@ function render() {
  metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
  metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
  metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos na semana');
- $('scope-label').textContent=active?$('account').value+' · '+days[0]+' a '+days.at(-1):'Conta não selecionada';
+ $('scope-label').textContent=active?($('account').selectedOptions[0]?.textContent||$('account').value)+' · '+days[0]+' a '+days.at(-1):'Conta não selecionada';
  const daily=days.map(d=>({date:d,total:scoped.filter(e=>day(e.occurredAt)===d).length,actions:origins.filter(e=>day(e.occurredAt)===d).length}));
  const max=Math.max(1,...daily.map(d=>d.total));
  $('daily').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day"><span class="day-value">'+number(d.total)+' / '+number(d.actions)+'</span><div class="bar-pair"><div class="bar blue" style="height:'+d.total/max*100+'%"></div><div class="bar teal" style="height:'+d.actions/max*100+'%"></div></div><span class="day-label">'+d.date.slice(8)+'/'+d.date.slice(5,7)+'</span></div>').join('');
@@ -117,32 +117,36 @@ function render() {
  }).join('');
  $('revision-note').textContent='Não indica ciclo concluído. Identidade entre ambientes depende do produtor. '+(loaded?number(scoped.filter(e=>e.resourceRevision==null).length):'—')+' eventos sem revisão. Exibição limitada às 20 revisões com mais eventos.';
 }
+function applyDataset(input,isDemo=false) {
+ const data=readDataset(input);
+ events=data.events;types=data.types;loaded=true;demoMode=isDemo;
+ setOptions('account',events.map(e=>e.accountIdentifier),'Selecione uma conta');
+ if($('account').options.length>1)$('account').selectedIndex=1;
+ refreshOptions();
+ if(events.length)$('week').value=day(events.reduce((a,b)=>Date.parse(a.occurredAt)>Date.parse(b.occurredAt)?a:b).occurredAt);
+ const date=new Date($('week').value+'T12:00:00Z');date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));$('week').value=date.toISOString().slice(0,10);
+ $('error').hidden=true;$('clear').disabled=false;
+ $('data-status').textContent=(isDemo?'Dados fictícios de demonstração':'Exportação carregada')+' · '+number(events.length)+' eventos';
+ $('data-caption').textContent=isDemo?'Mock no formato real do Audit Service. Todos os totais e gráficos são calculados sobre estes eventos fictícios.':'Prévia calculada localmente. Completude, corte e autorização da exportação são responsabilidade da origem.';
+ document.querySelector('.badge').textContent=isDemo?'DEMONSTRAÇÃO · DADOS FICTÍCIOS':'PROTÓTIPO · DADOS IMPORTADOS';
+ render();
+}
 $('dataset').addEventListener('change',async event=>{
  const file=event.target.files[0]; if(!file)return;
  try{
   if(file.size>10*1024*1024)throw Error('Use uma exportação com até 10 MB.');
-  const data=readDataset(JSON.parse(await file.text()));
-  events=data.events;types=data.types;loaded=true;
-  setOptions('account',events.map(e=>e.accountIdentifier),'Selecione uma conta');
-  if($('account').options.length>1)$('account').selectedIndex=1;
-  refreshOptions();
-  if(events.length)$('week').value=day(events.reduce((a,b)=>Date.parse(a.occurredAt)>Date.parse(b.occurredAt)?a:b).occurredAt);
-  // Normalize to the Monday of the latest occurrence.
-  const date=new Date($('week').value+'T12:00:00Z');date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));$('week').value=date.toISOString().slice(0,10);
-  $('error').hidden=true;$('clear').disabled=false;
-  $('data-status').textContent='Exportação carregada · '+number(events.length)+' eventos';
-  $('data-caption').textContent='Prévia calculada localmente. A completude, o corte e a autorização da exportação são responsabilidade da origem.';
-  render();
+  applyDataset(JSON.parse(await file.text()));
  }catch(error){$('error').textContent='Não foi possível importar: '+error.message;$('error').hidden=false;}
  event.target.value='';
 });
+$('demo').addEventListener('click',()=>{if(window.AUDIT_DEMO_DATA)applyDataset(window.AUDIT_DEMO_DATA,true);});
 $('filters').addEventListener('submit',e=>e.preventDefault());
 $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
 for(const id of ['feature','environment','week'])$(id).addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
- events=[];types=new Map();loaded=false;scoped=[];setOptions('account',[],'Importe dados para selecionar');refreshOptions();
- $('clear').disabled=true;$('error').hidden=true;$('data-status').textContent='Aguardando dados de auditoria';
+ events=[];types=new Map();loaded=false;scoped=[];demoMode=false;setOptions('account',[],'Importe dados para selecionar');refreshOptions();
+ $('clear').disabled=true;$('error').hidden=true;document.querySelector('.badge').textContent='PROTÓTIPO · SEM DADOS';$('data-status').textContent='Aguardando dados de auditoria';
  $('data-caption').textContent='Nenhum número foi simulado. Importe uma exportação autorizada de eventos e catálogo.';render();
 });
 $('user-ranking').addEventListener('click',event=>{
@@ -153,5 +157,5 @@ $('user-ranking').addEventListener('click',event=>{
  $('detail').showModal();
 });
 $('close-detail').addEventListener('click',()=>$('detail').close());
-render();
+if(window.AUDIT_DEMO_DATA)applyDataset(window.AUDIT_DEMO_DATA,true);else render();
 })();
