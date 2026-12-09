@@ -201,3 +201,5 @@ Ações por feature tem altura fixa: cinco colunas coloridas por feature, agrupa
 Ações por feature ocupa a largura inteira. Abas selecionam o microserviço; select oferece Total do serviço (padrão) e suas features, com contagem das cinco ações em cada opção. O total agrega as features disponíveis nos filtros globais; ao trocar serviço volta ao total. Exibe cinco colunas por seleção, com valores visíveis e legenda interativa. Distribuição das ações fica ao lado de Total de ações, Recursos com ações (distintos) e Features com ações (distintas por serviço), calculados no recorte global e excluindo PACKAGE.
 
 A legenda de ações agora é fixa, sem botões de ocultar séries. As cinco ações permanecem visíveis, inclusive as que têm quantidade zero.
+
+Tooltip do gráfico renderizado diretamente no body, com posição fixa e camada acima dos painéis, fora do contêiner com rolagem. Abre no mouse, foco ou clique; respeita as bordas da tela e fecha com Escape, rolagem, redimensionamento ou clique fora.

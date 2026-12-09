@@ -119,6 +119,7 @@ let selectedServiceTab='';
 let selectedChartFeature='';
 let selectedSummaryTab=0;
 function render() {
+ hideChartTooltip();
  const days=weekDays(), active=loaded&&$('account').value;
  $('end').setCustomValidity(days.length?'':'Informe um período válido de até três anos.');
  scoped=events.filter(e=>scope(e)&&days.includes(day(e.occurredAt)));
@@ -176,7 +177,7 @@ function render() {
  '<div class="service-chart-heading"><strong>'+escape(chartLabel)+'</strong><span>'+number(totalFor(chartRows))+' ações</span></div><div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll"><div class="feature-columns"><div class="feature-column-group"><div class="feature-column-bars">'+visibleCategories.map(c=>{
   const count=chartRows.filter(e=>e.eventType===c.code).length;
   const description=chartLabel+' · '+c.label+': '+number(count);
-  return '<div class="service-action-column"><button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="feature-column-tooltip">'+escape(description)+'</span><span class="service-column-value">'+number(count)+'</span><span class="feature-column-fill"></span></button><span class="service-column-label">'+c.label+'</span></div>';
+  return '<div class="service-action-column"><button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="service-column-value">'+number(count)+'</span><span class="feature-column-fill"></span></button><span class="service-column-label">'+c.label+'</span></div>';
  }).join('')+'</div></div></div></div></div>';
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
@@ -286,6 +287,38 @@ $('summary-tabs').addEventListener('keydown',event=>{
  if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
  event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].click();
 });
+const chartTooltip=document.createElement('div');
+chartTooltip.id='chart-tooltip';chartTooltip.className='chart-tooltip';chartTooltip.role='tooltip';chartTooltip.hidden=true;
+document.body.append(chartTooltip);
+let tooltipAnchor=null;
+function hideChartTooltip(){
+ if(tooltipAnchor)tooltipAnchor.removeAttribute('aria-describedby');
+ tooltipAnchor=null;chartTooltip.hidden=true;
+}
+function showChartTooltip(button){
+ if(tooltipAnchor&&tooltipAnchor!==button)tooltipAnchor.removeAttribute('aria-describedby');
+ tooltipAnchor=button;chartTooltip.textContent=button.getAttribute('aria-label');chartTooltip.hidden=false;
+ button.setAttribute('aria-describedby',chartTooltip.id);
+ const rect=button.getBoundingClientRect(),fill=button.querySelector('.feature-column-fill').getBoundingClientRect();
+ const box=chartTooltip.getBoundingClientRect(),gap=10,margin=12;
+ const left=Math.max(margin,Math.min(rect.left+rect.width/2-box.width/2,window.innerWidth-box.width-margin));
+ const above=fill.top-box.height-gap;
+ const top=above>=margin?above:Math.min(window.innerHeight-box.height-margin,fill.bottom+gap);
+ chartTooltip.style.left=left+'px';chartTooltip.style.top=Math.max(margin,top)+'px';
+}
+const actionChart=$('feature-action-chart');
+for(const eventName of ['pointerover','focusin','click'])actionChart.addEventListener(eventName,event=>{
+ const button=event.target.closest('.feature-column');if(button)showChartTooltip(button);
+});
+actionChart.addEventListener('pointerout',event=>{
+ const button=event.target.closest('.feature-column');
+ if(button&&!button.contains(event.relatedTarget)&&document.activeElement!==button)hideChartTooltip();
+});
+actionChart.addEventListener('focusout',hideChartTooltip);
+document.addEventListener('pointerdown',event=>{if(!event.target.closest('.feature-column'))hideChartTooltip();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')hideChartTooltip();});
+window.addEventListener('scroll',hideChartTooltip,true);
+window.addEventListener('resize',hideChartTooltip);
 $('feature-choice').addEventListener('change',()=>{selectedChartFeature=$('feature-choice').value;render();});
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-service-tab]');if(!tab)return;
