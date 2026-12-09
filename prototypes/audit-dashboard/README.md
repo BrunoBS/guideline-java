@@ -167,3 +167,8 @@ Ações por feature: quatro barras horizontais separadas por feature (Criações
 
 ### Atividade no período
 Uma série visível por vez: ações iniciadas por usuários (padrão) ou total de eventos auditados. Mostra total do período e intervalo de maior atividade para a série escolhida, com uma barra e um valor por intervalo. A granularidade continua automática e os filtros são preservados. Gráfico com rolagem horizontal quando necessário.
+
+### Organização da seção Mudanças
+- Total de mudanças no período: identificadores distintos com atividade nos filtros selecionados.
+- Mudanças por feature: mudanças distintas por serviço/feature, excluindo PACKAGE. A mesma mudança pode aparecer em várias barras; não somar para obter o total.
+- Recursos processados por mudança: tabela com total de recursos distintos e detalhamento por serviço/feature. Eventos repetidos ou novas tentativas do mesmo recurso não aumentam o total por mudança. Mudanças sem processamento aparecem com zero.

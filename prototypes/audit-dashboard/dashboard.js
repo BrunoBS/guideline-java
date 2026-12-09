@@ -179,14 +179,22 @@ function render() {
   return (e.changeIdentifier?.trim()||(root?.accountIdentifier===e.accountIdentifier?root.changeIdentifier?.trim():'')||'');
  };
  const changeEvents=scoped.filter(e=>changeOf(e));
- const changes=group(changeEvents,changeOf).map(([change,rows])=>({change,count:countDistinct(rows.filter(e=>{
+ const processedForChange=e=>{
   const root=rootsById.get(e.originEventIdentifier);
   return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&
    !sameResource(e,root)&&['SUCCESS','FAILURE'].includes(types.get(e.eventType).outcome);
- }),identity)})).sort((a,b)=>b.count-a.count||a.change.localeCompare(b.change));
+ };
+ const featureLabel=code=>({PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas'}[code]||code);
+ const changes=group(changeEvents,changeOf).map(([change,rows])=>{
+  const processed=rows.filter(processedForChange);
+  const features=group(processed,e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,items])=>({label:featureLabel(items[0].featureCode),service:items[0].microserviceCode,count:countDistinct(items,identity)}));
+  return {change,count:countDistinct(processed,identity),features};
+ }).sort((a,b)=>b.count-a.count||a.change.localeCompare(b.change));
  $('change-count').textContent=loaded?number(changes.length):'—';
- const maxChange=Math.max(1,...changes.map(c=>c.count));
- $('change-resources').innerHTML=!changes.length?empty('Nenhuma mudança informada neste recorte.'):changes.map(c=>'<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(c.change)+'</span><strong>'+number(c.count)+'</strong></div><div class="track"><div class="fill" style="width:'+c.count/maxChange*100+'%"></div></div></div>').join('');
+ const changeFeatures=group(changeEvents.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,rows])=>({label:featureLabel(rows[0].featureCode),service:rows[0].microserviceCode,count:countDistinct(rows,changeOf)})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+ const maxFeatureChanges=Math.max(1,...changeFeatures.map(c=>c.count));
+ $('changes-by-feature').innerHTML=!changeFeatures.length?empty('Nenhuma feature com mudança informada neste recorte.'):changeFeatures.map(c=>'<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(c.label)+'<small>'+escape(c.service)+'</small></span><strong>'+number(c.count)+'</strong></div><div class="track"><div class="fill" style="width:'+c.count/maxFeatureChanges*100+'%"></div></div></div>').join('');
+ $('change-resources').innerHTML=!changes.length?empty('Nenhuma mudança informada neste recorte.'):'<div class="table-wrap"><table><thead><tr><th>Mudança</th><th>Recursos processados</th><th>Por feature</th></tr></thead><tbody>'+changes.map(c=>'<tr><td>'+escape(c.change)+'</td><td><strong>'+number(c.count)+'</strong></td><td>'+ (c.features.length?c.features.map(f=>'<span class="pill">'+escape(f.label)+': '+number(f.count)+'<small>'+escape(f.service)+'</small></span>').join(' '):'Nenhum recurso processado')+'</td></tr>').join('')+'</tbody></table></div>';
  const processedResources=countDistinct(scoped.filter(e=>{
   const root=rootsById.get(e.originEventIdentifier);
   return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&
