@@ -115,6 +115,7 @@ function readDataset(input) {
 }
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedFeatureTab='';
+let selectedSummaryTab=0;
 function render() {
  const days=weekDays(), active=loaded&&$('account').value;
  $('end').setCustomValidity(days.length?'':'Informe um período válido de até três anos.');
@@ -125,14 +126,17 @@ function render() {
  const featureCreated = codes => created.filter(e=>codes.includes(e.featureCode.toUpperCase())).length;
  $('scope-label').textContent=active?($('account').selectedOptions[0]?.textContent||$('account').value)+' · '+(days.length?days[0]+' a '+days.at(-1):'Período inválido'):'Conta não selecionada';
  const daily=chartBuckets(days,origins);
- const series=$('activity-series').value;
+ for(const series of ['actions','total']){
+ const suffix=series==='actions'?'':'-total';
  const seriesLabel=series==='actions'?'Ações dos usuários':'Eventos auditados';
  const totalActivity=daily.reduce((sum,d)=>sum+d[series],0);
  const peak=daily.reduce((best,d)=>!best||d[series]>best[series]?d:best,null);
  const max=Math.max(1,...daily.map(d=>d[series]));
- $('activity-summary').innerHTML='<div><span>'+seriesLabel+' no período</span><strong>'+ (active?number(totalActivity):'—')+'</strong></div><div><span>Maior atividade</span><strong class="activity-peak">'+(active&&peak&&peak[series]>0?escape(peak.label)+' · '+number(peak[series]):'—')+'</strong></div>';
- $('daily').setAttribute('aria-label',seriesLabel+' por intervalo. Total: '+totalActivity+'.');
- $('daily').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day" title="'+escape(d.label+': '+number(d[series])+' '+seriesLabel.toLowerCase())+'"><span class="day-value">'+number(d[series])+'</span><div class="bar-pair"><div class="bar '+(series==='actions'?'teal':'blue')+'" style="height:'+d[series]/max*100+'%"></div></div><span class="day-label">'+d.label+'</span></div>').join('');
+ $('activity-summary'+suffix).innerHTML='<div><span>'+seriesLabel+' no período</span><strong>'+ (active?number(totalActivity):'—')+'</strong></div><div><span>Maior atividade</span><strong class="activity-peak">'+(active&&peak&&peak[series]>0?escape(peak.label)+' · '+number(peak[series]):'—')+'</strong></div>';
+ $(series==='actions'?'daily':'daily-total').setAttribute('aria-label',seriesLabel+' por intervalo. Total: '+totalActivity+'.');
+ $(series==='actions'?'daily':'daily-total').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day" title="'+escape(d.label+': '+number(d[series])+' '+seriesLabel.toLowerCase())+'"><span class="day-value">'+number(d[series])+'</span><div class="bar-pair"><div class="bar '+(series==='actions'?'teal':'blue')+'" style="height:'+d[series]/max*100+'%"></div></div><span class="day-label">'+d.label+'</span></div>').join('');
+ }
+ $('granularity-total').textContent=$('granularity').textContent;
  const actionEvents=scoped.filter(e=>e.featureCode!=='PACKAGE'&&actionCategories.some(c=>c.code===e.eventType));
  const actionCounts=actionCategories.map(c=>({...c,count:actionEvents.filter(e=>e.eventType===c.code).length}));
  const actionTotal=actionEvents.length;
@@ -221,6 +225,9 @@ function render() {
   metric('Ambientes observados',countDistinct(scoped.filter(e=>e.environmentIdentifier),e=>e.environmentIdentifier),'Ambientes com eventos no período')+
   metric('Microserviços observados',countDistinct(scoped,e=>e.microserviceCode),'Serviços com eventos no período')+
   metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período'));
+ document.querySelectorAll('#kpis .summary-group').forEach((panel,i)=>{
+  panel.id='summary-panel-'+i;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','summary-tab-'+i);panel.tabIndex=0;panel.hidden=i!==selectedSummaryTab;
+ });
  const users=group(origins,e=>e.actorIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
  $('user-ranking').innerHTML=!users.length?empty('Sem ações de origem com ator identificado.') : users.slice(0,10).map(([actor,rows],i)=>'<div class="rank"><span class="position">'+String(i+1).padStart(2,'0')+'</span><div><button type="button" data-actor="'+escape(actor)+'">'+escape(actor)+'</button><div class="track"><div class="fill" style="width:'+rows.length/users[0][1].length*100+'%"></div></div></div><strong>'+number(rows.length)+'</strong></div>').join('');
  const timelines=demoMode?(window.AUDIT_DEMO_TIMELINES||[]).filter(t=>(!$('feature').value||t.feature===$('feature').value)&&(!$('service').value||t.service===$('service').value)):[];
@@ -252,6 +259,17 @@ $('dataset').addEventListener('change',async event=>{
 });
 $('demo').addEventListener('click',()=>{if(window.AUDIT_DEMO_DATA)applyDataset(window.AUDIT_DEMO_DATA,true);});
 $('filters').addEventListener('submit',e=>e.preventDefault());
+$('summary-tabs').addEventListener('click',event=>{
+ const tab=event.target.closest('[data-summary-tab]');if(!tab)return;
+ selectedSummaryTab=Number(tab.dataset.summaryTab);
+ $('summary-tabs').querySelectorAll('[role="tab"]').forEach((button,i)=>{button.setAttribute('aria-selected',String(i===selectedSummaryTab));button.tabIndex=i===selectedSummaryTab?0:-1;});
+ render();tab.focus();
+});
+$('summary-tabs').addEventListener('keydown',event=>{
+ const tabs=[...$('summary-tabs').querySelectorAll('[role="tab"]')],index=tabs.indexOf(event.target);
+ if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+ event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].click();
+});
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-feature-tab]');if(!tab)return;
  selectedFeatureTab=tab.dataset.featureTab;render();
@@ -266,7 +284,7 @@ $('feature-tabs').addEventListener('keydown',event=>{
 });
 $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
-for(const id of ['feature','environment','week','period','end','activity-series'])$(id).addEventListener('change',render);
+for(const id of ['feature','environment','week','period','end'])$(id).addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
  events=[];types=new Map();loaded=false;scoped=[];demoMode=false;setOptions('account',[],'Importe dados para selecionar');refreshOptions();
  $('clear').disabled=true;$('error').hidden=true;document.querySelector('.badge').textContent='PROTÓTIPO · SEM DADOS';$('data-status').textContent='Aguardando dados de auditoria';

@@ -178,3 +178,6 @@ Mudanças e Top 10 usuários ficam lado a lado em telas largas e empilhados no c
 
 ### Simplificação do dashboard de mudanças
 A seção exibe somente Total de mudanças no período e Mudanças por feature. A tabela Recursos processados por mudança e seu cálculo foram removidos do dashboard; o detalhamento fica reservado à consulta de auditoria, sem implementar nova tela nesta alteração. Mudanças e Top 10 usuários continuam lado a lado, e Ações por feature permanece em largura total com abas.
+
+### Organização dos gráficos e totalizadores
+Totalizadores em abas Motor, Features e Estrutura (suporte a setas, Home e End). Logo abaixo, Ações dos usuários e Eventos auditados ficam visíveis simultaneamente lado a lado, cada um com total e maior atividade. Distribuição das ações e Ações por feature (preservando suas abas) ficam lado a lado acima de Movimentação por feature. Em telas pequenas os pares são empilhados. Todos os indicadores seguem os filtros globais.
