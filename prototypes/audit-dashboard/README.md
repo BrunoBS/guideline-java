@@ -206,3 +206,7 @@ Tooltip do gráfico renderizado diretamente no body, com posição fixa e camada
 
 ### Simulador de economia
 Entradas editáveis: custo da hora em BRL, minutos de trabalho por revisão pelo código (60 de exemplo) e pelo portal (10 de exemplo). Contagem de revisões distintas por serviço/feature/recurso/resourceRevision em eventos PUBLISHED ou PROMOTED nos filtros; exclui PACKAGE e revisões ausentes, sem duplicar ambientes/reentregas. Custos = revisões × minutos / 60 × custo-hora; horas poupadas = diferença de esforço; economia = custo manual − custo portal; redução = economia / custo manual (sem base positiva, traço). Se portal for mais caro, mostra custo adicional e redução negativa. Não usa duração das timelines nem registra as entradas. Não considera infraestrutura/manutenção e não comprova economia financeira real. Modo demonstração usa eventos fictícios existentes; importação usa apenas eventos carregados. Entradas inválidas interrompem o cálculo e apresentam mensagem.
+
+## Refinamento de consolidação e consultas
+
+[Audit Insights — Consolidação diária, tabelas e consultas](../../docs/refinamento/05-auditoria/Audit%20Insights%20%E2%80%94%20Consolida%C3%A7%C3%A3o%20e%20consultas.md) descreve a proposta de processamento diário, DDL, carga, consultas, reprocessamento e passos restantes para integrar o dashboard ao backend. Scripts são propostas e não foram aplicados ao banco.
