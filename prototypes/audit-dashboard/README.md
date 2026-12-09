@@ -175,3 +175,6 @@ Uma série visível por vez: ações iniciadas por usuários (padrão) ou total 
 
 ### Layout e abas de features
 Mudanças e Top 10 usuários ficam lado a lado em telas largas e empilhados no celular. Ações por feature ocupa toda a largura, com abas dinâmicas por feature dos dados filtrados. A aba selecionada é preservada enquanto existir no recorte. As abas suportam teclado (setas, Home e End) e exibem quatro barras; serviços diferentes da mesma feature continuam separados dentro da aba.
+
+### Simplificação do dashboard de mudanças
+A seção exibe somente Total de mudanças no período e Mudanças por feature. A tabela Recursos processados por mudança e seu cálculo foram removidos do dashboard; o detalhamento fica reservado à consulta de auditoria, sem implementar nova tela nesta alteração. Mudanças e Top 10 usuários continuam lado a lado, e Ações por feature permanece em largura total com abas.
