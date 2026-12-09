@@ -117,7 +117,6 @@ function readDataset(input) {
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedServiceTab='';
 let selectedChartFeature='';
-const hiddenActionTypes=new Set();
 let selectedSummaryTab=0;
 function render() {
  const days=weekDays(), active=loaded&&$('account').value;
@@ -151,7 +150,7 @@ function render() {
  '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
  $('action-metrics').innerHTML=metric('Total de ações',actionTotal,'Criações, atualizações, desativações, remoções e publicações')+metric('Recursos com ações',countDistinct(actionEvents,identity),'Recursos distintos no período')+metric('Features com ações',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com atividade');
- $('feature-action-legend').innerHTML=actionCategories.map(c=>'<button type="button" data-toggle-action="'+c.code+'" aria-pressed="'+!hiddenActionTypes.has(c.code)+'"><i style="background:'+c.color+'"></i>'+c.label+'</button>').join('');
+ $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
  const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].microserviceCode))];
  if(!tabKeys.includes(selectedServiceTab))selectedServiceTab=tabKeys[0]||'';
@@ -159,7 +158,7 @@ function render() {
  $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedServiceTab)+'" tabindex="'+(code===selectedServiceTab?'0':'-1')+'" data-service-tab="'+escape(code)+'">'+escape(code)+'</button>').join('');
  if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedServiceTab));
  else $('feature-action-chart').removeAttribute('aria-labelledby');
- const visibleCategories=actionCategories.filter(c=>!hiddenActionTypes.has(c.code));
+ const visibleCategories=actionCategories;
  const serviceFeatures=featureActions.filter(([,rows])=>rows[0].microserviceCode===selectedServiceTab);
  const featureCodes=serviceFeatures.map(([,rows])=>rows[0].featureCode);
  if(!featureCodes.includes(selectedChartFeature))selectedChartFeature='';
@@ -173,7 +172,7 @@ function render() {
  const chartMax=Math.max(1,...visibleCategories.map(c=>chartRows.filter(e=>e.eventType===c.code).length));
  const axisMax=Math.max(4,Math.ceil(chartMax/4)*4);
  const ticks=Array.from({length:5},(_,i)=>number(axisMax*(4-i)/4));
- $('feature-action-chart').innerHTML=!serviceFeatures.length?empty('Nenhuma feature neste recorte.'):!visibleCategories.length?empty('Selecione uma ação na legenda para mostrar as colunas.'):
+ $('feature-action-chart').innerHTML=!serviceFeatures.length?empty('Nenhuma feature neste recorte.'):
  '<div class="service-chart-heading"><strong>'+escape(chartLabel)+'</strong><span>'+number(totalFor(chartRows))+' ações</span></div><div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll"><div class="feature-columns"><div class="feature-column-group"><div class="feature-column-bars">'+visibleCategories.map(c=>{
   const count=chartRows.filter(e=>e.eventType===c.code).length;
   const description=chartLabel+' · '+c.label+': '+number(count);
@@ -288,12 +287,6 @@ $('summary-tabs').addEventListener('keydown',event=>{
  event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].click();
 });
 $('feature-choice').addEventListener('change',()=>{selectedChartFeature=$('feature-choice').value;render();});
-$('feature-action-legend').addEventListener('click',event=>{
- const button=event.target.closest('[data-toggle-action]');if(!button)return;
- const code=button.dataset.toggleAction;
- if(hiddenActionTypes.has(code))hiddenActionTypes.delete(code);else hiddenActionTypes.add(code);
- render();$('feature-action-legend').querySelector('[data-toggle-action="'+code+'"]').focus();
-});
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-service-tab]');if(!tab)return;
  selectedServiceTab=tab.dataset.serviceTab;selectedChartFeature='';render();
