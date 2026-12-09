@@ -114,6 +114,7 @@ function readDataset(input) {
  return {events:input.events,types:catalog};
 }
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
+let selectedFeatureTab='';
 function render() {
  const days=weekDays(), active=loaded&&$('account').value;
  $('end').setCustomValidity(days.length?'':'Informe um período válido de até três anos.');
@@ -144,9 +145,15 @@ function render() {
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
  const featureActions=group(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
+ const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].featureCode))];
+ if(!tabKeys.includes(selectedFeatureTab))selectedFeatureTab=tabKeys[0]||'';
+ const tabLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas'};
+ $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedFeatureTab)+'" tabindex="'+(code===selectedFeatureTab?'0':'-1')+'" data-feature-tab="'+escape(code)+'">'+escape(tabLabels[code]||code)+'</button>').join('');
+ if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedFeatureTab));
+ else $('feature-action-chart').removeAttribute('aria-labelledby');
  const maxActions=Math.max(1,...featureActions.flatMap(([,rows])=>actionCategories.map(c=>rows.filter(e=>e.eventType===c.code).length)));
  $('feature-action-chart').innerHTML=!featureActions.length?empty('Nenhuma destas ações para as features selecionadas.') :
- featureActions.map(([,rows])=>{
+ featureActions.filter(([,rows])=>rows[0].featureCode===selectedFeatureTab).map(([,rows])=>{
   const counts=actionCategories.map(c=>({...c,count:rows.filter(e=>e.eventType===c.code).length}));
   return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></span><strong>'+number(rows.length)+'</strong></div><div class="feature-action-bars">'+counts.map(c=>'<div class="feature-action-bar" data-action="'+c.code+'"><span>'+c.label+'</span><div class="feature-action-track"><div style="height:100%;width:'+c.count/maxActions*100+'%;background:'+c.color+'"></div></div><strong>'+number(c.count)+'</strong></div>').join('')+'</div></div>';
  }).join('');
@@ -256,6 +263,18 @@ $('dataset').addEventListener('change',async event=>{
 });
 $('demo').addEventListener('click',()=>{if(window.AUDIT_DEMO_DATA)applyDataset(window.AUDIT_DEMO_DATA,true);});
 $('filters').addEventListener('submit',e=>e.preventDefault());
+$('feature-tabs').addEventListener('click',event=>{
+ const tab=event.target.closest('[data-feature-tab]');if(!tab)return;
+ selectedFeatureTab=tab.dataset.featureTab;render();
+ [...$('feature-tabs').querySelectorAll('[role="tab"]')].find(t=>t.dataset.featureTab===selectedFeatureTab)?.focus();
+});
+$('feature-tabs').addEventListener('keydown',event=>{
+ const tabs=[...$('feature-tabs').querySelectorAll('[role="tab"]')],index=tabs.indexOf(event.target);
+ if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+ event.preventDefault();
+ const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+ tabs[next].click();
+});
 $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
 for(const id of ['feature','environment','week','period','end','activity-series'])$(id).addEventListener('change',render);

@@ -172,3 +172,6 @@ Uma série visível por vez: ações iniciadas por usuários (padrão) ou total 
 - Total de mudanças no período: identificadores distintos com atividade nos filtros selecionados.
 - Mudanças por feature: mudanças distintas por serviço/feature, excluindo PACKAGE. A mesma mudança pode aparecer em várias barras; não somar para obter o total.
 - Recursos processados por mudança: tabela com total de recursos distintos e detalhamento por serviço/feature. Eventos repetidos ou novas tentativas do mesmo recurso não aumentam o total por mudança. Mudanças sem processamento aparecem com zero.
+
+### Layout e abas de features
+Mudanças e Top 10 usuários ficam lado a lado em telas largas e empilhados no celular. Ações por feature ocupa toda a largura, com abas dinâmicas por feature dos dados filtrados. A aba selecionada é preservada enquanto existir no recorte. As abas suportam teclado (setas, Home e End) e exibem quatro barras; serviços diferentes da mesma feature continuam separados dentro da aba.
