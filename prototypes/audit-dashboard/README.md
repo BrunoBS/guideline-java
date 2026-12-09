@@ -141,3 +141,19 @@ SUCCESS ou FAILURE em evento filho, excluindo o próprio recurso da raiz. Vário
 do mesmo recurso no mesmo agrupamento contam uma vez; execução em outro agrupamento
 constitui outro processamento. O detalhamento por tipo substitui os números repetidos
 da antiga seção Saúde das operações.
+
+## Gráficos de ações por feature
+
+Removida a seção Detalhamento das execuções e seu código de renderização. Mantidos
+os cards de resultados e tempo médio do motor e o ranking de usuários.
+
+Distribuição das ações: rosca com CREATED, UPDATED, DEACTIVATED e DELETED, por conta
+e filtros do período. O denominador é a soma desses quatro tipos; exclui PACKAGE.
+O percentual mede participação dos eventos destas ações, não estoque nem recursos
+distintos. Uma chave criada, editada e removida pode contribuir em três categorias.
+Outros eventos (publicação, promoção etc.) não entram nesse denominador.
+
+Ações por feature: barras empilhadas com as mesmas quatro categorias e fonte,
+agrupadas por serviço/feature. Quantidades e percentuais são recalculados, incluindo
+estados vazios. Cada gráfico tem descrição acessível e legenda textual. O mock inclui
+desativações e remoções para permitir explorar as quatro categorias.

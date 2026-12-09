@@ -31,6 +31,8 @@ for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length
    const context={...common,resourceIdentifier:resource,actorIdentifier:actor,resourceRevision:1,environmentIdentifier:f<2?'DEV':null};
    add({...context,eventType:'CREATED',occurredAt:timestamp(day,8+i,10+f)});
    if(i%2===0)add({...context,eventType:'UPDATED',occurredAt:timestamp(day,12+i,20+f)});
+   if(i===0&&d%3===0)add({...context,eventType:'DEACTIVATED',occurredAt:timestamp(day,15,10+f)});
+   if(i===0&&d%4===0)add({...context,eventType:'DELETED',occurredAt:timestamp(day,16,10+f)});
   }
   if(f>1)continue;
   const resource=uuid(200000+accountIndex*10000+week*1000+f*100+d);

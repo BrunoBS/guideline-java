@@ -10,6 +10,12 @@ const day = timestamp => {
  return parts.year+'-'+parts.month+'-'+parts.day;
 };
 const displayTime = value => new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
+const actionCategories=[
+ {code:'CREATED',label:'Criações',color:'#2859c7'},
+ {code:'UPDATED',label:'Atualizações',color:'#0a867c'},
+ {code:'DEACTIVATED',label:'Desativações',color:'#b78024'},
+ {code:'DELETED',label:'Remoções',color:'#b64c63'}
+];
 let events = [], types = new Map(), loaded = false, scoped = [], demoMode = false;
 const identity = event => JSON.stringify([event.microserviceCode,event.featureCode,event.resourceIdentifier]);
 const sameResource = (a,b) => identity(a) === identity(b);
@@ -120,8 +126,24 @@ function render() {
  const daily=chartBuckets(days,origins);
  const max=Math.max(1,...daily.map(d=>d.total));
  $('daily').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day"><span class="day-value">'+number(d.total)+' / '+number(d.actions)+'</span><div class="bar-pair"><div class="bar blue" style="height:'+d.total/max*100+'%"></div><div class="bar teal" style="height:'+d.actions/max*100+'%"></div></div><span class="day-label">'+d.label+'</span></div>').join('');
- const byType=group(scoped,e=>e.eventType).sort((a,b)=>b[1].length-a[1].length);
- $('type-chart').innerHTML=!byType.length?empty():byType.map(([code,rows])=>'<div class="distribution"><div class="distribution-head"><span>'+escape(labels[code]||code)+'</span><strong>'+number(rows.length)+'</strong></div><div class="track"><div class="fill" style="width:'+rows.length/scoped.length*100+'%"></div></div></div>').join('');
+ const actionEvents=scoped.filter(e=>e.featureCode!=='PACKAGE'&&actionCategories.some(c=>c.code===e.eventType));
+ const actionCounts=actionCategories.map(c=>({...c,count:actionEvents.filter(e=>e.eventType===c.code).length}));
+ const actionTotal=actionEvents.length;
+ const percent=value=>(value*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ let cursor=0;
+ const slices=actionCounts.map(c=>{const start=cursor;cursor+=actionTotal?c.count/actionTotal*100:0;return c.color+' '+start+'% '+cursor+'%';});
+ const chartDescription=actionCounts.map(c=>c.label+': '+c.count+' ('+percent(actionTotal?c.count/actionTotal:0)+')').join('; ');
+ $('type-chart').innerHTML=!actionTotal?empty('Nenhuma criação, atualização, desativação ou remoção neste recorte.') :
+ '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
+ '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
+ $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
+ const featureActions=group(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
+ const maxActions=Math.max(1,...featureActions.map(([,rows])=>rows.length));
+ $('feature-action-chart').innerHTML=!featureActions.length?empty('Nenhuma destas ações para as features selecionadas.') :
+ featureActions.map(([,rows])=>{
+  const counts=actionCategories.map(c=>({...c,count:rows.filter(e=>e.eventType===c.code).length}));
+  return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></span><strong>'+number(rows.length)+'</strong></div><div class="feature-action-track"><div class="feature-action-stack" role="img" aria-label="'+escape(counts.map(c=>c.label+': '+c.count).join('; '))+'" style="width:'+rows.length/maxActions*100+'%">'+counts.filter(c=>c.count).map(c=>'<span style="width:'+c.count/rows.length*100+'%;background:'+c.color+'"></span>').join('')+'</div></div></div>';
+ }).join('');
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
  const roots=events.filter(e=>e.accountIdentifier===$('account').value&&!e.originEventIdentifier&&types.get(e.eventType).grouping&&days.includes(day(e.occurredAt))&&
@@ -151,12 +173,6 @@ function render() {
   return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&
    !sameResource(e,root)&&['SUCCESS','FAILURE'].includes(types.get(e.eventType).outcome);
  }),e=>JSON.stringify([e.originEventIdentifier,identity(e)]));
- const executionRows=group(ended,s=>s.root.eventType);
- $('operation-summary').innerHTML=!active?empty():!executionRows.length?empty('Nenhuma execução encerrada neste recorte.'):'<div class="table-wrap"><table><thead><tr><th>Tipo de execução</th><th>Sucessos</th><th>Falhas</th><th>Tempo médio</th></tr></thead><tbody>'+executionRows.map(([code,rows])=>{
-  const measured=timedExecutions.filter(s=>s.root.eventType===code);
-  const mean=measured.length?number(Math.round(measured.reduce((n,s)=>n+s.minutes,0)/measured.length))+' min':'—';
-  return '<tr><td>'+escape(labels[code]||code)+'</td><td>'+rows.filter(s=>s.status==='SUCCESS').length+'</td><td>'+rows.filter(s=>['FAILURE','TIMEOUT'].includes(s.status)).length+'</td><td>'+mean+'</td></tr>';
- }).join('')+'</tbody></table></div><p class="footnote">Timeout integra falhas. Média do início efetivo até sucesso ou falha, incluindo timeout. '+(demoMode?'Inícios fictícios do mock; não são campos existentes do Audit.':'Sem média disponível: a exportação atual não informa início efetivo.')+'</p>';
  const summaryGroup=(title,caption,content)=>'<section class="summary-group"><div class="summary-group-heading"><h3>'+title+'</h3><span>'+caption+'</span></div><div class="kpis">'+content+'</div></section>';
  $('kpis').innerHTML=
  summaryGroup('Motor de promoção','Pacotes e execuções no período',
