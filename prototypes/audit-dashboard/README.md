@@ -210,3 +210,5 @@ Entradas editáveis: custo da hora em BRL, minutos de trabalho por revisão pelo
 ## Refinamento de consolidação e consultas
 
 [Audit Insights — Consolidação diária, tabelas e consultas](../../docs/refinamento/05-auditoria/Audit%20Insights%20%E2%80%94%20Consolida%C3%A7%C3%A3o%20e%20consultas.md) descreve a proposta de processamento diário, DDL, carga, consultas, reprocessamento e passos restantes para integrar o dashboard ao backend. Scripts são propostas e não foram aplicados ao banco.
+
+O link em “De onde vem cada indicador?” abre refinamento.html no próprio protótipo. O deploy copia o Markdown original e os cinco scripts SQL; o leitor local renderiza títulos, tabelas, listas e blocos de código, e abre SQL na mesma interface. Não depende de GitHub ou biblioteca externa em tempo de execução.
