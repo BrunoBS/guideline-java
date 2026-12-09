@@ -184,3 +184,6 @@ Totalizadores em abas Motor, Features e Estrutura (suporte a setas, Home e End).
 
 ### Pacotes cancelados
 No resumo Motor, conta recursos PACKAGE distintos (serviço, feature e resourceIdentifier) com evento CANCELLED no período e filtros selecionados. Eventos repetidos do mesmo pacote não aumentam a contagem. O cancelamento não entra como execução, sucesso ou falha. CANCELLED é uma convenção demonstrativa adicionada ao catálogo do mock; não representa alteração do catálogo do backend. Na demonstração, o cancelamento ocorre antes da solicitação de execução.
+
+### Indicadores de Estrutura
+Mantém Aplicações criadas, Workspaces criados e Usuários com ações. Retira Contas criadas (redundante com Workspaces neste contexto), Ambientes observados e Microserviços observados. Adiciona Ambientes criados, contando eventos CREATED com featureCode ENVIRONMENT no período e filtros selecionados, sem inferir criação pela presença de environmentIdentifier. O mock contém eventos fictícios dessa feature.

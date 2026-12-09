@@ -17,7 +17,7 @@ for(const [request,success,failure,timeout] of [
  for(const [code,outcome] of [[success,'SUCCESS'],[failure,'FAILURE'],[timeout,'TIMEOUT']])types.push({code,settings:{grouping:false,eventTerminal:[],outcome}});
 }
 const executionStarts={};
-const events=[],features=['PARAMETER_KEY','MENU','WORKSPACE','APPLICATION','ACCOUNT','MENU_ITEM','TOGGLE','ROUTE','RULE'];
+const events=[],features=['PARAMETER_KEY','MENU','WORKSPACE','APPLICATION','ENVIRONMENT','MENU_ITEM','TOGGLE','ROUTE','RULE'];
 const timestamp=(date,hour,minute=0)=>date+'T'+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':00-03:00';
 function add(data){events.push({id:sequence,identifier:uuid(sequence++),applicationIdentifier:null,environmentIdentifier:null,originEventIdentifier:null,snapshotId:null,actorIdentifier:null,correlationId:null,resourceRevision:null,changeIdentifier:null,message:null,...data,createdAt:new Date(Date.parse(data.occurredAt)+1500).toISOString()});return events.at(-1);}
 for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length;accountIndex++)for(let d=0;d<7;d++){

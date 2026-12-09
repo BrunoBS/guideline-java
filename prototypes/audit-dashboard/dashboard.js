@@ -151,7 +151,7 @@ function render() {
  const featureActions=group(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].featureCode))];
  if(!tabKeys.includes(selectedFeatureTab))selectedFeatureTab=tabKeys[0]||'';
- const tabLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas'};
+ const tabLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas',ENVIRONMENT:'Ambientes'};
  $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedFeatureTab)+'" tabindex="'+(code===selectedFeatureTab?'0':'-1')+'" data-feature-tab="'+escape(code)+'">'+escape(tabLabels[code]||code)+'</button>').join('');
  if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedFeatureTab));
  else $('feature-action-chart').removeAttribute('aria-labelledby');
@@ -190,7 +190,7 @@ function render() {
   return (e.changeIdentifier?.trim()||(root?.accountIdentifier===e.accountIdentifier?root.changeIdentifier?.trim():'')||'');
  };
  const changeEvents=scoped.filter(e=>changeOf(e));
- const featureLabel=code=>({PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas'}[code]||code);
+ const featureLabel=code=>({PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas',ENVIRONMENT:'Ambientes'}[code]||code);
  $('change-count').textContent=loaded?number(countDistinct(changeEvents,changeOf)):'—';
  const changeFeatures=group(changeEvents.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,rows])=>({label:featureLabel(rows[0].featureCode),service:rows[0].microserviceCode,count:countDistinct(rows,changeOf)})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
  const maxFeatureChanges=Math.max(1,...changeFeatures.map(c=>c.count));
@@ -220,11 +220,9 @@ function render() {
   metric('Regras criadas',featureCreated(['RULE']),'Eventos CREATED da feature')+
   metric('Recursos distintos alterados',countDistinct(scoped.filter(e=>e.eventType==='UPDATED'),identity),'Recursos com evento UPDATED'))+
  summaryGroup('Estrutura e uso','Conta, plataforma e participação dos usuários',
-  metric('Contas criadas',featureCreated(['ACCOUNT']),'Eventos CREATED no escopo selecionado')+
   metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
   metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
-  metric('Ambientes observados',countDistinct(scoped.filter(e=>e.environmentIdentifier),e=>e.environmentIdentifier),'Ambientes com eventos no período')+
-  metric('Microserviços observados',countDistinct(scoped,e=>e.microserviceCode),'Serviços com eventos no período')+
+  metric('Ambientes criados',featureCreated(['ENVIRONMENT']),'Eventos CREATED da feature ENVIRONMENT')+
   metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período'));
  document.querySelectorAll('#kpis .summary-group').forEach((panel,i)=>{
   panel.id='summary-panel-'+i;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','summary-tab-'+i);panel.tabIndex=0;panel.hidden=i!==selectedSummaryTab;
