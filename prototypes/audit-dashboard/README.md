@@ -193,3 +193,6 @@ Ações por feature usa uma aba para cada microserviço presente no recorte. Cad
 
 ### Publicações nos gráficos de ações
 Distribuição das ações e Ações por feature passam a exibir cinco tipos: Criações (CREATED), Atualizações (UPDATED), Desativações (DEACTIVATED), Remoções (DELETED) e Publicações (PUBLISHED). Publicações conta apenas eventos PUBLISHED; solicitações, falhas e promoções não entram nessa categoria. O total e os percentuais da distribuição consideram as cinco ações, mantendo a exclusão de PACKAGE. Cada feature tem cinco barras, inclusive valores zero.
+
+### Colunas agrupadas por feature
+Ações por feature tem altura fixa: cinco colunas coloridas por feature, agrupadas no eixo horizontal, com abas por microserviço e rolagem horizontal interna quando necessário. Legenda com botões permite mostrar/ocultar séries; tooltip no mouse e no foco informa feature, ação e quantidade. Escala numérica comum às features do serviço selecionado, recalculada para as séries visíveis. Todas ocultas exibem orientação para reativar na legenda. Não muda as regras de contagem.

@@ -116,6 +116,7 @@ function readDataset(input) {
 }
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedServiceTab='';
+const hiddenActionTypes=new Set();
 let selectedSummaryTab=0;
 function render() {
  const days=weekDays(), active=loaded&&$('account').value;
@@ -148,7 +149,7 @@ function render() {
  $('type-chart').innerHTML=!actionTotal?empty('Nenhuma criação, atualização, desativação, remoção ou publicação neste recorte.') :
  '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
- $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
+ $('feature-action-legend').innerHTML=actionCategories.map(c=>'<button type="button" data-toggle-action="'+c.code+'" aria-pressed="'+!hiddenActionTypes.has(c.code)+'"><i style="background:'+c.color+'"></i>'+c.label+'</button>').join('');
  const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].microserviceCode))];
  if(!tabKeys.includes(selectedServiceTab))selectedServiceTab=tabKeys[0]||'';
@@ -156,12 +157,20 @@ function render() {
  $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedServiceTab)+'" tabindex="'+(code===selectedServiceTab?'0':'-1')+'" data-service-tab="'+escape(code)+'">'+escape(code)+'</button>').join('');
  if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedServiceTab));
  else $('feature-action-chart').removeAttribute('aria-labelledby');
- const maxActions=Math.max(1,...featureActions.flatMap(([,rows])=>actionCategories.map(c=>rows.filter(e=>e.eventType===c.code).length)));
- $('feature-action-chart').innerHTML=!featureActions.length?empty('Nenhuma destas ações para as features selecionadas.') :
- featureActions.filter(([,rows])=>rows[0].microserviceCode===selectedServiceTab).map(([,rows])=>{
-  const counts=actionCategories.map(c=>({...c,count:rows.filter(e=>e.eventType===c.code).length}));
-  return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+'<small>'+escape(rows[0].featureCode)+'</small></span><strong>'+number(counts.reduce((sum,c)=>sum+c.count,0))+'</strong></div><div class="feature-action-bars">'+counts.map(c=>'<div class="feature-action-bar" data-action="'+c.code+'"><span>'+c.label+'</span><div class="feature-action-track"><div style="height:100%;width:'+c.count/maxActions*100+'%;background:'+c.color+'"></div></div><strong>'+number(c.count)+'</strong></div>').join('')+'</div></div>';
- }).join('');
+ const visibleCategories=actionCategories.filter(c=>!hiddenActionTypes.has(c.code));
+ const serviceFeatures=featureActions.filter(([,rows])=>rows[0].microserviceCode===selectedServiceTab);
+ const chartMax=Math.max(1,...serviceFeatures.flatMap(([,rows])=>visibleCategories.map(c=>rows.filter(e=>e.eventType===c.code).length)));
+ const axisMax=Math.max(4,Math.ceil(chartMax/4)*4);
+ const ticks=Array.from({length:5},(_,i)=>number(axisMax*(4-i)/4));
+ $('feature-action-chart').innerHTML=!serviceFeatures.length?empty('Nenhuma feature neste recorte.'):!visibleCategories.length?empty('Selecione uma ação na legenda para mostrar as colunas.'):
+ '<div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll" tabindex="0" aria-label="Gráfico de colunas por feature, com rolagem horizontal"><div class="feature-columns">'+serviceFeatures.map(([,rows])=>{
+  const label=tabLabels[rows[0].featureCode]||rows[0].featureCode;
+  return '<div class="feature-column-group" data-feature="'+escape(rows[0].featureCode)+'"><div class="feature-column-bars">'+visibleCategories.map(c=>{
+   const count=rows.filter(e=>e.eventType===c.code).length;
+   const description=label+' · '+c.label+': '+number(count);
+   return '<button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="feature-column-tooltip" role="tooltip">'+escape(description)+'</span><span class="feature-column-fill"></span></button>';
+  }).join('')+'</div><div class="feature-column-label">'+escape(label)+'</div></div>';
+ }).join('')+'</div></div></div>';
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
  const roots=events.filter(e=>e.accountIdentifier===$('account').value&&!e.originEventIdentifier&&types.get(e.eventType).grouping&&days.includes(day(e.occurredAt))&&
@@ -269,6 +278,12 @@ $('summary-tabs').addEventListener('keydown',event=>{
  const tabs=[...$('summary-tabs').querySelectorAll('[role="tab"]')],index=tabs.indexOf(event.target);
  if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
  event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].click();
+});
+$('feature-action-legend').addEventListener('click',event=>{
+ const button=event.target.closest('[data-toggle-action]');if(!button)return;
+ const code=button.dataset.toggleAction;
+ if(hiddenActionTypes.has(code))hiddenActionTypes.delete(code);else hiddenActionTypes.add(code);
+ render();$('feature-action-legend').querySelector('[data-toggle-action="'+code+'"]').focus();
 });
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-service-tab]');if(!tab)return;
