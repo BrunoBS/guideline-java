@@ -164,3 +164,6 @@ desativações e remoções para permitir explorar as quatro categorias.
 - Mudanças sem recursos processados no recorte permanecem visíveis com zero. Valores vazios ou ausentes não entram. Dados demonstrativos continuam fictícios.
 
 Ações por feature: quatro barras horizontais separadas por feature (Criações, Atualizações, Desativações e Remoções), inclusive categorias com zero, com escala comum entre features e contagens visíveis.
+
+### Atividade no período
+Uma série visível por vez: ações iniciadas por usuários (padrão) ou total de eventos auditados. Mostra total do período e intervalo de maior atividade para a série escolhida, com uma barra e um valor por intervalo. A granularidade continua automática e os filtros são preservados. Gráfico com rolagem horizontal quando necessário.
