@@ -40,7 +40,7 @@ O campo message não é exibido; o ranking usa o identificador de ator fornecido
   de features. Confirmar esse vínculo por produtor antes da implementação definitiva.
 - Contas criadas aparecem na tabela dinâmica quando há eventos dessa feature.
   A conta continua sendo a do evento, sem inferir escopo global.
-- Usuários com ações: atores distintos com evento sem origem, ator informado,
+- Usuários ativos no período: atores distintos com evento sem origem, ator informado,
   outcome NONE, excluindo AUDIT_RECONCILER. Não soma filhos automáticos.
 - Ranking: até dez usuários com mais ações, em ordem decrescente; empates ordenados pelo identificador. Quantidade dessas ações por ator. Não mede navegação nem produtividade.
   Atores técnicos adicionais dependem de classificação externa; ator sozinho não
@@ -186,4 +186,4 @@ Totalizadores em abas Motor, Features e Estrutura (suporte a setas, Home e End).
 No resumo Motor, conta recursos PACKAGE distintos (serviço, feature e resourceIdentifier) com evento CANCELLED no período e filtros selecionados. Eventos repetidos do mesmo pacote não aumentam a contagem. O cancelamento não entra como execução, sucesso ou falha. CANCELLED é uma convenção demonstrativa adicionada ao catálogo do mock; não representa alteração do catálogo do backend. Na demonstração, o cancelamento ocorre antes da solicitação de execução.
 
 ### Indicadores de Estrutura
-Mantém Aplicações criadas, Workspaces criados e Usuários com ações. Retira Contas criadas (redundante com Workspaces neste contexto), Ambientes observados e Microserviços observados. Adiciona Ambientes criados, contando eventos CREATED com featureCode ENVIRONMENT no período e filtros selecionados, sem inferir criação pela presença de environmentIdentifier. O mock contém eventos fictícios dessa feature.
+Mantém Aplicações criadas, Workspaces criados e Usuários ativos no período. Retira Contas criadas (redundante com Workspaces neste contexto), Ambientes observados e Microserviços observados. Adiciona Ambientes criados, contando eventos CREATED com featureCode ENVIRONMENT no período e filtros selecionados, sem inferir criação pela presença de environmentIdentifier. O mock contém eventos fictícios dessa feature.

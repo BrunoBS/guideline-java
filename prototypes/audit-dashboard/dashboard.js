@@ -223,7 +223,7 @@ function render() {
   metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
   metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
   metric('Ambientes criados',featureCreated(['ENVIRONMENT']),'Eventos CREATED da feature ENVIRONMENT')+
-  metric('Usuários com ações',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período'));
+  metric('Usuários ativos no período',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período'));
  document.querySelectorAll('#kpis .summary-group').forEach((panel,i)=>{
   panel.id='summary-panel-'+i;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','summary-tab-'+i);panel.tabIndex=0;panel.hidden=i!==selectedSummaryTab;
  });
