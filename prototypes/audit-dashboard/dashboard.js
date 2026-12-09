@@ -204,6 +204,7 @@ function render() {
  $('kpis').innerHTML=
  summaryGroup('Motor de promoção','Pacotes e execuções no período',
   metric('Pacotes criados',featureCreated(['PACKAGE']),'Eventos CREATED de pacotes')+
+  metric('Pacotes cancelados',countDistinct(scoped.filter(e=>e.featureCode==='PACKAGE'&&e.eventType==='CANCELLED'),identity),'Pacotes distintos com evento CANCELLED')+
   metric('Pacotes executados',packageExecuted,'Com desfecho de sucesso ou falha')+
   metric('Pacotes executados com sucesso',packageSuccess,'Último desfecho considerado por pacote')+
   metric('Pacotes executados com falha',packageFailures,'Inclui encerramento por timeout')+

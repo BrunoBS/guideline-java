@@ -8,7 +8,7 @@ const names={};
 names[accounts[0]]='Conta demonstração · Comércio';
 names[accounts[1]]='Conta demonstração · Serviços';
 const actors=Array.from({length:12},(_,i)=>'usuario.demo'+String(i+1).padStart(2,'0'));
-const types=['CREATED','UPDATED','ACTIVATED','DEACTIVATED','DELETED'].map(code=>({code,settings:{grouping:false,eventTerminal:[],outcome:'NONE'}}));
+const types=['CREATED','UPDATED','ACTIVATED','DEACTIVATED','DELETED','CANCELLED'].map(code=>({code,settings:{grouping:false,eventTerminal:[],outcome:'NONE'}}));
 for(const [request,success,failure,timeout] of [
  ['PUBLISH_REQUESTED','PUBLISHED','PUBLISH_FAILED','PUBLISH_TIMED_OUT'],
  ['PROMOTION_REQUESTED','PROMOTED','PROMOTION_FAILED','PROMOTION_TIMED_OUT'],
@@ -40,6 +40,11 @@ for(let week=0;week<2;week++)for(let accountIndex=0;accountIndex<accounts.length
   const operation=operationIndex%5===0?'ROLLBACK':operationIndex%2===0?'PUBLISH':'PROMOTION';
   const request=operation+'_REQUESTED',success={PUBLISH:'PUBLISHED',PROMOTION:'PROMOTED',ROLLBACK:'ROLLBACK'}[operation];
   add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:'CREATED',actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,9),environmentIdentifier:'HML'});
+  // Cancelamento demonstrativo antes de iniciar a execução; não é um resultado de falha.
+  if(operationIndex%6===0){
+   add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:'CANCELLED',actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,9,30),environmentIdentifier:'HML',message:'Cancelamento fictício para demonstração do indicador.'});
+   continue;
+  }
   const root=add({accountIdentifier:accounts[accountIndex],microserviceCode:service,featureCode:'PACKAGE',resourceIdentifier:resource,eventType:request,actorIdentifier:actors[(d+f)%actors.length],occurredAt:timestamp(day,10),environmentIdentifier:'HML',changeIdentifier:'DEMO-MUDANCA-'+(d+1)});
   executionStarts[root.identifier]=timestamp(day,10,5);
   // Um recurso por pacote aparece em DEV/HML com a mesma revisão, sem contar filho como interação.

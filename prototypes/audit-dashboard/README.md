@@ -181,3 +181,6 @@ A seção exibe somente Total de mudanças no período e Mudanças por feature. 
 
 ### Organização dos gráficos e totalizadores
 Totalizadores em abas Motor, Features e Estrutura (suporte a setas, Home e End). Logo abaixo, Ações dos usuários e Eventos auditados ficam visíveis simultaneamente lado a lado, cada um com total e maior atividade. Distribuição das ações e Ações por feature (preservando suas abas) ficam lado a lado acima de Movimentação por feature. Em telas pequenas os pares são empilhados. Todos os indicadores seguem os filtros globais.
+
+### Pacotes cancelados
+No resumo Motor, conta recursos PACKAGE distintos (serviço, feature e resourceIdentifier) com evento CANCELLED no período e filtros selecionados. Eventos repetidos do mesmo pacote não aumentam a contagem. O cancelamento não entra como execução, sucesso ou falha. CANCELLED é uma convenção demonstrativa adicionada ao catálogo do mock; não representa alteração do catálogo do backend. Na demonstração, o cancelamento ocorre antes da solicitação de execução.
