@@ -14,7 +14,8 @@ const actionCategories=[
  {code:'CREATED',label:'Criações',color:'#2859c7'},
  {code:'UPDATED',label:'Atualizações',color:'#0a867c'},
  {code:'DEACTIVATED',label:'Desativações',color:'#b78024'},
- {code:'DELETED',label:'Remoções',color:'#b64c63'}
+ {code:'DELETED',label:'Remoções',color:'#b64c63'},
+ {code:'PUBLISHED',label:'Publicações',color:'#7957c5'}
 ];
 let events = [], types = new Map(), loaded = false, scoped = [], demoMode = false;
 const identity = event => JSON.stringify([event.microserviceCode,event.featureCode,event.resourceIdentifier]);
@@ -144,7 +145,7 @@ function render() {
  let cursor=0;
  const slices=actionCounts.map(c=>{const start=cursor;cursor+=actionTotal?c.count/actionTotal*100:0;return c.color+' '+start+'% '+cursor+'%';});
  const chartDescription=actionCounts.map(c=>c.label+': '+c.count+' ('+percent(actionTotal?c.count/actionTotal:0)+')').join('; ');
- $('type-chart').innerHTML=!actionTotal?empty('Nenhuma criação, atualização, desativação ou remoção neste recorte.') :
+ $('type-chart').innerHTML=!actionTotal?empty('Nenhuma criação, atualização, desativação, remoção ou publicação neste recorte.') :
  '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');

@@ -190,3 +190,6 @@ Mantém Aplicações criadas, Workspaces criados e Usuários ativos no período.
 
 ### Abas por microserviço
 Ações por feature usa uma aba para cada microserviço presente no recorte. Cada aba mostra todas as features desse serviço presentes nos eventos filtrados (exceto PACKAGE), com Criações, Atualizações, Desativações e Remoções, incluindo contagens zero. As quatro ações definem o total de cada gráfico; outros tipos de eventos não aumentam esse total. A seleção do serviço é preservada enquanto ele existir no recorte; filtros globais e navegação por teclado continuam funcionando.
+
+### Publicações nos gráficos de ações
+Distribuição das ações e Ações por feature passam a exibir cinco tipos: Criações (CREATED), Atualizações (UPDATED), Desativações (DEACTIVATED), Remoções (DELETED) e Publicações (PUBLISHED). Publicações conta apenas eventos PUBLISHED; solicitações, falhas e promoções não entram nessa categoria. O total e os percentuais da distribuição consideram as cinco ações, mantendo a exclusão de PACKAGE. Cada feature tem cinco barras, inclusive valores zero.
