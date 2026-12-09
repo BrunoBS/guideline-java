@@ -168,6 +168,19 @@ function render() {
  const packageExecuted=packages.length;
  const packageFailures=packages.filter(s=>['FAILURE','TIMEOUT'].includes(s.status)).length;
  const rootsById=new Map(events.map(e=>[e.identifier,e]));
+ const changeOf=e=>{
+  const root=rootsById.get(e.originEventIdentifier);
+  return (e.changeIdentifier?.trim()||(root?.accountIdentifier===e.accountIdentifier?root.changeIdentifier?.trim():'')||'');
+ };
+ const changeEvents=scoped.filter(e=>changeOf(e));
+ const changes=group(changeEvents,changeOf).map(([change,rows])=>({change,count:countDistinct(rows.filter(e=>{
+  const root=rootsById.get(e.originEventIdentifier);
+  return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&
+   !sameResource(e,root)&&['SUCCESS','FAILURE'].includes(types.get(e.eventType).outcome);
+ }),identity)})).sort((a,b)=>b.count-a.count||a.change.localeCompare(b.change));
+ $('change-count').textContent=loaded?number(changes.length):'—';
+ const maxChange=Math.max(1,...changes.map(c=>c.count));
+ $('change-resources').innerHTML=!changes.length?empty('Nenhuma mudança informada neste recorte.'):changes.map(c=>'<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(c.change)+'</span><strong>'+number(c.count)+'</strong></div><div class="track"><div class="fill" style="width:'+c.count/maxChange*100+'%"></div></div></div>').join('');
  const processedResources=countDistinct(scoped.filter(e=>{
   const root=rootsById.get(e.originEventIdentifier);
   return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&

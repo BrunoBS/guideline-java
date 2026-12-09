@@ -157,3 +157,8 @@ Ações por feature: barras empilhadas com as mesmas quatro categorias e fonte,
 agrupadas por serviço/feature. Quantidades e percentuais são recalculados, incluindo
 estados vazios. Cada gráfico tem descrição acessível e legenda textual. O mock inclui
 desativações e remoções para permitir explorar as quatro categorias.
+
+### Indicadores de mudanças
+- Mudanças com atividade: changeIdentifier distintos nos eventos filtrados por conta e período; usa o identificador da origem quando ausente no evento filho, respeitando a conta. Não mede mudanças criadas.
+- Recursos processados por mudança: recursos distintos (serviço, feature e identificador do recurso) com resultado SUCCESS ou FAILURE e origem agrupadora, excluindo o próprio recurso raiz. Repetições, revisões e tentativas do mesmo recurso não aumentam a contagem na mesma mudança.
+- Mudanças sem recursos processados no recorte permanecem visíveis com zero. Valores vazios ou ausentes não entram. Dados demonstrativos continuam fictícios.
