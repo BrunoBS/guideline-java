@@ -203,3 +203,6 @@ Ações por feature ocupa a largura inteira. Abas selecionam o microserviço; se
 A legenda de ações agora é fixa, sem botões de ocultar séries. As cinco ações permanecem visíveis, inclusive as que têm quantidade zero.
 
 Tooltip do gráfico renderizado diretamente no body, com posição fixa e camada acima dos painéis, fora do contêiner com rolagem. Abre no mouse, foco ou clique; respeita as bordas da tela e fecha com Escape, rolagem, redimensionamento ou clique fora.
+
+### Simulador de economia
+Entradas editáveis: custo da hora em BRL, minutos de trabalho por revisão pelo código (60 de exemplo) e pelo portal (10 de exemplo). Contagem de revisões distintas por serviço/feature/recurso/resourceRevision em eventos PUBLISHED ou PROMOTED nos filtros; exclui PACKAGE e revisões ausentes, sem duplicar ambientes/reentregas. Custos = revisões × minutos / 60 × custo-hora; horas poupadas = diferença de esforço; economia = custo manual − custo portal; redução = economia / custo manual (sem base positiva, traço). Se portal for mais caro, mostra custo adicional e redução negativa. Não usa duração das timelines nem registra as entradas. Não considera infraestrutura/manutenção e não comprova economia financeira real. Modo demonstração usa eventos fictícios existentes; importação usa apenas eventos carregados. Entradas inválidas interrompem o cálculo e apresentam mensagem.

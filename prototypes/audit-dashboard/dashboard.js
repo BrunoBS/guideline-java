@@ -118,11 +118,31 @@ function metric(title,value,caption) { return '<article class="metric"><span>'+t
 let selectedServiceTab='';
 let selectedChartFeature='';
 let selectedSummaryTab=0;
+function renderCostSimulator(){
+ const inputs=['hourly-cost','manual-minutes','portal-minutes'].map(id=>$(id));
+ const valid=inputs.every(input=>input.value.trim()!==''&&input.validity.valid&&Number.isFinite(Number(input.value)));
+ $('cost-error').hidden=valid;
+ if(!valid){$('cost-metrics').innerHTML='';$('cost-comparison').innerHTML='';$('cost-basis').textContent='Ajuste as premissas para calcular a estimativa.';return;}
+ const [hourly,manualMinutes,portalMinutes]=inputs.map(input=>Number(input.value));
+ const published=scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision!=null&&['PUBLISHED','PROMOTED'].includes(e.eventType));
+ const revisions=countDistinct(published,e=>JSON.stringify([identity(e),e.resourceRevision]));
+ const manualHours=revisions*manualMinutes/60,portalHours=revisions*portalMinutes/60;
+ const manualCost=manualHours*hourly,portalCost=portalHours*hourly,saving=manualCost-portalCost;
+ const money=value=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const decimal=value=>value.toLocaleString('pt-BR',{maximumFractionDigits:1});
+ const reduction=manualCost>0?(saving/manualCost*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+ $('cost-metrics').innerHTML=metric('Revisões publicadas',revisions,'Uma vez por recurso e revisão no período')+metric('Horas poupadas',decimal(manualHours-portalHours)+' h','Esforço manual menos esforço pelo portal')+metric(saving<0?'Custo adicional estimado':'Economia estimada',money(Math.abs(saving)),saving<0?'Portal acima do cenário manual':'Diferença estimada entre os cenários')+metric('Redução estimada',reduction,'Em relação ao custo manual informado');
+ const maxCost=Math.max(manualCost,portalCost,1);
+ $('cost-comparison').innerHTML=!loaded?empty('Carregue dados para simular os custos.'):!revisions?empty('Nenhuma revisão publicada identificada neste recorte.'): '<div class="cost-chart" aria-label="Comparação dos custos estimados"><div class="cost-chart-row"><div><strong>Processo manual</strong><span>'+decimal(manualHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+manualCost/maxCost*100+'%;background:#b78024"></div></div><strong>'+money(manualCost)+'</strong></div><div class="cost-chart-row"><div><strong>Pelo portal</strong><span>'+decimal(portalHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+portalCost/maxCost*100+'%;background:#0a867c"></div></div><strong>'+money(portalCost)+'</strong></div></div>';
+ const missing=countDistinct(scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision==null&&['PUBLISHED','PROMOTED'].includes(e.eventType)),e=>e.identifier);
+ $('cost-basis').textContent='Base: '+number(revisions)+' revisões distintas com publicação ou promoção concluída no período e filtros selecionados. A mesma revisão em vários ambientes conta uma vez. '+number(missing)+' eventos sem número de revisão foram excluídos. Quantidades '+(demoMode?'fictícias de demonstração.':'da exportação carregada.');
+}
 function render() {
  hideChartTooltip();
  const days=weekDays(), active=loaded&&$('account').value;
  $('end').setCustomValidity(days.length?'':'Informe um período válido de até três anos.');
  scoped=events.filter(e=>scope(e)&&days.includes(day(e.occurredAt)));
+ renderCostSimulator();
  const origins=scoped.filter(action);
  const created=scoped.filter(e=>e.eventType==='CREATED');
  // These are display aliases, not new catalog entries. The table always preserves exact imported codes.
@@ -319,6 +339,7 @@ document.addEventListener('pointerdown',event=>{if(!event.target.closest('.featu
 document.addEventListener('keydown',event=>{if(event.key==='Escape')hideChartTooltip();});
 window.addEventListener('scroll',hideChartTooltip,true);
 window.addEventListener('resize',hideChartTooltip);
+for(const id of ['hourly-cost','manual-minutes','portal-minutes'])$(id).addEventListener('input',renderCostSimulator);
 $('feature-choice').addEventListener('change',()=>{selectedChartFeature=$('feature-choice').value;render();});
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-service-tab]');if(!tab)return;
