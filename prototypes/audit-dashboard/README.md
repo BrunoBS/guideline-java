@@ -196,3 +196,6 @@ Distribuição das ações e Ações por feature passam a exibir cinco tipos: Cr
 
 ### Colunas agrupadas por feature
 Ações por feature tem altura fixa: cinco colunas coloridas por feature, agrupadas no eixo horizontal, com abas por microserviço e rolagem horizontal interna quando necessário. Legenda com botões permite mostrar/ocultar séries; tooltip no mouse e no foco informa feature, ação e quantidade. Escala numérica comum às features do serviço selecionado, recalculada para as séries visíveis. Todas ocultas exibem orientação para reativar na legenda. Não muda as regras de contagem.
+
+### Serviço com seletor de feature
+Ações por feature ocupa a largura inteira. Abas selecionam o microserviço; select oferece Total do serviço (padrão) e suas features, com contagem das cinco ações em cada opção. O total agrega as features disponíveis nos filtros globais; ao trocar serviço volta ao total. Exibe cinco colunas por seleção, com valores visíveis e legenda interativa. Distribuição das ações fica ao lado de Total de ações, Recursos com ações (distintos) e Features com ações (distintas por serviço), calculados no recorte global e excluindo PACKAGE.

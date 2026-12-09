@@ -116,6 +116,7 @@ function readDataset(input) {
 }
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedServiceTab='';
+let selectedChartFeature='';
 const hiddenActionTypes=new Set();
 let selectedSummaryTab=0;
 function render() {
@@ -149,6 +150,7 @@ function render() {
  $('type-chart').innerHTML=!actionTotal?empty('Nenhuma criação, atualização, desativação, remoção ou publicação neste recorte.') :
  '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
+ $('action-metrics').innerHTML=metric('Total de ações',actionTotal,'Criações, atualizações, desativações, remoções e publicações')+metric('Recursos com ações',countDistinct(actionEvents,identity),'Recursos distintos no período')+metric('Features com ações',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com atividade');
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<button type="button" data-toggle-action="'+c.code+'" aria-pressed="'+!hiddenActionTypes.has(c.code)+'"><i style="background:'+c.color+'"></i>'+c.label+'</button>').join('');
  const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].microserviceCode))];
@@ -159,18 +161,24 @@ function render() {
  else $('feature-action-chart').removeAttribute('aria-labelledby');
  const visibleCategories=actionCategories.filter(c=>!hiddenActionTypes.has(c.code));
  const serviceFeatures=featureActions.filter(([,rows])=>rows[0].microserviceCode===selectedServiceTab);
- const chartMax=Math.max(1,...serviceFeatures.flatMap(([,rows])=>visibleCategories.map(c=>rows.filter(e=>e.eventType===c.code).length)));
+ const featureCodes=serviceFeatures.map(([,rows])=>rows[0].featureCode);
+ if(!featureCodes.includes(selectedChartFeature))selectedChartFeature='';
+ const serviceRows=serviceFeatures.flatMap(([,rows])=>rows);
+ const totalFor=rows=>rows.filter(e=>actionCategories.some(c=>c.code===e.eventType)).length;
+ $('feature-choice').innerHTML='<option value="">Total do serviço · '+number(totalFor(serviceRows))+' ações</option>'+serviceFeatures.map(([,rows])=>'<option value="'+escape(rows[0].featureCode)+'">'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+' · '+number(totalFor(rows))+' ações</option>').join('');
+ $('feature-choice').value=selectedChartFeature;
+ $('feature-choice').disabled=!serviceFeatures.length;
+ const chartRows=selectedChartFeature?serviceRows.filter(e=>e.featureCode===selectedChartFeature):serviceRows;
+ const chartLabel=selectedChartFeature?(tabLabels[selectedChartFeature]||selectedChartFeature):'Total do serviço';
+ const chartMax=Math.max(1,...visibleCategories.map(c=>chartRows.filter(e=>e.eventType===c.code).length));
  const axisMax=Math.max(4,Math.ceil(chartMax/4)*4);
  const ticks=Array.from({length:5},(_,i)=>number(axisMax*(4-i)/4));
  $('feature-action-chart').innerHTML=!serviceFeatures.length?empty('Nenhuma feature neste recorte.'):!visibleCategories.length?empty('Selecione uma ação na legenda para mostrar as colunas.'):
- '<div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll" tabindex="0" aria-label="Gráfico de colunas por feature, com rolagem horizontal"><div class="feature-columns">'+serviceFeatures.map(([,rows])=>{
-  const label=tabLabels[rows[0].featureCode]||rows[0].featureCode;
-  return '<div class="feature-column-group" data-feature="'+escape(rows[0].featureCode)+'"><div class="feature-column-bars">'+visibleCategories.map(c=>{
-   const count=rows.filter(e=>e.eventType===c.code).length;
-   const description=label+' · '+c.label+': '+number(count);
-   return '<button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="feature-column-tooltip" role="tooltip">'+escape(description)+'</span><span class="feature-column-fill"></span></button>';
-  }).join('')+'</div><div class="feature-column-label">'+escape(label)+'</div></div>';
- }).join('')+'</div></div></div>';
+ '<div class="service-chart-heading"><strong>'+escape(chartLabel)+'</strong><span>'+number(totalFor(chartRows))+' ações</span></div><div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll"><div class="feature-columns"><div class="feature-column-group"><div class="feature-column-bars">'+visibleCategories.map(c=>{
+  const count=chartRows.filter(e=>e.eventType===c.code).length;
+  const description=chartLabel+' · '+c.label+': '+number(count);
+  return '<div class="service-action-column"><button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="feature-column-tooltip">'+escape(description)+'</span><span class="service-column-value">'+number(count)+'</span><span class="feature-column-fill"></span></button><span class="service-column-label">'+c.label+'</span></div>';
+ }).join('')+'</div></div></div></div></div>';
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
  const roots=events.filter(e=>e.accountIdentifier===$('account').value&&!e.originEventIdentifier&&types.get(e.eventType).grouping&&days.includes(day(e.occurredAt))&&
@@ -279,6 +287,7 @@ $('summary-tabs').addEventListener('keydown',event=>{
  if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
  event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].click();
 });
+$('feature-choice').addEventListener('change',()=>{selectedChartFeature=$('feature-choice').value;render();});
 $('feature-action-legend').addEventListener('click',event=>{
  const button=event.target.closest('[data-toggle-action]');if(!button)return;
  const code=button.dataset.toggleAction;
@@ -287,7 +296,7 @@ $('feature-action-legend').addEventListener('click',event=>{
 });
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-service-tab]');if(!tab)return;
- selectedServiceTab=tab.dataset.serviceTab;render();
+ selectedServiceTab=tab.dataset.serviceTab;selectedChartFeature='';render();
  [...$('feature-tabs').querySelectorAll('[role="tab"]')].find(t=>t.dataset.serviceTab===selectedServiceTab)?.focus();
 });
 $('feature-tabs').addEventListener('keydown',event=>{
