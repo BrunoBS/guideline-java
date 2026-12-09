@@ -187,3 +187,6 @@ No resumo Motor, conta recursos PACKAGE distintos (serviço, feature e resourceI
 
 ### Indicadores de Estrutura
 Mantém Aplicações criadas, Workspaces criados e Usuários ativos no período. Retira Contas criadas (redundante com Workspaces neste contexto), Ambientes observados e Microserviços observados. Adiciona Ambientes criados, contando eventos CREATED com featureCode ENVIRONMENT no período e filtros selecionados, sem inferir criação pela presença de environmentIdentifier. O mock contém eventos fictícios dessa feature.
+
+### Abas por microserviço
+Ações por feature usa uma aba para cada microserviço presente no recorte. Cada aba mostra todas as features desse serviço presentes nos eventos filtrados (exceto PACKAGE), com Criações, Atualizações, Desativações e Remoções, incluindo contagens zero. As quatro ações definem o total de cada gráfico; outros tipos de eventos não aumentam esse total. A seleção do serviço é preservada enquanto ele existir no recorte; filtros globais e navegação por teclado continuam funcionando.

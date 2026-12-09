@@ -114,7 +114,7 @@ function readDataset(input) {
  return {events:input.events,types:catalog};
 }
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
-let selectedFeatureTab='';
+let selectedServiceTab='';
 let selectedSummaryTab=0;
 function render() {
  const days=weekDays(), active=loaded&&$('account').value;
@@ -148,18 +148,18 @@ function render() {
  '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
- const featureActions=group(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
- const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].featureCode))];
- if(!tabKeys.includes(selectedFeatureTab))selectedFeatureTab=tabKeys[0]||'';
+ const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
+ const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].microserviceCode))];
+ if(!tabKeys.includes(selectedServiceTab))selectedServiceTab=tabKeys[0]||'';
  const tabLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas',ENVIRONMENT:'Ambientes'};
- $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedFeatureTab)+'" tabindex="'+(code===selectedFeatureTab?'0':'-1')+'" data-feature-tab="'+escape(code)+'">'+escape(tabLabels[code]||code)+'</button>').join('');
- if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedFeatureTab));
+ $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedServiceTab)+'" tabindex="'+(code===selectedServiceTab?'0':'-1')+'" data-service-tab="'+escape(code)+'">'+escape(code)+'</button>').join('');
+ if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedServiceTab));
  else $('feature-action-chart').removeAttribute('aria-labelledby');
  const maxActions=Math.max(1,...featureActions.flatMap(([,rows])=>actionCategories.map(c=>rows.filter(e=>e.eventType===c.code).length)));
  $('feature-action-chart').innerHTML=!featureActions.length?empty('Nenhuma destas ações para as features selecionadas.') :
- featureActions.filter(([,rows])=>rows[0].featureCode===selectedFeatureTab).map(([,rows])=>{
+ featureActions.filter(([,rows])=>rows[0].microserviceCode===selectedServiceTab).map(([,rows])=>{
   const counts=actionCategories.map(c=>({...c,count:rows.filter(e=>e.eventType===c.code).length}));
-  return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></span><strong>'+number(rows.length)+'</strong></div><div class="feature-action-bars">'+counts.map(c=>'<div class="feature-action-bar" data-action="'+c.code+'"><span>'+c.label+'</span><div class="feature-action-track"><div style="height:100%;width:'+c.count/maxActions*100+'%;background:'+c.color+'"></div></div><strong>'+number(c.count)+'</strong></div>').join('')+'</div></div>';
+  return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+'<small>'+escape(rows[0].featureCode)+'</small></span><strong>'+number(counts.reduce((sum,c)=>sum+c.count,0))+'</strong></div><div class="feature-action-bars">'+counts.map(c=>'<div class="feature-action-bar" data-action="'+c.code+'"><span>'+c.label+'</span><div class="feature-action-track"><div style="height:100%;width:'+c.count/maxActions*100+'%;background:'+c.color+'"></div></div><strong>'+number(c.count)+'</strong></div>').join('')+'</div></div>';
  }).join('');
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
@@ -270,9 +270,9 @@ $('summary-tabs').addEventListener('keydown',event=>{
  event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].click();
 });
 $('feature-tabs').addEventListener('click',event=>{
- const tab=event.target.closest('[data-feature-tab]');if(!tab)return;
- selectedFeatureTab=tab.dataset.featureTab;render();
- [...$('feature-tabs').querySelectorAll('[role="tab"]')].find(t=>t.dataset.featureTab===selectedFeatureTab)?.focus();
+ const tab=event.target.closest('[data-service-tab]');if(!tab)return;
+ selectedServiceTab=tab.dataset.serviceTab;render();
+ [...$('feature-tabs').querySelectorAll('[role="tab"]')].find(t=>t.dataset.serviceTab===selectedServiceTab)?.focus();
 });
 $('feature-tabs').addEventListener('keydown',event=>{
  const tabs=[...$('feature-tabs').querySelectorAll('[role="tab"]')],index=tabs.indexOf(event.target);
