@@ -138,11 +138,11 @@ function render() {
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
  const featureActions=group(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
- const maxActions=Math.max(1,...featureActions.map(([,rows])=>rows.length));
+ const maxActions=Math.max(1,...featureActions.flatMap(([,rows])=>actionCategories.map(c=>rows.filter(e=>e.eventType===c.code).length)));
  $('feature-action-chart').innerHTML=!featureActions.length?empty('Nenhuma destas ações para as features selecionadas.') :
  featureActions.map(([,rows])=>{
   const counts=actionCategories.map(c=>({...c,count:rows.filter(e=>e.eventType===c.code).length}));
-  return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></span><strong>'+number(rows.length)+'</strong></div><div class="feature-action-track"><div class="feature-action-stack" role="img" aria-label="'+escape(counts.map(c=>c.label+': '+c.count).join('; '))+'" style="width:'+rows.length/maxActions*100+'%">'+counts.filter(c=>c.count).map(c=>'<span style="width:'+c.count/rows.length*100+'%;background:'+c.color+'"></span>').join('')+'</div></div></div>';
+  return '<div class="feature-action-row"><div class="feature-action-heading"><span>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></span><strong>'+number(rows.length)+'</strong></div><div class="feature-action-bars">'+counts.map(c=>'<div class="feature-action-bar" data-action="'+c.code+'"><span>'+c.label+'</span><div class="feature-action-track"><div style="height:100%;width:'+c.count/maxActions*100+'%;background:'+c.color+'"></div></div><strong>'+number(c.count)+'</strong></div>').join('')+'</div></div>';
  }).join('');
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');

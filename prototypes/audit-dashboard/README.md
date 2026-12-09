@@ -162,3 +162,5 @@ desativações e remoções para permitir explorar as quatro categorias.
 - Mudanças com atividade: changeIdentifier distintos nos eventos filtrados por conta e período; usa o identificador da origem quando ausente no evento filho, respeitando a conta. Não mede mudanças criadas.
 - Recursos processados por mudança: recursos distintos (serviço, feature e identificador do recurso) com resultado SUCCESS ou FAILURE e origem agrupadora, excluindo o próprio recurso raiz. Repetições, revisões e tentativas do mesmo recurso não aumentam a contagem na mesma mudança.
 - Mudanças sem recursos processados no recorte permanecem visíveis com zero. Valores vazios ou ausentes não entram. Dados demonstrativos continuam fictícios.
+
+Ações por feature: quatro barras horizontais separadas por feature (Criações, Atualizações, Desativações e Remoções), inclusive categorias com zero, com escala comum entre features e contagens visíveis.
