@@ -1,11 +1,13 @@
 # Resumo — Como obter melhores resultados
 
-Respostas genéricas, tom inadequado ou interpretações equivocadas são sinais para ajustar o pedido. Acrescente contexto específico, diga qual é o objetivo real, faça perguntas de acompanhamento e avalie Claude com tarefas representativas do seu fluxo.
+Melhorar resultados exige contexto, instruções claras e iteração. Ajuste o pedido ao problema observado — genericidade, extensão, formato ou tom — e confira informações importantes, pois uma resposta convincente também pode estar errada.
+
+A aula apresenta o framework 4D (Delegation, Description, Discernment e Diligence) e recomenda avaliar tarefas recorrentes com exemplos e resultados de referência. No vídeo, Rio compara uma análise feita pela IA com dados que já analisou manualmente, ajusta o pedido quando a IA omite o tipo de programa e registra que não pode fazer uma análise por coorte sem datas de inscrição.
 
 ## Para lembrar
 
-- Resposta genérica: costuma indicar falta de contexto relevante.
-- Feedback específico: dizer o que não funcionou e o que deve mudar.
-- Iteração: refinar a resposta em passos curtos.
-- 4D: Delegação, Descrição, Discernimento e Diligência.
-- Avaliação (eval): conjunto de tarefas e critérios para observar desempenho em um fluxo próprio.
+- Use primeira resposta como rascunho e dê feedback específico.
+- Compare resultados com exemplos conhecidos antes de delegar uma tarefa recorrente.
+- Ajuste o prompt quando identificar omissões; registre limitações reais da tarefa.
+- A validação aumenta a confiança, mas não transfere a responsabilidade pela resposta.
+- O conteúdo do exemplo de avaliação foi conferido no texto do vídeo exibido na página oficial.
