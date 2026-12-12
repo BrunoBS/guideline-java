@@ -2,7 +2,7 @@
 
 **Origem:** [Uma análise mais detalhada da Delegação](https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation)  
 
-O vídeo aprofunda Delegação, com ênfase em trabalhar de modo eficaz e eficiente. Delegar não significa simplesmente entregar uma tarefa à IA. Primeiro, a pessoa precisa compreender o que quer alcançar, quais etapas o trabalho envolve e como será reconhecido um bom resultado.
+A aula aprofunda Delegação, com ênfase em trabalhar de modo eficaz e eficiente. Delegar não significa simplesmente entregar uma tarefa à IA. Primeiro, a pessoa precisa compreender o que quer alcançar, quais etapas o trabalho envolve e como será reconhecido um bom resultado.
 
 Essa clareza sobre o problema é chamada de consciência do problema. Ela exige identificar o objetivo, o que já se sabe, onde falta informação, quais partes são demoradas e quais exigem julgamento crítico. Sem isso, fica difícil orientar a IA ou perceber se uma resposta serve.
 

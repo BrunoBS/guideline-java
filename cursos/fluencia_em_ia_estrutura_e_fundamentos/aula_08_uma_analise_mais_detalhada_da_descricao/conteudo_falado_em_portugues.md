@@ -2,7 +2,7 @@
 
 **Origem:** [Uma análise mais detalhada da Descrição](https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description)  
 
-O vídeo apresenta Descrição como a competência que constrói uma ponte entre a intenção humana e o que o sistema de IA consegue fazer. Não é apenas escrever um prompt: envolve explicar tarefas, fazer perguntas, dar contexto, orientar uma conversa que saiu do rumo e dizer que tipo de ajuda é adequado.
+A aula apresenta Descrição como a competência que constrói uma ponte entre a intenção humana e o que o sistema de IA consegue fazer. Não é apenas escrever um prompt: envolve explicar tarefas, fazer perguntas, dar contexto, orientar uma conversa que saiu do rumo e dizer que tipo de ajuda é adequado.
 
 A primeira parte é a descrição do produto. A pessoa precisa dizer o que deseja receber, com detalhes de finalidade, público, formato e estilo. Um pedido genérico deixa o assistente adivinhar; contexto explícito reduz essa adivinhação.
 
