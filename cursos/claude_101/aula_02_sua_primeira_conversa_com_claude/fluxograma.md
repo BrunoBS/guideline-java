@@ -2,13 +2,13 @@
 
 ```mermaid
 flowchart TD
-  N1["Situar o pedido"]
-  N2["Definir ação e resultado"]
-  N3["Adicionar regras e contexto"]
-  N4["Ler a resposta"]
-  N5["Refinar com feedback"]
-  N1 --> N2
-  N2 --> N3
-  N3 --> N4
-  N4 --> N5
+  A["Definir objetivo e público"] --> B["Fornecer contexto"]
+  B --> C["Descrever a tarefa"]
+  C --> D["Definir formato e critérios"]
+  D --> E["Anexar fontes ou habilitar ferramentas, se necessário"]
+  E --> F["Ler e avaliar a resposta"]
+  F --> G{"Atende ao objetivo?"}
+  G -->|Sim| H["Conferir fatos e usar o resultado"]
+  G -->|Não| I["Dar feedback específico"]
+  I --> C
 ```

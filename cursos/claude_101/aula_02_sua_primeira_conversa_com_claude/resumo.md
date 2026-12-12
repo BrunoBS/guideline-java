@@ -1,12 +1,15 @@
 # Resumo — Sua primeira conversa com Claude
 
-Uma boa conversa começa com um pedido natural, claro e contextualizado. Explique a situação, defina a tarefa e especifique regras de formato ou tom. Anexe arquivos relevantes quando isso ajudar e refine a resposta em mensagens seguintes.
+A aula apresenta a conversa como um processo colaborativo e iterativo. Para obter uma resposta útil, dê contexto sobre a situação e o objetivo, descreva a tarefa e estabeleça regras de formato, tom ou fontes. Use arquivos e ferramentas quando forem pertinentes e disponíveis. Depois, avalie a resposta e refine o pedido.
 
 ## Para lembrar
 
-- Contexto: situação, papel, público e objetivo.
-- Tarefa: ação específica pedida ao assistente.
-- Regras: tom, extensão, formato e critérios.
-- Iteração: usar feedback e novas mensagens para melhorar a saída.
-- Anexos: arquivos ou imagens que apoiam a resposta.
-- Ferramentas: recursos conectados que ampliam o contexto disponível.
+- **Contexto:** papel, cenário, público e objetivo.
+- **Tarefa:** ação que Claude deve executar.
+- **Regras:** formato, tom, extensão e critérios.
+- **Contexto adicional:** arquivos, imagens e fontes conectadas.
+- **Iteração:** orientar a resposta com feedback e pedidos específicos.
+- **Recursos:** Projects, Artifacts, Memory e Skills têm usos distintos e disponibilidade variável.
+- **Atualizações:** a interface mostrada no vídeo de dezembro de 2025 mudou; confira as opções atuais da sua conta.
+
+O resumo foi elaborado a partir do texto do vídeo disponível na página oficial da aula, com as notas atuais da própria página para os pontos de interface que mudaram.
