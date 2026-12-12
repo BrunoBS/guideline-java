@@ -1,36 +1,47 @@
 # Sua primeira conversa com Claude
 
-**Fonte:** aula oficial [Your first conversation with Claude](https://academy.claude.com/courses/claude-101/your-first-conversation-with-claude).  
-**Base:** texto do vídeo publicado na página da aula, interpretado e resumido em português. O texto abaixo não é uma transcrição literal.
+**Fonte:** [Aula oficial — Your first conversation with Claude](https://academy.claude.com/courses/claude-101/your-first-conversation-with-claude).  
+**Base:** texto integral do vídeo incorporado à página, interpretado e organizado em português. Este material não reproduz a fala literalmente.
 
-## Comece pela conversa
+## Claude como parceiro de trabalho
 
-Claude trabalha melhor quando recebe contexto suficiente para entender a situação e o objetivo. A conversa pode ser natural e direta, como uma conversa com um colega. Em vez de tentar escrever um pedido perfeito de uma só vez, apresente a tarefa e refine a resposta com novas mensagens.
+A aula apresenta Claude como colaborador para tarefas de escrita, pesquisa, análise, criação e programação. A IA oferece capacidade de processamento; a pessoa fornece o contexto do trabalho, sua experiência e o julgamento necessário para decidir o que é relevante. Uma conversa pode começar com uma pergunta simples ou apoiar a produção de um resultado mais elaborado.
 
-A interface apresenta recursos para iniciar conversas, voltar a chats anteriores e organizar trabalho em Projects. Artifacts ajudam a transformar ideias em conteúdo, ferramentas ou aplicações que podem ser compartilhadas. Os nomes e a posição dos controles podem mudar com as atualizações do produto.
+No desktop, a navegação reúne conversas novas e anteriores, Projects para organizar trabalho com contexto persistente e Artifacts para criar conteúdo, ferramentas ou aplicações compartilháveis. Os nomes e a posição dos recursos podem mudar conforme a atualização do produto.
 
-## Estruture o pedido
+## Construa um prompt em três partes
 
-A aula mostra três partes úteis para um prompt:
+A aula propõe três elementos:
 
-1. **Contexto:** explique seu papel, o objetivo e o cenário de uso.
-2. **Tarefa:** diga qual ação espera, como escrever, analisar ou criar.
-3. **Regras:** indique formato, tom, extensão, fontes e outros critérios.
+1. **Prepare o contexto:** diga qual é seu papel, o objetivo e o cenário. Explique o que Claude precisa saber sobre o trabalho.
+2. **Defina a tarefa:** peça uma ação clara, como escrever, analisar ou construir algo.
+3. **Especifique as regras:** indique tom, formato, extensão, fontes, exemplos e demais critérios.
 
-O exemplo do vídeo parte de uma liderança de marketing preparando uma apresentação para investidores. O pedido especifica o mercado a pesquisar, os pontos a analisar e a estrutura de relatório desejada. Assim, Claude recebe tanto o assunto quanto o uso esperado do resultado.
+O vídeo demonstra isso com uma liderança de marketing que prepara uma apresentação para investidores de uma startup de streaming independente. O contexto situa a apresentação e o público; a tarefa pede análise do mercado, tendências, concorrentes e oportunidades; as regras pedem pesquisa atual com citações e um relatório profissional dividido em seções. Um pedido assim torna explícito não apenas o tema, mas também a finalidade e a forma esperada da resposta.
 
-## Acrescente contexto e ferramentas
+## Dê à conversa o contexto necessário
 
-Arquivos e imagens podem dar informações específicas para a conversa. Claude pode usar documentos, tabelas e imagens anexados como contexto. Conectores e ferramentas, quando habilitados, podem ampliar as fontes disponíveis. A pessoa deve conferir se a fonte e as permissões são adequadas para a tarefa.
+Anexar documentos, imagens, planilhas ou código pode fornecer dados específicos que Claude não teria apenas pelo prompt. Conectores podem disponibilizar fontes externas, como documentos de trabalho, se estiverem configurados e autorizados. A aula recomenda pensar nos anexos como contexto que ajuda Claude a entender a necessidade, não como substituto de instruções claras.
 
-O seletor de modelo e as opções de esforço podem ajudar a ajustar velocidade e profundidade. A página da aula alerta que partes do vídeo, publicado em dezembro de 2025, ficaram desatualizadas: os menus mudaram, a pesquisa na web não é necessariamente controlada por um botão separado e o acesso a recursos varia por plano e organização. Research é apresentado como recurso específico, disponível em planos pagos compatíveis.
+Para qualquer arquivo ou conector, confira se o conteúdo é relevante para a tarefa e se o acesso é apropriado. Para fatos atuais, use uma fonte atual e confira informações importantes antes de utilizá-las.
 
-## Trabalhe por iteração
+## Escolha recursos conforme a tarefa
 
-Se a resposta não atender ao objetivo, faça um pedido de acompanhamento com a mudança necessária. Você pode pedir mais detalhes, corrigir o tom, redirecionar a tarefa ou recomeçar com instruções mais claras. Conversas curtas e sucessivas ajudam a orientar o resultado.
+A aula apresenta seleção de modelo e raciocínio estendido como opções que podem alterar profundidade e tempo de resposta. A página oficial registra que o vídeo foi publicado em dezembro de 2025 e que partes da interface mudaram: o menu “Use style” foi removido; várias opções antes no menu de pesquisa e ferramentas foram para o botão “+”; e, na experiência nova, a pesquisa na web não aparece como um botão separado em algumas configurações. A página também esclarece que Research é um recurso próprio de planos pagos compatíveis. Portanto, trate os caminhos da interface mostrados no vídeo como exemplos da época, não como instruções atuais garantidas.
 
-Memory pode guardar informações úteis para conversas futuras, conforme as configurações da conta. Skills são instruções reutilizáveis que orientam Claude em tarefas e fluxos específicos. Esses recursos devem ser configurados conforme a necessidade e a disponibilidade da conta.
+## Refine a resposta em diálogo
 
-## Aplicação
+Nem toda primeira resposta será adequada. Faça perguntas de acompanhamento para pedir mais detalhe, corrigir tom, mudar estrutura ou esclarecer um ponto. Se Claude tiver seguido uma direção diferente, explique a intenção e redirecione; se a conversa estiver muito desviada, pode ser melhor iniciar outra com o pedido mais claro. Editar e reenviar uma mensagem também pode ajudar a corrigir o prompt original.
 
-Ao preparar um pedido, informe o contexto, descreva a ação e defina critérios para o resultado. Anexe somente os materiais relevantes. Depois, revise a resposta e indique ajustes específicos. Confirme fatos importantes antes de usar ou compartilhar o conteúdo.
+## Personalize com Memory e Skills
+
+A aula diferencia dois recursos:
+
+- **Memory** pode guardar informações úteis sobre papel, preferências e decisões para conversas futuras, conforme as configurações da conta e da organização.
+- **Skills** são instruções reutilizáveis para orientar como Claude executa certas tarefas, formatos ou fluxos.
+
+Use cada recurso quando trouxer benefício concreto e verifique disponibilidade e configurações na sua conta.
+
+## Como aplicar
+
+Antes de enviar um pedido, escreva uma frase para cada elemento: contexto, tarefa e regras. Acrescente arquivos ou ferramentas somente quando ajudarem. Depois avalie a resposta, confira fatos importantes e peça mudanças específicas até obter um resultado adequado ao objetivo.

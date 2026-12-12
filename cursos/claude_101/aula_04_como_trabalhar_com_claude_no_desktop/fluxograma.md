@@ -2,13 +2,14 @@
 
 ```mermaid
 flowchart TD
-  N1["Definir tarefa e resultado"]
-  N2["Precisa dialogar em cada etapa?"]
-  N3["Se sim: conversa por turnos"]
-  N4["Se não: delegar ou usar Claude Code"]
-  N5["Revisar plano e entrega"]
-  N1 --> N2
-  N2 --> N3
-  N3 --> N4
-  N4 --> N5
+ A["Identificar o resultado necessário"] --> B{"O próximo passo depende da conversa?"}
+ B -->|Sim| C["Trabalhar por turnos"]
+ B -->|Não| D{"A tarefa exige alterar ou executar código?"}
+ D -->|Sim| E["Usar Claude Code e revisar o diff"]
+ D -->|Não| F{"Há várias etapas, fontes ou entrega agendada?"}
+ F -->|Sim| G["Delegar, revisar plano e resultado"]
+ F -->|Não| C
+ C --> H["Conferir fatos e ajustar a próxima etapa"]
+ E --> I["Validar alterações e comandos"]
+ G --> J["Verificar entrega e ações realizadas"]
 ```

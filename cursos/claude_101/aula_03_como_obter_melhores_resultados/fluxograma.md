@@ -2,15 +2,17 @@
 
 ```mermaid
 flowchart TD
-  A["Escolher tarefa recorrente"] --> B["Separar exemplos e resultados conhecidos"]
-  B --> C["Criar pedido com contexto"]
-  C --> D["Executar a análise com IA"]
-  D --> E["Comparar com a referência"]
-  E --> F{"Resultado válido?"}
-  F -->|Sim| G["Registrar condições e limites"]
-  G --> H["Usar com revisão humana"]
-  F -->|Não| I{"O problema pode ser corrigido com contexto ou dados?"}
-  I -->|Sim| J["Ajustar o pedido ou obter os dados ausentes"]
-  J --> C
-  I -->|Não| K["Não delegar essa parte da tarefa"]
+ A["Escolher tarefa recorrente"] --> B["Separar dados e resultado de referência"]
+ B --> C["Escrever pedido com contexto"]
+ C --> D["Executar a tarefa com IA"]
+ D --> E["Comparar números, conclusões e omissões"]
+ E --> F{"A saída é válida?"}
+ F -->|Sim| G["Registrar condições e continuar revisando"]
+ G --> H["Delegar somente o escopo validado"]
+ F -->|Não| I{"Falta contexto ou dado recuperável?"}
+ I -->|Contexto| J["Ajustar o pedido"]
+ I -->|Dado| K["Obter o dado necessário"]
+ J --> C
+ K --> C
+ I -->|Limitação persistente| L["Manter essa parte sob execução humana"]
 ```

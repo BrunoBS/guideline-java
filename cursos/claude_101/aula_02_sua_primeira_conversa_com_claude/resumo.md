@@ -1,15 +1,7 @@
 # Resumo — Sua primeira conversa com Claude
 
-A aula apresenta a conversa como um processo colaborativo e iterativo. Para obter uma resposta útil, dê contexto sobre a situação e o objetivo, descreva a tarefa e estabeleça regras de formato, tom ou fontes. Use arquivos e ferramentas quando forem pertinentes e disponíveis. Depois, avalie a resposta e refine o pedido.
+A aula ensina a conversar com Claude como um parceiro de trabalho. Para obter um resultado adequado, explique o contexto e o objetivo, defina a tarefa e especifique regras de formato, tom, extensão e fontes. A demonstração da apresentação para investidores mostra como os três elementos se combinam em um pedido completo.
 
-## Para lembrar
+Anexos podem fornecer contexto específico; conectores e ferramentas ampliam as fontes disponíveis quando estão habilitados e autorizados. Use mensagens de acompanhamento para corrigir ou refinar a resposta. Memory e Skills podem apoiar personalização e tarefas recorrentes, com funções diferentes.
 
-- **Contexto:** papel, cenário, público e objetivo.
-- **Tarefa:** ação que Claude deve executar.
-- **Regras:** formato, tom, extensão e critérios.
-- **Contexto adicional:** arquivos, imagens e fontes conectadas.
-- **Iteração:** orientar a resposta com feedback e pedidos específicos.
-- **Recursos:** Projects, Artifacts, Memory e Skills têm usos distintos e disponibilidade variável.
-- **Atualizações:** a interface mostrada no vídeo de dezembro de 2025 mudou; confira as opções atuais da sua conta.
-
-O resumo foi elaborado a partir do texto do vídeo disponível na página oficial da aula, com as notas atuais da própria página para os pontos de interface que mudaram.
+**Atualização:** o texto do vídeo é de dezembro de 2025. A própria página da aula avisa que alguns menus mudaram; confirme a interface, o plano e as permissões atuais.

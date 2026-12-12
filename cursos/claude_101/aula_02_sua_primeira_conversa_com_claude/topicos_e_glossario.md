@@ -2,24 +2,24 @@
 
 ## Tópicos principais
 
-- Iniciar e organizar conversas, incluindo o uso de Projects e Artifacts.
-- Escrever pedidos naturais, claros e contextualizados.
-- Definir contexto, tarefa e regras no prompt.
-- Anexar documentos e imagens relevantes.
-- Usar conectores e ferramentas quando estiverem disponíveis e autorizados.
-- Ajustar o nível de esforço conforme a tarefa e os recursos da conta.
-- Refinar respostas com feedback, esclarecimentos ou redirecionamento.
-- Usar Memory e Skills de acordo com a finalidade de cada recurso.
-- Conferir as mudanças recentes na interface, pois o vídeo é de dezembro de 2025.
+- Claude como parceiro para escrever, pesquisar, analisar, criar e programar.
+- Prompt dividido em contexto, tarefa e regras.
+- Exemplo de pesquisa de mercado para uma apresentação de investidores.
+- Uso de anexos e conectores para adicionar contexto.
+- Seleção de recursos conforme necessidade e disponibilidade.
+- Refinamento iterativo por perguntas, feedback e redirecionamento.
+- Diferença entre Memory e Skills.
+- Mudanças recentes na interface e dependência de plano/configuração.
 
-## Glossário rápido
+## Glossário
 
-- **Prompt:** instrução ou pedido enviado a Claude.
-- **Contexto:** informações sobre a situação, o papel, o público e o objetivo.
-- **Iteração:** sequência de pedidos e ajustes para chegar a um resultado melhor.
-- **Project:** espaço para organizar conversas e contexto relacionado a um trabalho.
-- **Artifact:** conteúdo ou ferramenta criada durante uma conversa e que pode ser compartilhada.
-- **Conector:** integração que pode disponibilizar fontes ou ferramentas externas, conforme configuração e permissão.
-- **Memory:** recurso de memória que pode guardar informações úteis entre conversas, de acordo com as configurações da conta.
-- **Skill:** instrução reutilizável que orienta Claude sobre como executar determinado tipo de tarefa.
-- **Research:** recurso de pesquisa aprofundada citado na aula; acesso e disponibilidade dependem do plano e da organização.
+- **Prompt:** instrução que descreve o que se espera de Claude.
+- **Contexto:** papel, cenário, público e objetivo do trabalho.
+- **Tarefa:** ação que Claude deve executar.
+- **Regras:** critérios como formato, tom, extensão, fontes e exemplos.
+- **Project:** espaço para agrupar conversas, arquivos e instruções de um trabalho.
+- **Artifact:** conteúdo ou ferramenta criado durante uma conversa e compartilhável.
+- **Conector:** integração que pode dar acesso a fontes externas, conforme configuração e autorização.
+- **Memory:** recurso de memória entre conversas, sujeito às configurações da conta.
+- **Skill:** instrução reutilizável para orientar tarefas ou fluxos de trabalho.
+- **Research:** recurso de pesquisa aprofundada; disponibilidade depende do plano e da organização.

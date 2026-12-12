@@ -1,13 +1,7 @@
 # Resumo — Como obter melhores resultados
 
-Melhorar resultados exige contexto, instruções claras e iteração. Ajuste o pedido ao problema observado — genericidade, extensão, formato ou tom — e confira informações importantes, pois uma resposta convincente também pode estar errada.
+A aula ensina a diagnosticar a resposta antes de ajustar o pedido. Acrescente contexto para evitar generalidades, declare limites de tamanho e formato, descreva o tom e verifique afirmações importantes. Use feedback específico; comece outra conversa se o diálogo perdeu o rumo.
 
-A aula apresenta o framework 4D (Delegation, Description, Discernment e Diligence) e recomenda avaliar tarefas recorrentes com exemplos e resultados de referência. No vídeo, Rio compara uma análise feita pela IA com dados que já analisou manualmente, ajusta o pedido quando a IA omite o tipo de programa e registra que não pode fazer uma análise por coorte sem datas de inscrição.
+O framework 4D reúne Delegation, Description, Discernment e Diligence. Para avaliar uma tarefa recorrente, compare a saída da IA com exemplos e resultados conhecidos. No vídeo de exemplo, Rio testa uma análise de participação e emprego com dados que já conhece, corrige uma omissão sobre o tipo de programa e reconhece que não pode analisar coortes sem datas de inscrição.
 
-## Para lembrar
-
-- Use primeira resposta como rascunho e dê feedback específico.
-- Compare resultados com exemplos conhecidos antes de delegar uma tarefa recorrente.
-- Ajuste o prompt quando identificar omissões; registre limitações reais da tarefa.
-- A validação aumenta a confiança, mas não transfere a responsabilidade pela resposta.
-- O conteúdo do exemplo de avaliação foi conferido no texto do vídeo exibido na página oficial.
+A avaliação ajuda a determinar o que pode ser delegado, que contexto deve ser fornecido e quais limitações exigem dados adicionais ou revisão humana. Ela não transfere a responsabilidade pela conclusão.
