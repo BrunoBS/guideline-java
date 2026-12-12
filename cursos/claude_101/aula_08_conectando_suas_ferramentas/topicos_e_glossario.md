@@ -1,17 +1,16 @@
 # Tópicos e glossário — Conectando suas ferramentas
 
-## Tópicos principais
+## Tópicos
+- Acesso a dados fora da conversa.
+- Conectores web e extensões desktop.
+- MCP como padrão de integração.
+- Autenticação, escopo de permissão e desconexão.
+- Pedidos que especificam fonte, tarefa e finalidade.
+- Revisão de ações que criam ou alteram conteúdo.
 
-- Conector: integração que dá acesso a um serviço externo.
-- MCP: padrão de conexão entre modelos e ferramentas.
-- Conector web: integração com serviço hospedado na nuvem.
-- Extensão desktop: integração local por meio do aplicativo desktop.
-- Escopo de permissão: ações e dados autorizados pelo usuário.
-
-## Glossário rápido
-
-- **Conector:** integração que dá acesso a um serviço externo..
-- **MCP:** padrão de conexão entre modelos e ferramentas..
-- **Conector web:** integração com serviço hospedado na nuvem..
-- **Extensão desktop:** integração local por meio do aplicativo desktop..
-- **Escopo de permissão:** ações e dados autorizados pelo usuário..
+## Glossário
+- **Conector:** integração entre Claude e um serviço.
+- **MCP:** protocolo para conectar modelos a ferramentas e fontes de dados.
+- **Conector web:** integração com serviço em nuvem.
+- **Extensão desktop:** integração executada no aplicativo de computador.
+- **Escopo:** conjunto de dados e ações permitidos pela autorização.

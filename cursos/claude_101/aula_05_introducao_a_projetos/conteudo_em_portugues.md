@@ -1,17 +1,27 @@
 # Introdução aos projetos
 
-**Origem:** [Aula oficial na Claude Academy](https://academy.claude.com/courses/claude-101/introduction-to-projects)
+**Fonte:** [Aula oficial — Introduction to projects](https://academy.claude.com/courses/claude-101/introduction-to-projects). Baseado no texto do vídeo e nas notas da página; interpretado em português, sem reprodução literal.
 
-## Introdução
+## Projeto como espaço de trabalho persistente
 
-Use um projeto quando várias conversas compartilham o mesmo contexto: por exemplo, documentação de um produto, diretrizes de marca ou materiais de pesquisa. Dê nome e descrição claros, adicione arquivos relevantes à base de conhecimento e escreva instruções que expliquem o tom, a perspectiva e o resultado esperado.
+Um Project reúne conversas, conhecimento e instruções para um trabalho contínuo. Use-o quando as mesmas referências ou critérios forem necessários em várias conversas, como um projeto de produto, uma campanha, pesquisa, curso ou reforma. Para uma dúvida isolada, um chat comum pode ser suficiente.
 
-Os arquivos e instruções do projeto são considerados nas conversas dentro daquele espaço. Para grandes conjuntos de conteúdo, a plataforma pode recuperar trechos relevantes. Em planos de trabalho, projetos podem ser compartilhados com a equipe. Antes de compartilhar, selecione a visibilidade adequada e evite incluir informação que não deve ser acessada por todos os participantes.
+## Prepare o projeto
 
-## Ideia central
+Ao criar o espaço, escolha um nome descritivo, explique sua finalidade e defina a visibilidade disponível. A descrição ajuda pessoas a entender o propósito; as instruções orientam Claude em todas as conversas do projeto. Inclua contexto, processo, tom, nível de especialidade e critérios. Por exemplo, um espaço para produzir estudos de caso pode explicar o público, o processo de revisão da marca e a estrutura esperada para cada texto.
 
-Projetos são espaços de trabalho com histórico de conversas, arquivos de referência e instruções específicas. Eles mantêm conhecimento útil entre conversas do projeto e podem apoiar colaboração em equipe, conforme o plano e as permissões disponíveis.
+## Organize o conhecimento
 
-## Aplicação
+Adicione à base os materiais que Claude deve consultar repetidamente: guias, relatórios, atas, requisitos e exemplos. Nomeie arquivos de forma clara para facilitar sua identificação. O conhecimento adicionado ao projeto fica disponível nas conversas desse espaço. Um arquivo enviado apenas dentro de um chat fornece contexto para aquela conversa e não passa automaticamente a fazer parte da base compartilhada.
 
-Use esta aula como apoio para escolher a forma de trabalhar com Claude. Ajuste a orientação ao objetivo, forneça o contexto necessário e revise as informações importantes antes de usar ou compartilhar o resultado.
+Quando a base cresce, a página explica que Claude pode usar recuperação de informação para buscar partes relevantes em vez de carregar todo o conteúdo de uma vez. Isso amplia a capacidade prática do projeto; ainda assim, mantenha os documentos atualizados e verifique a origem das respostas.
+
+## Colabore com controle
+
+Em planos Team e Enterprise, projetos podem ser compartilhados conforme as configurações da organização. A aula distingue permissões de visualização, edição e propriedade. Quem pode visualizar consulta o conteúdo e conversa; quem pode editar também altera instruções, materiais e membros; o proprietário controla o acesso e as configurações de compartilhamento. Confira a visibilidade antes de adicionar informações internas.
+
+## Interface e manutenção
+
+A página informa que partes do vídeo ficaram antigas: a ação de destacar projeto mudou para fixar, e o menu “Use style” foi descontinuado. Consulte as instruções atuais da página antes de seguir os passos visuais do vídeo.
+
+Uma boa rotina é começar com um uso específico, adicionar somente referências úteis, revisar a base quando os documentos mudarem e mencionar pelo nome o material que deve orientar uma resposta.

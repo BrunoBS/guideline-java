@@ -1,11 +1,5 @@
 # Resumo — Introdução aos projetos
 
-Projetos são espaços de trabalho com histórico de conversas, arquivos de referência e instruções específicas. Eles mantêm conhecimento útil entre conversas do projeto e podem apoiar colaboração em equipe, conforme o plano e as permissões disponíveis.
+Projects são espaços persistentes para organizar conversas, instruções e materiais que Claude deve reutilizar em um trabalho contínuo. Defina finalidade e regras; adicione documentos de referência à base do projeto, não apenas a um chat; revise os arquivos para evitar contexto desatualizado.
 
-## Para lembrar
-
-- Projeto: espaço organizado para um tema ou fluxo de trabalho.
-- Base de conhecimento: arquivos e materiais de referência do projeto.
-- Instruções do projeto: orientações persistentes para as conversas naquele projeto.
-- Recuperação de informação: seleção de trechos relevantes de um conjunto grande.
-- Visibilidade: controle de quem pode acessar ou colaborar.
+A colaboração pode incluir permissões de visualizar, editar e administrar, conforme plano e configuração da organização. Verifique acesso antes de compartilhar. A própria página avisa que a interface do vídeo mudou: projetos agora podem ser fixados, e “Use style” foi removido.

@@ -1,11 +1,5 @@
 # Resumo — Pesquisa corporativa
 
-A pesquisa corporativa é voltada a buscar e sintetizar informações de fontes internas da organização. Pode cruzar documentos, e-mails e conversas conectadas, apresentando referências. A configuração depende do plano e da autorização do administrador.
+Enterprise Search reúne respostas de ferramentas e documentos internos conectados, com citações para as fontes. É indicado para perguntas que cruzam canais, email e arquivos, como localizar políticas, decisões ou bloqueios de projeto.
 
-## Para lembrar
-
-- Pesquisa corporativa: busca e síntese de fontes internas.
-- Fontes conectadas: repositórios, mensagens e e-mails autorizados.
-- Referências: apontam para material usado na resposta.
-- Administração: configuração organizacional antes do uso.
-- Permissões: limitam a busca ao acesso da pessoa autenticada.
+Um Owner configura o recurso e os conectores da organização; cada usuário autentica suas contas. Disponível em Team e Enterprise. A busca respeita as permissões originais, mas as citações devem ser conferidas antes de usar a síntese em decisões.

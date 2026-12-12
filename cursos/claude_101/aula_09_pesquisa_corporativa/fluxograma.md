@@ -2,13 +2,11 @@
 
 ```mermaid
 flowchart TD
-  N1["Definir pergunta interna"]
-  N2["Pesquisar fontes conectadas"]
-  N3["Ler síntese e referências"]
-  N4["Conferir atualidade e divergências"]
-  N5["Aplicar informação confirmada"]
-  N1 --> N2
-  N2 --> N3
-  N3 --> N4
-  N4 --> N5
+ A["Definir pergunta e período"] --> B["Enterprise Search consulta fontes conectadas"]
+ B --> C["Receber síntese com citações"]
+ C --> D["Abrir e conferir as fontes relevantes"]
+ D --> E{"As fontes sustentam a resposta?"}
+ E -->|Sim| F["Usar a síntese com contexto"]
+ E -->|Não| G["Refinar pergunta ou investigar divergência"]
+ G --> B
 ```

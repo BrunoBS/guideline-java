@@ -2,13 +2,13 @@
 
 ```mermaid
 flowchart TD
-  N1["Identificar processo repetido"]
-  N2["Separar conhecimento de procedimento"]
-  N3["Definir etapas e critérios"]
-  N4["Revisar fonte e permissões"]
-  N5["Ativar e aprimorar a Skill"]
-  N1 --> N2
-  N2 --> N3
-  N3 --> N4
-  N4 --> N5
+ A["Identificar tarefa repetível"] --> B["Descrever etapas e critérios"]
+ B --> C["Fornecer exemplos e referências"]
+ C --> D["Pedir a Claude para gerar Skill"]
+ D --> E["Revisar instruções e arquivos"]
+ E --> F{"Fonte confiável e conteúdo seguro?"}
+ F -->|Não| G["Não instalar; revisar origem"]
+ F -->|Sim| H["Salvar e habilitar conforme o plano"]
+ H --> I["Testar com tarefa conhecida"]
+ I --> J["Revisar resultado e iterar"]
 ```

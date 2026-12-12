@@ -1,17 +1,23 @@
 # Pesquisa corporativa
 
-**Origem:** [Aula oficial na Claude Academy](https://academy.claude.com/courses/claude-101/enterprise-search)
+**Fonte:** [Aula oficial — Enterprise search](https://academy.claude.com/courses/claude-101/enterprise-search). Baseado no conteúdo atualizado da página, organizado em português.
 
-## Introdução
+## O que é Enterprise Search
 
-Use pesquisa corporativa para perguntas cuja resposta está espalhada por várias fontes internas: decisões anteriores, políticas, processos, atualizações de projeto ou dados de integração de novos funcionários. Ela difere de uma conversa comum com conectores por ser otimizada para recuperar e sintetizar conhecimento da organização.
+Enterprise Search é uma área de busca organizacional para perguntas que exigem informação distribuída por fontes internas, como documentos, conversas, email e arquivos. Claude consulta as fontes conectadas e sintetiza a resposta com citações. A página a descreve como um Project já preparado para descoberta de conhecimento da organização, com instruções próprias.
 
-A configuração pode envolver um proprietário/admin conectando fontes organizacionais e cada pessoa autenticando sua própria conta. As permissões devem respeitar os acessos existentes: Claude não deve receber mais acesso do que o usuário tem. Verifique as referências e o contexto para confirmar que a resposta representa corretamente os documentos.
+É adequada para se atualizar sobre decisões, localizar políticas, reunir contexto para onboarding, identificar bloqueios de projeto ou sintetizar discussões de várias equipes. Para uma pergunta limitada a um arquivo já conhecido, abrir a fonte diretamente pode ser mais simples.
 
-## Ideia central
+## Configuração em duas etapas
 
-A pesquisa corporativa é voltada a buscar e sintetizar informações de fontes internas da organização. Pode cruzar documentos, e-mails e conversas conectadas, apresentando referências. A configuração depende do plano e da autorização do administrador.
+A aula descreve uma configuração do Owner e outra de cada usuário. O Owner habilita o espaço, escolhe conectores para documentos e mensagens, pode adicionar email e outras ferramentas, e define o nome e a descrição exibidos para a organização. Depois, cada pessoa autentica seus próprios serviços e começa a consultar as fontes a que tem acesso.
 
-## Aplicação
+Mais fontes conectadas podem ampliar a cobertura, mas a conexão deve respeitar a política da organização. A disponibilidade é para Team e Enterprise, e o Owner precisa concluir a configuração antes do uso. Planos Free, Pro, Max e Ultra não têm esse recurso, segundo a página da aula.
 
-Use esta aula como apoio para escolher a forma de trabalhar com Claude. Ajuste a orientação ao objetivo, forneça o contexto necessário e revise as informações importantes antes de usar ou compartilhar o resultado.
+## Segurança e permissões
+
+A busca só deve apresentar o que a pessoa já pode acessar na fonte original. A página informa que as conversas continuam privadas e os dados conectados não são indexados nem armazenados separadamente. Mesmo assim, confira citações, relevância e atualidade das respostas; uma síntese não substitui a leitura da fonte quando a decisão exigir contexto completo.
+
+## Como fazer uma boa pergunta
+
+Pergunte algo que exija reunir fontes, explique o período ou projeto e peça referências. Exemplos: “Quais foram as decisões da reunião de liderança na semana passada?” ou “Quais bloqueios atuais aparecem nos canais e documentos do projeto?” A resposta deve ajudar a localizar as evidências e orientar a próxima ação.

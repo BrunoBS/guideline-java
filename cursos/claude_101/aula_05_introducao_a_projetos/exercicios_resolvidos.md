@@ -1,13 +1,15 @@
 # Exercícios resolvidos — Introdução aos projetos
 
 ## Atividade
+Configure um Project para preparar relatórios mensais de uma área. Separe instruções permanentes de arquivos usados apenas uma vez.
 
-Crie um rascunho de projeto para a documentação de um produto. Defina nome, objetivo, três tipos de arquivo que seriam úteis, instruções de resposta e quem deveria ter acesso.
+## Resolução
+Nomeie o espaço “Relatórios mensais — Operações”. Na descrição, explique o propósito. Nas instruções, defina público, tom, processo de análise, seções do relatório e como tratar dados ausentes. Adicione à base o modelo aprovado, o glossário e as métricas oficiais. Envie uma planilha específica da reunião em um chat se ela não deve virar referência permanente.
 
-## Resolução comentada
-
-Exemplo: projeto “Documentação do produto X”; objetivo: manter referências e decisões para redigir guias de uso; arquivos: especificação, glossário e perguntas frequentes; instrução: responder em português simples e indicar lacunas; acesso privado até revisão, depois compartilhar com a equipe autorizada.
+Se outras pessoas precisarem colaborar, selecione a permissão mínima necessária. Confirme se o Project é privado ou compartilhado com a organização antes de inserir dados internos.
 
 ## Conferência
-
-Confira o resultado em relação ao objetivo, valide afirmações importantes nas fontes e revise permissões quando a tarefa envolver informações ou ações em ferramentas conectadas.
+- As instruções servem para todos os chats do projeto?
+- Os materiais da base são atuais e apropriados?
+- Os anexos de um chat ficaram separados da base?
+- As pessoas convidadas receberam acesso de leitura ou edição conforme a necessidade?

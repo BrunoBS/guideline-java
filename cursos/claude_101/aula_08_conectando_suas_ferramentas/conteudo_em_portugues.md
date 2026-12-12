@@ -1,17 +1,21 @@
 # Conectando suas ferramentas
 
-**Origem:** [Aula oficial na Claude Academy](https://academy.claude.com/courses/claude-101/connecting-your-tools)
+**Fonte:** [Aula oficial — Connecting your tools](https://academy.claude.com/courses/claude-101/connecting-your-tools). Conteúdo organizado em português a partir do material oficial da aula.
 
-## Introdução
+## O que um conector faz
 
-O conector permite trabalhar com os dados reais que estão em aplicativos externos, sem copiar e colar tudo na conversa. Conectores web ligam serviços na nuvem; extensões desktop conectam aplicações e arquivos locais por meio do aplicativo desktop. O MCP é o padrão de comunicação que permite integrar ferramentas de forma consistente.
+Conectores permitem que Claude encontre e use informação que já está nos aplicativos de trabalho: arquivos, mensagens, planilhas, tarefas e registros. Em vez de copiar tudo para o chat, você pode perguntar sobre a fonte conectada. Conforme o conector e a permissão, Claude pode pesquisar, ler e executar ações, como criar ou atualizar conteúdo.
 
-A configuração geralmente envolve escolher um conector, autenticar-se, revisar permissões e testar a conexão. Claude só acessa aquilo que a conta autorizada pode acessar. Alguns conectores podem permitir ações além da leitura, como criar ou atualizar registros, então confira a solicitação de permissão e confirme ações importantes.
+A aula apresenta o Model Context Protocol (MCP) como padrão para conectar aplicações. A analogia é um conector universal: aplicações diferentes podem oferecer suas funções por uma interface comum.
 
-## Ideia central
+## Tipos e configuração
 
-Conectores dão acesso a fontes de trabalho externas, como documentos, mensagens e tarefas. Dependendo do conector e das permissões, Claude pode buscar, ler, analisar ou realizar ações. Autorize apenas o escopo necessário e desconecte ferramentas quando quiser.
+A página distingue conectores web, que ligam serviços em nuvem, e extensões desktop, executadas localmente no aplicativo de computador. A lista de conectores permite pesquisar por categoria ou tipo. A configuração normalmente exige autenticação e uma análise das permissões pedidas; desconectar a ferramenta é possível.
 
-## Aplicação
+Conecte somente o serviço necessário e conceda o escopo apropriado. Uma conexão pode permitir leitura e também ações; não suponha que todas se comportem igual. Confira a tela de permissão e as capacidades do conector.
 
-Use esta aula como apoio para escolher a forma de trabalhar com Claude. Ajuste a orientação ao objetivo, forneça o contexto necessário e revise as informações importantes antes de usar ou compartilhar o resultado.
+## Use a ferramenta no contexto da conversa
+
+Depois de conectar, faça um pedido que diga quais informações buscar, em qual fonte e para que finalidade. Você pode pedir a Claude que localize uma decisão em mensagens, compare um documento com uma planilha ou prepare uma síntese usando fontes conectadas. Se a tarefa pode alterar dados, especifique o que deve ser atualizado e revise a ação antes de confirmar.
+
+Uma conexão dá acesso ao que a conta autorizada consegue acessar; ela não deve ampliar os privilégios originais. Verifique fontes, atualidade e resultado. Para dados sensíveis ou ações externas, avalie se o acesso é realmente necessário.

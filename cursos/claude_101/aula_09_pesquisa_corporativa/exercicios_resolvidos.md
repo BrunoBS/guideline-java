@@ -1,13 +1,15 @@
 # Exercícios resolvidos — Pesquisa corporativa
 
 ## Atividade
+Descubra o que foi decidido sobre o cronograma de um projeto usando fontes internas.
 
-Imagine que você precisa descobrir o processo interno para solicitar uma mudança de produção. Escreva uma pergunta que delimite assunto e contexto; depois indique como verificaria as fontes e o que faria se as fontes discordassem.
+## Resolução
+Pergunte: “Quais decisões sobre o cronograma do Projeto Atlas foram registradas nas reuniões e mensagens da última semana? Liste cada decisão com data e fonte. Aponte divergências e não trate propostas como decisões aprovadas.”
 
-## Resolução comentada
-
-Pergunte: “Quais documentos e discussões descrevem o processo atual para solicitar uma mudança em produção? Resuma as etapas e indique a fonte e a data de cada informação.” Abra as referências e, se houver divergência, compare datas e procure a orientação vigente com a equipe responsável.
+Leia as citações. Diferencie uma decisão registrada de uma sugestão. Se fontes discordarem, abra as origens e confirme com a pessoa responsável antes de atualizar o plano.
 
 ## Conferência
-
-Confira o resultado em relação ao objetivo, valide afirmações importantes nas fontes e revise permissões quando a tarefa envolver informações ou ações em ferramentas conectadas.
+- As fontes consultadas estão dentro do escopo e da permissão da sua conta?
+- A resposta cobre o período pedido?
+- Cada afirmação importante aponta para uma origem?
+- A síntese distingue decisão, proposta e dúvida?

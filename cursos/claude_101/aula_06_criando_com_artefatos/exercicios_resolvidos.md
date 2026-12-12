@@ -1,13 +1,9 @@
 # Exercícios resolvidos — Criando com artefatos
 
 ## Atividade
+Transforme notas de reunião em uma entrega útil para o time.
 
-Imagine que precisa apresentar uma análise mensal à equipe. Peça um artefato de apresentação com uma conclusão por slide e notas de fonte; revise um slide e depois converta a conclusão em um documento resumido.
+## Resolução
+Peça: “Crie um documento compartilhável de uma página com decisões, responsáveis, prazos e riscos. Use as notas anexadas, marque informação ausente e deixe a conclusão em destaque.” Depois edite uma frase diretamente, comente a seção de riscos pedindo revisão e solicite na conversa uma versão final mais curta.
 
-## Resolução comentada
-
-Peça primeiro uma apresentação com público, objetivo, estrutura e dados fornecidos. Confira valores e fontes, edite o slide que não está claro e solicite um resumo separado. A apresentação funciona como artefato para edição e compartilhamento; se precisar trabalhar em outro programa, exporte o formato disponível.
-
-## Conferência
-
-Confira o resultado em relação ao objetivo, valide afirmações importantes nas fontes e revise permissões quando a tarefa envolver informações ou ações em ferramentas conectadas.
+Confirme se a saída é Artifact ou arquivo para download. Se compartilhar, defina quem pode visualizar ou editar. Se o documento tiver um gráfico baseado em fonte conectada, peça atualização dos dados antes de circular a versão final.

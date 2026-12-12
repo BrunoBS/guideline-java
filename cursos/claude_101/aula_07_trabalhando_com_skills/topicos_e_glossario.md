@@ -1,17 +1,17 @@
 # Tópicos e glossário — Trabalhando com Skills
 
-## Tópicos principais
+## Tópicos
+- Estrutura e propósito das Skills.
+- Skills oficiais e personalizadas.
+- Requisitos de habilitação e controles de organização.
+- Criação guiada por conversa, revisão e salvamento.
+- Segurança de Skills com código executável.
+- Diferença entre conhecimento de Projects e procedimentos de Skills.
+- Fonte disponível: texto da aula; vídeo sem narração falada.
 
-- Skill: pacote reutilizável de instruções e recursos para uma tarefa.
-- Skill integrada: mantida pela plataforma para funções comuns.
-- Skill personalizada: criada para processos específicos de uma pessoa ou equipe.
-- Projeto: armazena conhecimento e contexto persistente.
-- Execução segura: conferir origem e conteúdo de Skills antes de ativar.
-
-## Glossário rápido
-
-- **Skill:** pacote reutilizável de instruções e recursos para uma tarefa..
-- **Skill integrada:** mantida pela plataforma para funções comuns..
-- **Skill personalizada:** criada para processos específicos de uma pessoa ou equipe..
-- **Projeto:** armazena conhecimento e contexto persistente..
-- **Execução segura:** conferir origem e conteúdo de Skills antes de ativar..
+## Glossário
+- **Skill:** pacote reutilizável de instruções e recursos para executar um processo.
+- **Skill oficial:** recurso mantido pela Anthropic.
+- **Skill personalizada:** processo criado por pessoa ou organização.
+- **Project:** espaço que guarda conhecimento de trabalho.
+- **Habilitação:** configuração de conta ou organização que permite executar Skills.

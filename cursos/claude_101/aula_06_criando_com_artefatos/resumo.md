@@ -1,11 +1,5 @@
 # Resumo — Criando com artefatos
 
-Artefatos são resultados independentes criados com Claude — como documentos, apresentações, designs, painéis e protótipos — que podem ser editados e compartilhados. A conversa é o espaço de criação; a área de artefatos guarda os resultados para continuar trabalhando.
+Artifacts são entregas editáveis que ficam disponíveis para continuar, reutilizar e compartilhar. A página distingue Designs, Slides e Docs de arquivos baixáveis: os primeiros continuam no Claude e podem ser editados; arquivos como PPTX ou DOCX são exportados para outros aplicativos.
 
-## Para lembrar
-
-- Artefato: resultado autônomo que pode ser editado, reutilizado e compartilhado.
-- Área de artefatos: lugar para localizar e continuar os trabalhos criados.
-- Documento vivo: conteúdo editável em colaboração.
-- Design/apresentação: formatos especializados para interfaces e slides.
-- Arquivo para download: saída destinada a outros aplicativos.
+Peça o produto, o público e o formato. Depois edite diretamente, com comentários ou pela conversa. Confira permissões antes de compartilhar. Gráficos em documentos conectados não são feeds ao vivo; solicite atualização quando precisar de dados atuais.

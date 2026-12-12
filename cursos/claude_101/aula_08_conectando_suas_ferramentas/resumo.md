@@ -1,11 +1,5 @@
 # Resumo — Conectando suas ferramentas
 
-Conectores dão acesso a fontes de trabalho externas, como documentos, mensagens e tarefas. Dependendo do conector e das permissões, Claude pode buscar, ler, analisar ou realizar ações. Autorize apenas o escopo necessário e desconecte ferramentas quando quiser.
+Conectores dão a Claude acesso a serviços de trabalho para pesquisar e ler dados e, quando permitido, realizar ações. A aula distingue conectores web e extensões desktop e apresenta MCP como padrão de integração.
 
-## Para lembrar
-
-- Conector: integração que dá acesso a um serviço externo.
-- MCP: padrão de conexão entre modelos e ferramentas.
-- Conector web: integração com serviço hospedado na nuvem.
-- Extensão desktop: integração local por meio do aplicativo desktop.
-- Escopo de permissão: ações e dados autorizados pelo usuário.
+Escolha a ferramenta necessária, confira autenticação e permissões e faça pedidos que indiquem fonte e objetivo. Conectores variam nas ações que permitem; revise qualquer alteração e desconecte serviços que não precise mais usar.

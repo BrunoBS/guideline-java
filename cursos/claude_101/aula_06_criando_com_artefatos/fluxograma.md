@@ -2,13 +2,13 @@
 
 ```mermaid
 flowchart TD
-  N1["Definir o produto final"]
-  N2["Pedir um artefato com critérios"]
-  N3["Revisar e editar"]
-  N4["Compartilhar ou exportar"]
-  N5["Retomar na área de artefatos"]
-  N1 --> N2
-  N2 --> N3
-  N3 --> N4
-  N4 --> N5
+ A["Definir entrega e público"] --> B{"Precisa editar, reutilizar ou compartilhar?"}
+ B -->|Não| C["Responder no chat ou criar arquivo"]
+ B -->|Sim| D["Pedir Artifact com formato e critérios"]
+ D --> E["Editar diretamente, comentar ou pedir ajuste"]
+ E --> F["Conferir conteúdo e dados atuais"]
+ F --> G{"Compartilhar?"}
+ G -->|Sim| H["Definir acesso e permissão"]
+ G -->|Não| I["Continuar editando ou exportar"]
+ H --> I
 ```
