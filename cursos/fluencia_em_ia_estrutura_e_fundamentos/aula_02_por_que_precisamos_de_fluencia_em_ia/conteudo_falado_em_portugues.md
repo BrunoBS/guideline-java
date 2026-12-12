@@ -1,7 +1,6 @@
-# Por que precisamos de fluência em IA? — conteúdo em português
+# Por que precisamos de fluência em IA? — explicação em português
 
 **Origem:** [Por que precisamos de fluência em IA?](https://academy.claude.com/courses/ai-fluency-framework-foundations/why-do-we-need-ai-fluency)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 Os instrutores partem de situações comuns: alguém recebe uma resposta inesperada, não consegue explicar o que deseja ou fica em dúvida sobre a proteção das informações que compartilha. Ter acesso a ferramentas de IA não significa automaticamente saber usá-las bem. Fluência é o conjunto de conhecimentos, habilidades e valores que ajuda a aproveitar a tecnologia com cuidado.
 

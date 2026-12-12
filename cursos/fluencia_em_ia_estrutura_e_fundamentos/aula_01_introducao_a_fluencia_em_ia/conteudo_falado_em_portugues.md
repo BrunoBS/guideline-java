@@ -1,7 +1,6 @@
-# Introdução à fluência em IA — conteúdo em português
+# Introdução à fluência em IA — explicação em português
 
 **Origem:** [Introdução à fluência em IA](https://academy.claude.com/courses/ai-fluency-framework-foundations/introduction-to-ai-fluency)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 A primeira aula começa com os instrutores apresentando a proposta do curso: o assunto central é a relação entre pessoas e sistemas de IA. O objetivo não é tratar a IA apenas como corretor de texto ou ferramenta para comandos rápidos, mas aprender a usá-la como parceira em tarefas criativas, de análise e de solução de problemas.
 

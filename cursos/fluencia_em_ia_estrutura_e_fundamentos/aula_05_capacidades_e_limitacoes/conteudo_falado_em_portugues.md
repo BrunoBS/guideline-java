@@ -1,7 +1,6 @@
-# Capacidades e limitações — conteúdo em português
+# Capacidades e limitações — explicação em português
 
 **Origem:** [Capacidades e limitações](https://academy.claude.com/courses/ai-fluency-framework-foundations/capabilities-limitations)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 A aula compara LLMs a novos colegas de trabalho: para colaborar bem, é preciso conhecer tanto seus pontos fortes quanto seus limites. Entre as capacidades estão escrever, resumir, traduzir, explicar assuntos variados e mudar de tarefa usando conversa, sem novo treinamento. Muitos sistemas também mantêm o contexto da conversa e podem usar ferramentas externas, como busca ou arquivos.
 

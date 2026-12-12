@@ -1,7 +1,6 @@
-# Uma análise mais detalhada do Discernimento — conteúdo em português
+# Uma análise mais detalhada do Discernimento — explicação em português
 
 **Origem:** [Uma análise mais detalhada do Discernimento](https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-discernment)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 O vídeo define Discernimento como controle de qualidade da colaboração com IA. A competência complementa Descrição: uma explica o que é necessário; a outra decide se o resultado corresponde às necessidades. Para avaliar bem, a pessoa usa seu conhecimento do assunto e considera falhas típicas dos sistemas.
 

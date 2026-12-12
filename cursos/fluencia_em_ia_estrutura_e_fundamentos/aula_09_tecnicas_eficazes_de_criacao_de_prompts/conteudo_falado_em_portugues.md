@@ -1,7 +1,6 @@
-# Técnicas eficazes de criação de prompts — conteúdo em português
+# Técnicas eficazes de criação de prompts — explicação em português
 
 **Origem:** [Técnicas eficazes de criação de prompts](https://academy.claude.com/courses/ai-fluency-framework-foundations/effective-prompting-techniques)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 O instrutor explica que criar prompts eficazes é uma forma prática de aplicar Descrição. É parecido com orientar um colega novo: é preciso explicitar o que se deseja e alinhar expectativas. A chamada engenharia de prompts é o trabalho de elaborar instruções úteis; ela usa princípios comuns de boa comunicação e considera limites próprios dos sistemas, como a janela de contexto.
 

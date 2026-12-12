@@ -2,7 +2,7 @@
 
 Curso: [AI Fluency: Framework and Foundations — Claude Academy](https://academy.claude.com/courses/ai-fluency-framework-foundations/introduction-to-ai-fluency).
 
-Cada aula tem uma pasta própria e arquivos separados para explicação detalhada em português, resumo, tópicos e glossário, exercícios resolvidos e fluxograma. Os vídeos têm transcrição oficial disponível no site; o arquivo `conteudo_falado_em_portugues.md` apresenta uma paráfrase didática e detalhada das falas, não uma transcrição integral ou tradução linha a linha. O link da fonte está em cada pasta. As aulas sem vídeo são identificadas como material escrito.
+Cada aula tem uma pasta própria e arquivos separados para explicação detalhada em português, resumo, tópicos e glossário, exercícios resolvidos e fluxograma. O material apresenta os conceitos em linguagem didática e palavras próprias, com links para as fontes do curso.
 
 ## Aulas
 

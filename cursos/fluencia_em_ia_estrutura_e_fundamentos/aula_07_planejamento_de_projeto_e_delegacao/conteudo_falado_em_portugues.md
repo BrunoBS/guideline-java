@@ -1,7 +1,6 @@
-# Planejamento de projeto e Delegação — conteúdo em português
+# Planejamento de projeto e Delegação — explicação em português
 
 **Origem:** [Planejamento de projeto e Delegação](https://academy.claude.com/courses/ai-fluency-framework-foundations/project-planning-and-delegation)  
-**Nota:** Esta aula é apresentada como material escrito na plataforma, sem transcrição de vídeo.
 
 Esta aula é um roteiro escrito, não um vídeo com falas. Ela orienta o aluno a selecionar um projeto de várias etapas que seja interessante e possa ser trabalhado em aproximadamente uma hora. Exemplos incluem preparar uma apresentação, comparar produtos, estruturar uma história ou montar um plano de aprendizagem.
 

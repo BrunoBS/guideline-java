@@ -1,7 +1,6 @@
-# Fundamentos de IA generativa — conteúdo em português
+# Fundamentos de IA generativa — explicação em português
 
 **Origem:** [Fundamentos de IA generativa](https://academy.claude.com/courses/ai-fluency-framework-foundations/generative-ai-fundamentals)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 O instrutor define IA generativa como sistemas capazes de produzir conteúdo novo, em contraste com sistemas que apenas classificam ou analisam material existente. Modelos de linguagem grandes, ou LLMs, são um exemplo: usam parâmetros matemáticos para processar relações entre palavras e gerar linguagem.
 

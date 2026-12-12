@@ -1,7 +1,6 @@
-# Conclusão — conteúdo em português
+# Conclusão — explicação em português
 
 **Origem:** [Conclusão](https://academy.claude.com/courses/ai-fluency-framework-foundations/conclusion)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 Na aula final em vídeo, o professor revê as quatro competências: Delegação decide como repartir o trabalho; Descrição comunica o resultado, o processo e o comportamento desejados; Discernimento avalia conteúdo, processo e interação; Diligência orienta escolha da ferramenta, transparência e responsabilidade pelo produto final.
 

@@ -1,7 +1,6 @@
-# A estrutura 4D — conteúdo em português
+# A estrutura 4D — explicação em português
 
 **Origem:** [A estrutura 4D](https://academy.claude.com/courses/ai-fluency-framework-foundations/the-4d-framework)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 O professor explica que as quatro competências são úteis em qualquer forma de interação com IA, seja automação, ampliação ou agência. A primeira é Delegação: entender o objetivo e decidir como repartir o trabalho. Por exemplo, a IA pode organizar materiais de pesquisa, enquanto a pessoa analisa criticamente os achados e toma as decisões finais.
 

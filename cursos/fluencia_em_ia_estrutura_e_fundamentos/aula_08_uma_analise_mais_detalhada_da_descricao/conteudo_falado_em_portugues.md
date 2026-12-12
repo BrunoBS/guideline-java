@@ -1,7 +1,6 @@
-# Uma análise mais detalhada da Descrição — conteúdo em português
+# Uma análise mais detalhada da Descrição — explicação em português
 
 **Origem:** [Uma análise mais detalhada da Descrição](https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-description)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 O vídeo apresenta Descrição como a competência que constrói uma ponte entre a intenção humana e o que o sistema de IA consegue fazer. Não é apenas escrever um prompt: envolve explicar tarefas, fazer perguntas, dar contexto, orientar uma conversa que saiu do rumo e dizer que tipo de ajuda é adequado.
 

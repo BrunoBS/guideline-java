@@ -1,7 +1,6 @@
-# Uma análise mais detalhada da Delegação — conteúdo em português
+# Uma análise mais detalhada da Delegação — explicação em português
 
 **Origem:** [Uma análise mais detalhada da Delegação](https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-delegation)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 O vídeo aprofunda Delegação, com ênfase em trabalhar de modo eficaz e eficiente. Delegar não significa simplesmente entregar uma tarefa à IA. Primeiro, a pessoa precisa compreender o que quer alcançar, quais etapas o trabalho envolve e como será reconhecido um bom resultado.
 

@@ -1,7 +1,6 @@
-# Uma análise mais detalhada da Diligência — conteúdo em português
+# Uma análise mais detalhada da Diligência — explicação em português
 
 **Origem:** [Uma análise mais detalhada da Diligência](https://academy.claude.com/courses/ai-fluency-framework-foundations/a-closer-look-at-diligence)  
-**Nota:** Transcrição oficial do vídeo consultada; conteúdo abaixo é paráfrase explicativa, não reprodução literal.
 
 A aula explica que Diligência cuida das dimensões éticas e de segurança da colaboração com IA. Além de perguntar se o sistema produz resultados, é preciso pensar em quem pode ser afetado, quem acessa os dados, quais riscos existem e se o uso está alinhado a valores e regras. O professor compara a situação a dirigir: não basta chegar rápido; também é preciso seguir regras e proteger outras pessoas.
 
