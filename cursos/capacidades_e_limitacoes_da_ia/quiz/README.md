@@ -1,5 +1,6 @@
 # Quiz | Capacidades e limitações da IA
 
-A área do curso apresenta um questionário final. Quando você enviar os enunciados, organizarei cada questão em inglês e português, com as respostas e justificativas, seguindo o formato usado no curso anterior.
+Este arquivo reúne as 10 perguntas enviadas, com enunciados e alternativas em inglês e português, gabarito e justificativas em português.
 
+- [Perguntas, respostas e justificativas](questoes_e_respostas.md)
 - [Curso oficial](https://academy.claude.com/courses/ai-capabilities-and-limitations/intro-to-ai-capabilities-and-limitations)
