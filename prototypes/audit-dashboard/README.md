@@ -258,7 +258,7 @@ Na demonstração/importação, reativações contam ACTIVATED ou REACTIVATED; o
 
 ## Linhas da aba Estrutura
 
-Workspaces, aplicações e ambientes mostram uma linha por serviço/feature com Criadas, Atualizadas, Desativadas e Outros. Outros contém todos os eventos fora de CREATED, UPDATED e DEACTIVATED (incluindo ativações, publicações e falhas); as quatro categorias somam os eventos daquele recurso no recorte. A linha Usuários exibe separadamente usuários ativos distintos no período. O layout reutiliza o padrão visual de Features, com rolagem horizontal para manter os quatro cards juntos em telas menores. As mesmas regras são aplicadas na demonstração/importação e no modo API.
+Workspaces, aplicações e ambientes mostram uma linha por serviço/feature com Criadas, Atualizadas, Desativadas e Outros. Outros contém todos os eventos fora de CREATED, UPDATED e DEACTIVATED (incluindo ativações, publicações e falhas); as quatro categorias somam os eventos daquele recurso no recorte. A aba contém somente essas três features; a linha de usuários foi removida, sem criar outro agrupamento. O layout reutiliza o padrão visual de Features, com rolagem horizontal para manter os quatro cards juntos em telas menores. As mesmas regras são aplicadas na demonstração/importação e no modo API.
 
 
 ## Motor: 12 indicadores, quatro por linha

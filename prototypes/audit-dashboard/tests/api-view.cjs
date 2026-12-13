@@ -36,7 +36,7 @@ assert.equal($('summary-panel-2').hidden,false);
 const apiStructures=[...$('summary-panel-2').querySelectorAll('[data-feature]')];
 assert.deepEqual(apiStructures.map(row=>row.dataset.feature),['WORKSPACE','APPLICATION','ENVIRONMENT']);
 for(const row of apiStructures)assert.deepEqual([...row.querySelectorAll('.metric > span')].map(el=>el.textContent),['Criadas','Atualizadas','Desativadas','Outros']);
-assert.equal($('summary-panel-2').querySelector('.users-summary-row strong').textContent,'3');
+assert.equal($('summary-panel-2').querySelector('.users-summary-row'),null);
 $('summary-tab-1').click();await tick();
 assert.equal($('summary-panel-0').querySelectorAll('.metric').length,12);
 const motorCard=label=>[...$('summary-panel-0').querySelectorAll('.metric')].find(card=>card.querySelector('span').textContent===label);
@@ -69,7 +69,8 @@ for(const code of ['WORKSPACE','APPLICATION','ENVIRONMENT']){
  const other=events.filter(event=>!['CREATED','UPDATED','DEACTIVATED'].includes(event.eventType)).length;
  assert.equal(row.querySelector('[data-indicator="other"] strong').textContent,String(other));
 }
-assert.equal(structurePanel.querySelectorAll('.users-summary-row').length,1);
+assert.equal(structurePanel.querySelectorAll('.users-summary-row').length,0);
+assert.equal(structurePanel.querySelectorAll('.metric').length,12);
 // Controlled twelve-account fixture verifies Top 10 denominator, categories and filters.
 const eventTypes=[{code:'CREATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
  {code:'UPDATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},

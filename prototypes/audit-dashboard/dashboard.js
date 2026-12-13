@@ -130,8 +130,8 @@ function renderFeatureSummary(rows, options={}) {
  return '<div class="feature-summary-list">'+visible.map(row=>'<section class="feature-summary-row" data-feature="'+escape(row.feature)+'"><div class="feature-summary-heading"><h3>'+escape(featureLabels[row.feature]||row.feature)+'</h3>'+(row.service?'<small>'+escape(row.service)+'</small>':'')+'</div><div class="feature-summary-scroll"><div class="feature-summary-cards'+(structure?' structure-summary-cards':'')+'">'+indicators.map(([field,label])=>'<article class="metric" data-indicator="'+field+'"><span>'+label+'</span><strong>'+((loaded||window.AuditInsights?.ready)?(row[field]==null?'—':number(row[field])):'—')+'</strong><small>'+(row[field]==null?'Ainda não disponível na API':'Eventos no período')+'</small></article>').join('')+'</div></div></section>').join('')+'</div>';
 }
 window.renderAuditFeatureSummary=renderFeatureSummary;
-function renderStructureSummary(rows,activeUsers){
- return renderFeatureSummary(rows,{structure:true})+'<section class="feature-summary-row users-summary-row"><div class="feature-summary-heading"><h3>Usuários</h3></div><div class="feature-summary-cards users-summary-cards">'+metric('Usuários ativos no período',activeUsers,'Pessoas distintas que iniciaram ações no recorte')+'</div></section>';
+function renderStructureSummary(rows){
+ return renderFeatureSummary(rows,{structure:true});
 }
 window.renderAuditStructureSummary=renderStructureSummary;
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ ((loaded||window.AuditInsights?.ready)?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
@@ -280,7 +280,7 @@ function render() {
   metric('Pacotes executados sem identificador de mudança',packageExecuted-packageWithChange,'Nulo, vazio ou somente espaços')+
   metric('Usuários que executaram pacotes',packageExecutingUsers,'Usuários distintos no evento inicial; exclui atores técnicos conhecidos'))+
  '<section class="summary-group">'+renderFeatureSummary(summaryRows)+'</section>'+
- '<section class="summary-group">'+renderStructureSummary(summaryRows,countDistinct(origins,e=>e.actorIdentifier))+'</section>';
+ '<section class="summary-group">'+renderStructureSummary(summaryRows)+'</section>';
  document.querySelectorAll('#kpis .summary-group').forEach((panel,i)=>{
   panel.id='summary-panel-'+i;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','summary-tab-'+i);panel.tabIndex=0;panel.hidden=i!==selectedSummaryTab;
  });
