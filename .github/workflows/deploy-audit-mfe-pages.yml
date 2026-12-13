@@ -28,6 +28,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Test Audit Insights client
+        working-directory: prototypes/audit-dashboard
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
       - name: Build Schema Renderer
         working-directory: prototypes/schema-renderer
         run: |
@@ -46,6 +51,7 @@ jobs:
           cp prototypes/index.html _site/index.html
           for name in audit-events audit-mfe audit-dashboard tse; do
             cp -a "prototypes/$name" "_site/$name"
+            rm -rf "_site/$name/node_modules"
           done
           mkdir -p _site/audit-dashboard/refinement/sql
           cp "docs/refinamento/05-auditoria/Audit Insights — Consolidação e consultas.md" _site/audit-dashboard/refinement/refinement.md

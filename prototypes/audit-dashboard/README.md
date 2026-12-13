@@ -212,3 +212,32 @@ Entradas editáveis: custo da hora em BRL, minutos de trabalho por revisão pelo
 [Audit Insights — Consolidação diária, tabelas e consultas](../../docs/refinamento/05-auditoria/Audit%20Insights%20%E2%80%94%20Consolida%C3%A7%C3%A3o%20e%20consultas.md) descreve a proposta de processamento diário, DDL, carga, consultas, reprocessamento e passos restantes para integrar o dashboard ao backend. Scripts são propostas e não foram aplicados ao banco.
 
 O link em “De onde vem cada indicador?” abre refinamento.html no próprio protótipo. O deploy copia o Markdown original e os cinco scripts SQL; o leitor local renderiza títulos, tabelas, listas e blocos de código, e abre SQL na mesma interface. Não depende de GitHub ou biblioteca externa em tempo de execução.
+
+## Integração com a API do Audit Service
+
+Abra **Conectar à API de auditoria** e informe o endereço HTTPS da API (sem `/api/v1`), o workspace autorizado e o token da sessão. Aplicação e ambiente são filtros opcionais, sujeitos à autorização do servidor. HTTP é aceito apenas para localhost. A integração consulta `GET /api/v1/workspaces/{workspace}/insights` e `/motor`, com datas inclusivas e os filtros selecionados. O endereço pode conter um prefixo de proxy.
+
+O servidor precisa estar implantado com as migrations do Insights, histórico consolidado e autorização configurada. Preferir proxy de mesma origem; se a tela e a API estiverem em origens diferentes, o ambiente deve liberar explicitamente a origem e os headers canônicos. Não foi adicionada liberação global de CORS. O endereço do backend não é inferido a partir do GitHub Pages.
+
+As duas respostas são tratadas juntas: falha de rede ou autorização limpa a visão anterior. Uma alteração de filtro cancela a requisição anterior, evitando que uma resposta atrasada substitua a atual. PARTIAL e STALE são identificados; NOT_PROCESSED não produz zeros. Dias ausentes mostram traço. A interface usa diretamente os agregados, sem fabricar eventos para reaproveitar o cálculo do mock. A taxa de sucesso já vem em percentual da API; duração de execução nula permanece indisponível.
+
+Token e dados ficam em memória, sem localStorage, sessionStorage ou parâmetros de URL com credenciais. O token é enviado somente ao endereço explicitamente configurado; redirecionamentos são recusados. Desconectar cancela requisições e descarta credenciais. Demonstração e importação continuam disponíveis como fontes explícitas e desconectam o modo API. O Top 10 da API não oferece detalhe de eventos porque o contrato agregado não fornece essa lista. A trajetória da revisão permanece indisponível e economia continua sendo simulação com premissas informadas.
+
+Validação local: testes de DOM com respostas do contrato verificaram headers, filtros, taxa de 8/12 = 66,7%, escape de atores, cobertura parcial/ausente, descarte da visão após 403 e troca explícita para demonstração. Esses testes não substituem a conexão com um ambiente implantado. Para concluir a entrega real, informar o destino da API, configurar origem/proxy e sessão, consolidar o histórico e comparar os números da tela com a reconciliação administrativa.
+
+### Desenvolvimento local
+
+O perfil `local` do Audit Service configura a porta **8082** por padrão (`SERVER_PORT` pode alterar). Esse endereço já aparece no formulário como sugestão, sem conexão automática. O perfil usa autorização MOCK e dependências locais; não fornece uma sessão produtiva nem prova o isolamento de produção. Use uma conta e uma sessão compatíveis com o autorizador do ambiente. Não aponte uma demonstração para bancos compartilhados sem preparar e autorizar o ambiente.
+
+### Testes do cliente
+
+Dentro desta pasta: `npm install` e `npm test`. JSDOM é dependência apenas de teste. O teste usa respostas simuladas do contrato HTTP, não dados reais nem credenciais. As bibliotecas de teste não são carregadas pela página.
+
+
+## Outros eventos e ranking de contas
+
+Distribuição e ações por feature incluem seis categorias mutuamente exclusivas: CREATED, UPDATED, DEACTIVATED, DELETED, PUBLISHED e Outros eventos (todos os demais códigos, inclusive novos tipos de catálogo). Pacotes continuam excluídos desses dois gráficos. A movimentação por feature mantém todas as features e mostra as seis categorias, o total e recursos distintos. No modo API, Outros = events − soma das cinco categorias, sem nova classificação no backend.
+
+O Top 10 contas compara todas as contas dos dados carregados, ignorando somente o seletor Conta e respeitando período/serviço/feature/ambiente. Conta todos os eventos, inclusive pacotes e eventos automáticos; usuários ativos continuam sendo atores distintos de ações iniciadas. Participação = total da conta / total de todas as contas do recorte, não somente Top 10. Desempate por identificador. Nomes só vêm dos rótulos explícitos de demonstração; importação mostra identificadores.
+
+O ranking ainda não está no contrato administrativo da API: no modo API a tabela mostra indisponibilidade, sem inventar contas ou percentuais. O indicador de recursos com ações da API ainda considera as cinco ações principais, e é identificado assim na tela.

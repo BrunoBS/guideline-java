@@ -1,0 +1,53 @@
+const {JSDOM}=require('jsdom');
+const fs=require('fs'),assert=require('assert/strict');
+const base=require('node:path').resolve(__dirname,'..')+'/';
+const dom=new JSDOM(fs.readFileSync(base+'index.html','utf8'),{runScripts:'outside-only',url:'https://dashboard.example/'});
+const w=dom.window,d=w.document,$=id=>d.getElementById(id),tick=()=>new Promise(r=>setImmediate(r));
+const metadata={availability:'READY',processedDays:7,expectedDays:7,warnings:[],updatedAt:'2026-12-07T03:00:00Z'};
+const data={auditedEvents:16,userActions:8,activeUsers:3,changes:2,publishedRevisions:4,resourcesWithActions:7,featuresWithActions:1,resourcesEdited:2,resourcesProcessed:5,packagesCancelled:1,activity:[{day:'2026-11-30',auditedEvents:12,userActions:8,consolidated:true,pending:false},{day:'2026-12-01',auditedEvents:null,userActions:null,consolidated:false,pending:false}],features:[{service:'config',feature:'PARAMETER_KEY',created:4,updated:2,deactivated:1,deleted:1,published:4,events:16,distinctResources:7}],topUsers:[{actor:'<img src=x onerror=alert(1)>',actions:8}],changesByFeature:[{service:'config',feature:'PARAMETER_KEY',changes:2}]};
+let mode='ready',calls=[];
+w.fetch=async(url,opts)=>{calls.push({url,opts});if(mode==='denied')return {ok:false,status:403};if(mode==='network')throw new TypeError('network');return {ok:true,json:async()=>({metadata:{...metadata,availability:mode==='missing'?'NOT_PROCESSED':mode==='partial'?'PARTIAL':'READY'},data:mode==='missing'?null:url.includes('/motor?')?{executedPackages:12,successfulPackages:8,failedPackages:4,successRate:66.666,averageExecutionMs:null}:data})};};
+w.eval(fs.readFileSync(base+'api-view.js','utf8'));w.eval(fs.readFileSync(base+'demo-data.js','utf8'));w.eval(fs.readFileSync(base+'dashboard.js','utf8'));
+(async()=>{await tick();
+$('api-url').value='https://audit.example';$('api-workspace').value='workspace-one';$('api-token').value='secret';
+$('api-connection').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();
+assert.equal(calls.length,2);assert.equal(calls[0].opts.headers.authorization,'Bearer secret');assert.equal($('api-token').value,'');
+assert.match($('kpis').textContent,/66,7%/);assert.match($('user-ranking').textContent,/<img/);assert.equal($('user-ranking').querySelector('img'),null);
+assert.equal(w.localStorage.length,0);assert.match($('daily').textContent,/—/);assert.match($('cost-basis').textContent,/4 revisões/);
+assert.match($('type-chart').textContent,/Outros eventos/);
+const apiOther=[...$('type-chart').querySelectorAll('.action-breakdown-row')].find(row=>row.textContent.includes('Outros eventos'));
+assert.match(apiOther.textContent,/4/);assert.match(apiOther.textContent,/25%/);
+assert.equal($('feature-action-chart').querySelectorAll('.service-action-column').length,6);
+assert.equal($('feature-rows').querySelector('tr').cells.length,9);
+assert.equal($('feature-rows').querySelector('tr').cells[6].textContent,'4');
+assert.match($('account-ranking').textContent,/indisponível/);
+$('service').value='config';$('service').dispatchEvent(new w.Event('change'));await tick();assert.match(calls.at(-1).url,/microserviceCode=config/);
+data.granularity='MONTH';data.activity=[{day:'2026-11-01',startDate:'2026-11-01',endDate:'2026-11-30',auditedEvents:12,userActions:8,partial:true,pending:false}];
+mode='partial';$('week').value='2026-11-29';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('api-status').textContent,/Cobertura parcial/);assert.equal($('granularity').textContent,'Por mês');assert.match($('daily').querySelector('.day').title,/Dados parciais/);assert.match(calls.at(-1).url,/granularity=AUTO/);
+mode='missing';$('week').value='2026-11-28';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('kpis').textContent,/ainda não consolidado/);assert.equal(w.AuditInsights.ready,false);
+mode='denied';$('week').value='2026-11-27';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('api-status').textContent,/não autorizado/);assert.doesNotMatch($('kpis').textContent,/Pacotes criados/);
+$('demo').click();assert.equal(w.AuditInsights.active,false);assert.match($('data-status').textContent,/fictícios/);
+// Controlled twelve-account fixture verifies Top 10 denominator, categories and filters.
+const eventTypes=[{code:'CREATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
+ {code:'UPDATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
+ {code:'NEW_CATALOG_RESULT',settings:{grouping:false,eventTerminal:[],outcome:'SUCCESS'}}];
+const rows=[];
+for(let account=0;account<12;account++)for(let n=0;n<12-account;n++)rows.push({
+ identifier:'event-'+account+'-'+n,accountIdentifier:'account-'+String(account).padStart(2,'0'),microserviceCode:'config',featureCode:'PARAMETER_KEY',
+ resourceIdentifier:'key-'+account,eventType:n===0?'CREATED':n===1?'NEW_CATALOG_RESULT':'UPDATED',actorIdentifier:'person-'+account,
+ occurredAt:'2026-12-02T12:00:00Z',createdAt:'2026-12-02T12:00:01Z'});
+w.AUDIT_DEMO_DATA={events:rows,eventTypes};$('demo').click();
+const rank=[...$('account-ranking').querySelectorAll('tr')];
+assert.equal(rank.length,10);assert.equal(rank[0].dataset.account,'account-00');
+assert.equal(rank[0].cells[8].textContent,'12');assert.equal(rank[0].cells[9].textContent,'1');
+assert.equal(rank[0].cells[7].textContent,'1');assert.equal(rank[0].cells[10].textContent,'15,4%'); // 12 / 78, including two accounts outside Top 10.
+const distribution=[...$('type-chart').querySelectorAll('.action-breakdown-row')];
+assert.equal(distribution.length,6);assert.equal(distribution.find(row=>row.dataset.action==='OTHER').querySelector('.action-count').textContent,'1');
+assert.equal($('feature-action-chart').querySelector('[data-action="OTHER"]').dataset.count,'1');
+const featureRow=$('feature-rows').querySelector('tr');assert.equal(featureRow.cells[6].textContent,'1');assert.equal(featureRow.cells[7].textContent,'12');
+$('account').value='account-11';$('account').dispatchEvent(new w.Event('change'));await tick();
+assert.equal($('account-ranking').querySelector('tr').dataset.account,'account-00'); // Account selection does not change comparison universe.
+$('week').value='2026-12-14';$('week').dispatchEvent(new w.Event('change'));await tick();
+assert.match($('account-ranking').textContent,/Sem eventos/);
+console.log('PASS: aggregate rendering, 66.7% rate, auth headers, no token persistence, escaped actors, server filters, partial/missing coverage, denied access clears stale metrics, explicit demo switch');dom.window.close();
+})().catch(e=>{console.error(e);process.exitCode=1;dom.window.close();});

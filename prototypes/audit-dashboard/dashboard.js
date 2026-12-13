@@ -15,8 +15,10 @@ const actionCategories=[
  {code:'UPDATED',label:'Atualizações',color:'#0a867c'},
  {code:'DEACTIVATED',label:'Desativações',color:'#b78024'},
  {code:'DELETED',label:'Remoções',color:'#b64c63'},
- {code:'PUBLISHED',label:'Publicações',color:'#7957c5'}
+ {code:'PUBLISHED',label:'Publicações',color:'#7957c5'},
+ {code:'OTHER',label:'Outros eventos',color:'#64748b'}
 ];
+const eventCategory = event => actionCategories.slice(0,5).some(c=>c.code===event.eventType)?event.eventType:'OTHER';
 let events = [], types = new Map(), loaded = false, scoped = [], demoMode = false;
 const identity = event => JSON.stringify([event.microserviceCode,event.featureCode,event.resourceIdentifier]);
 const sameResource = (a,b) => identity(a) === identity(b);
@@ -30,6 +32,7 @@ function setOptions(id,values,placeholder) {
  if([...$(id).options].some(o=>o.value===old))$(id).value=old;
 }
 function refreshOptions() {
+ if(window.AuditInsights?.active)return;
  const account=$('account').value;
  const rows=events.filter(e=>e.accountIdentifier===account);
  setOptions('service',rows.map(e=>e.microserviceCode),'Todos');
@@ -37,8 +40,8 @@ function refreshOptions() {
  setOptions('environment',rows.map(e=>e.environmentIdentifier),'Todos');
  $('environment').add(new Option('Sem ambiente','__none'));
 }
-function scope(e) {
- return e.accountIdentifier===$('account').value && (!$('service').value||e.microserviceCode===$('service').value) &&
+function scope(e, includeAllAccounts=false) {
+ return (includeAllAccounts||e.accountIdentifier===$('account').value) && (!$('service').value||e.microserviceCode===$('service').value) &&
  (!$('feature').value||e.featureCode===$('feature').value) &&
  (!$('environment').value||($('environment').value==='__none'?!e.environmentIdentifier:e.environmentIdentifier===$('environment').value));
 }
@@ -114,18 +117,19 @@ function readDataset(input) {
  }
  return {events:input.events,types:catalog};
 }
-function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ (loaded?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
+function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ ((loaded||window.AuditInsights?.ready)?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedServiceTab='';
 let selectedChartFeature='';
 let selectedSummaryTab=0;
 function renderCostSimulator(){
+ if(window.AuditInsights?.active&&!window.AuditInsights.ready){$('cost-metrics').innerHTML='';$('cost-comparison').innerHTML='';$('cost-basis').textContent='Sem dados consolidados para simular.';return;}
  const inputs=['hourly-cost','manual-minutes','portal-minutes'].map(id=>$(id));
  const valid=inputs.every(input=>input.value.trim()!==''&&input.validity.valid&&Number.isFinite(Number(input.value)));
  $('cost-error').hidden=valid;
  if(!valid){$('cost-metrics').innerHTML='';$('cost-comparison').innerHTML='';$('cost-basis').textContent='Ajuste as premissas para calcular a estimativa.';return;}
  const [hourly,manualMinutes,portalMinutes]=inputs.map(input=>Number(input.value));
  const published=scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision!=null&&['PUBLISHED','PROMOTED'].includes(e.eventType));
- const revisions=countDistinct(published,e=>JSON.stringify([identity(e),e.resourceRevision]));
+ const revisions=window.AuditInsights?.active ? window.AuditInsights.revisions : countDistinct(published,e=>JSON.stringify([identity(e),e.resourceRevision]));
  const manualHours=revisions*manualMinutes/60,portalHours=revisions*portalMinutes/60;
  const manualCost=manualHours*hourly,portalCost=portalHours*hourly,saving=manualCost-portalCost;
  const money=value=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -133,12 +137,13 @@ function renderCostSimulator(){
  const reduction=manualCost>0?(saving/manualCost*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
  $('cost-metrics').innerHTML=metric('Revisões publicadas',revisions,'Uma vez por recurso e revisão no período')+metric('Horas poupadas',decimal(manualHours-portalHours)+' h','Esforço manual menos esforço pelo portal')+metric(saving<0?'Custo adicional estimado':'Economia estimada',money(Math.abs(saving)),saving<0?'Portal acima do cenário manual':'Diferença estimada entre os cenários')+metric('Redução estimada',reduction,'Em relação ao custo manual informado');
  const maxCost=Math.max(manualCost,portalCost,1);
- $('cost-comparison').innerHTML=!loaded?empty('Carregue dados para simular os custos.'):!revisions?empty('Nenhuma revisão publicada identificada neste recorte.'): '<div class="cost-chart" aria-label="Comparação dos custos estimados"><div class="cost-chart-row"><div><strong>Processo manual</strong><span>'+decimal(manualHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+manualCost/maxCost*100+'%;background:#b78024"></div></div><strong>'+money(manualCost)+'</strong></div><div class="cost-chart-row"><div><strong>Pelo portal</strong><span>'+decimal(portalHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+portalCost/maxCost*100+'%;background:#0a867c"></div></div><strong>'+money(portalCost)+'</strong></div></div>';
+ $('cost-comparison').innerHTML=!(loaded||window.AuditInsights?.ready)?empty('Carregue dados para simular os custos.'):!revisions?empty('Nenhuma revisão publicada identificada neste recorte.'): '<div class="cost-chart" aria-label="Comparação dos custos estimados"><div class="cost-chart-row"><div><strong>Processo manual</strong><span>'+decimal(manualHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+manualCost/maxCost*100+'%;background:#b78024"></div></div><strong>'+money(manualCost)+'</strong></div><div class="cost-chart-row"><div><strong>Pelo portal</strong><span>'+decimal(portalHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+portalCost/maxCost*100+'%;background:#0a867c"></div></div><strong>'+money(portalCost)+'</strong></div></div>';
  const missing=countDistinct(scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision==null&&['PUBLISHED','PROMOTED'].includes(e.eventType)),e=>e.identifier);
  $('cost-basis').textContent='Base: '+number(revisions)+' revisões distintas com publicação ou promoção concluída no período e filtros selecionados. A mesma revisão em vários ambientes conta uma vez. '+number(missing)+' eventos sem número de revisão foram excluídos. Quantidades '+(demoMode?'fictícias de demonstração.':'da exportação carregada.');
 }
 function render() {
  hideChartTooltip();
+ if(window.AuditInsights?.active){weekDays();window.AuditInsights.refresh();return;}
  const days=weekDays(), active=loaded&&$('account').value;
  $('end').setCustomValidity(days.length?'':'Informe um período válido de até três anos.');
  scoped=events.filter(e=>scope(e)&&days.includes(day(e.occurredAt)));
@@ -160,17 +165,17 @@ function render() {
  $(series==='actions'?'daily':'daily-total').innerHTML=!active||!scoped.length?empty():daily.map(d=>'<div class="day" title="'+escape(d.label+': '+number(d[series])+' '+seriesLabel.toLowerCase())+'"><span class="day-value">'+number(d[series])+'</span><div class="bar-pair"><div class="bar '+(series==='actions'?'teal':'blue')+'" style="height:'+d[series]/max*100+'%"></div></div><span class="day-label">'+d.label+'</span></div>').join('');
  }
  $('granularity-total').textContent=$('granularity').textContent;
- const actionEvents=scoped.filter(e=>e.featureCode!=='PACKAGE'&&actionCategories.some(c=>c.code===e.eventType));
- const actionCounts=actionCategories.map(c=>({...c,count:actionEvents.filter(e=>e.eventType===c.code).length}));
+ const actionEvents=scoped.filter(e=>e.featureCode!=='PACKAGE');
+ const actionCounts=actionCategories.map(c=>({...c,count:actionEvents.filter(e=>eventCategory(e)===c.code).length}));
  const actionTotal=actionEvents.length;
  const percent=value=>(value*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
  let cursor=0;
  const slices=actionCounts.map(c=>{const start=cursor;cursor+=actionTotal?c.count/actionTotal*100:0;return c.color+' '+start+'% '+cursor+'%';});
  const chartDescription=actionCounts.map(c=>c.label+': '+c.count+' ('+percent(actionTotal?c.count/actionTotal:0)+')').join('; ');
- $('type-chart').innerHTML=!actionTotal?empty('Nenhuma criação, atualização, desativação, remoção ou publicação neste recorte.') :
- '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>ações no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
+ $('type-chart').innerHTML=!actionTotal?empty('Nenhum evento neste recorte.') :
+ '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>eventos no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
- $('action-metrics').innerHTML=metric('Total de ações',actionTotal,'Criações, atualizações, desativações, remoções e publicações')+metric('Recursos com ações',countDistinct(actionEvents,identity),'Recursos distintos no período')+metric('Features com ações',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com atividade');
+ $('action-metrics').innerHTML=metric('Total de eventos',actionTotal,'Cinco categorias principais e outros eventos; exclui pacotes')+metric('Recursos com eventos',countDistinct(actionEvents,identity),'Recursos distintos em todas as categorias')+metric('Features com eventos',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com eventos');
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
  const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
  const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].microserviceCode))];
@@ -184,23 +189,23 @@ function render() {
  const featureCodes=serviceFeatures.map(([,rows])=>rows[0].featureCode);
  if(!featureCodes.includes(selectedChartFeature))selectedChartFeature='';
  const serviceRows=serviceFeatures.flatMap(([,rows])=>rows);
- const totalFor=rows=>rows.filter(e=>actionCategories.some(c=>c.code===e.eventType)).length;
- $('feature-choice').innerHTML='<option value="">Total do serviço · '+number(totalFor(serviceRows))+' ações</option>'+serviceFeatures.map(([,rows])=>'<option value="'+escape(rows[0].featureCode)+'">'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+' · '+number(totalFor(rows))+' ações</option>').join('');
+ const totalFor=rows=>rows.length;
+ $('feature-choice').innerHTML='<option value="">Total do serviço · '+number(totalFor(serviceRows))+' eventos</option>'+serviceFeatures.map(([,rows])=>'<option value="'+escape(rows[0].featureCode)+'">'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+' · '+number(totalFor(rows))+' eventos</option>').join('');
  $('feature-choice').value=selectedChartFeature;
  $('feature-choice').disabled=!serviceFeatures.length;
  const chartRows=selectedChartFeature?serviceRows.filter(e=>e.featureCode===selectedChartFeature):serviceRows;
  const chartLabel=selectedChartFeature?(tabLabels[selectedChartFeature]||selectedChartFeature):'Total do serviço';
- const chartMax=Math.max(1,...visibleCategories.map(c=>chartRows.filter(e=>e.eventType===c.code).length));
+ const chartMax=Math.max(1,...visibleCategories.map(c=>chartRows.filter(e=>eventCategory(e)===c.code).length));
  const axisMax=Math.max(4,Math.ceil(chartMax/4)*4);
  const ticks=Array.from({length:5},(_,i)=>number(axisMax*(4-i)/4));
  $('feature-action-chart').innerHTML=!serviceFeatures.length?empty('Nenhuma feature neste recorte.'):
- '<div class="service-chart-heading"><strong>'+escape(chartLabel)+'</strong><span>'+number(totalFor(chartRows))+' ações</span></div><div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll"><div class="feature-columns"><div class="feature-column-group"><div class="feature-column-bars">'+visibleCategories.map(c=>{
-  const count=chartRows.filter(e=>e.eventType===c.code).length;
+ '<div class="service-chart-heading"><strong>'+escape(chartLabel)+'</strong><span>'+number(totalFor(chartRows))+' eventos</span></div><div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll"><div class="feature-columns"><div class="feature-column-group"><div class="feature-column-bars">'+visibleCategories.map(c=>{
+  const count=chartRows.filter(e=>eventCategory(e)===c.code).length;
   const description=chartLabel+' · '+c.label+': '+number(count);
   return '<div class="service-action-column"><button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="service-column-value">'+number(count)+'</span><span class="feature-column-fill"></span></button><span class="service-column-label">'+c.label+'</span></div>';
  }).join('')+'</div></div></div></div></div>';
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
- $('feature-rows').innerHTML=!features.length?'<tr><td colspan="6">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+['CREATED','UPDATED','PUBLISHED'].map(t=>'<td>'+number(rows.filter(e=>e.eventType===t).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
+ $('feature-rows').innerHTML=!features.length?'<tr><td colspan="9">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+actionCategories.map(c=>'<td>'+number(rows.filter(e=>eventCategory(e)===c.code).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
  const roots=events.filter(e=>e.accountIdentifier===$('account').value&&!e.originEventIdentifier&&types.get(e.eventType).grouping&&days.includes(day(e.occurredAt))&&
  (scope(e)||events.some(c=>c.originEventIdentifier===e.identifier&&scope(c))));
  const summaries=roots.map(root=>{
@@ -267,12 +272,19 @@ function render() {
  });
  const users=group(origins,e=>e.actorIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
  $('user-ranking').innerHTML=!users.length?empty('Sem ações de origem com ator identificado.') : users.slice(0,10).map(([actor,rows],i)=>'<div class="rank"><span class="position">'+String(i+1).padStart(2,'0')+'</span><div><button type="button" data-actor="'+escape(actor)+'">'+escape(actor)+'</button><div class="track"><div class="fill" style="width:'+rows.length/users[0][1].length*100+'%"></div></div></div><strong>'+number(rows.length)+'</strong></div>').join('');
+ const accountEvents=events.filter(e=>scope(e,true)&&days.includes(day(e.occurredAt)));
+ const accountRows=group(accountEvents,e=>e.accountIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+ $('account-ranking').innerHTML=!accountRows.length?'<tr><td colspan="11">Sem eventos neste recorte.</td></tr>':accountRows.slice(0,10).map(([account,rows],i)=>
+  '<tr data-account="'+escape(account)+'"><td>'+String(i+1).padStart(2,'0')+'</td><td>'+escape(demoMode?(window.AUDIT_DEMO_LABELS?.[account]||account):account)+'</td>'+actionCategories.map(c=>'<td>'+number(rows.filter(e=>eventCategory(e)===c.code).length)+'</td>').join('')+'<td><strong>'+number(rows.length)+'</strong></td><td>'+number(countDistinct(rows.filter(action),e=>e.actorIdentifier))+'</td><td>'+percent(rows.length/accountEvents.length)+'</td></tr>').join('');
+ $('account-ranking-caption').textContent=number(accountRows.length)+' contas com atividade · '+number(accountEvents.length)+' eventos no recorte. Ranking compara todas as contas carregadas; o seletor Conta não restringe esta tabela.';
  const timelines=demoMode?(window.AUDIT_DEMO_TIMELINES||[]).filter(t=>(!$('feature').value||t.feature===$('feature').value)&&(!$('service').value||t.service===$('service').value)):[];
  $('delivery-timelines').innerHTML=!demoMode?empty('Timeline ilustrativa disponível no modo de demonstração. As regras de cálculo ainda serão refinadas.'):!timelines.length?empty('Sem exemplo visual para a feature selecionada.'):timelines.map(t=>
  '<article class="delivery-row"><div class="delivery-label"><strong>'+escape(t.label)+'</strong><small>'+escape(t.feature)+'</small><span class="delivery-total">'+escape(t.total)+' até publicação</span></div><ol class="delivery-stages">'+t.stages.map((step,i)=>'<li><div class="stage-dot">'+(i===2?'✓':i+1)+'</div><strong>'+escape(step.environment)+'</strong><span>'+escape(step.elapsed)+'</span><small>'+escape(step.caption)+'</small></li>').join('')+'</ol></article>').join('');
 
 }
+window.renderAuditCost=renderCostSimulator;
 function applyDataset(input,isDemo=false) {
+ window.AuditInsights?.disconnect();
  const data=readDataset(input);
  events=data.events;types=data.types;loaded=true;demoMode=isDemo;
  setOptions('account',events.map(e=>e.accountIdentifier),'Selecione uma conta');
@@ -357,6 +369,7 @@ $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
 for(const id of ['feature','environment','week','period','end'])$(id).addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
+ window.AuditInsights?.disconnect();
  events=[];types=new Map();loaded=false;scoped=[];demoMode=false;setOptions('account',[],'Importe dados para selecionar');refreshOptions();
  $('clear').disabled=true;$('error').hidden=true;document.querySelector('.badge').textContent='PROTÓTIPO · SEM DADOS';$('data-status').textContent='Aguardando dados de auditoria';
  $('data-caption').textContent='Nenhum número foi simulado. Importe uma exportação autorizada de eventos e catálogo.';render();
