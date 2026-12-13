@@ -241,3 +241,10 @@ Distribuição e ações por feature incluem seis categorias mutuamente exclusiv
 O Top 10 contas compara todas as contas dos dados carregados, ignorando somente o seletor Conta e respeitando período/serviço/feature/ambiente. Conta todos os eventos, inclusive pacotes e eventos automáticos; usuários ativos continuam sendo atores distintos de ações iniciadas. Participação = total da conta / total de todas as contas do recorte, não somente Top 10. Desempate por identificador. Nomes só vêm dos rótulos explícitos de demonstração; importação mostra identificadores.
 
 O ranking ainda não está no contrato administrativo da API: no modo API a tabela mostra indisponibilidade, sem inventar contas ou percentuais. O indicador de recursos com ações da API ainda considera as cinco ações principais, e é identificado assim na tela.
+
+
+## Resumo por feature
+
+A aba Features exibe uma linha por feature (identificada também pelo serviço), com cinco cards fixos: Criadas, Atualizadas, Desativadas, Reativadas e Publicadas. Chaves, menus, itens de menu, toggles, rotas e regras têm linhas próprias. Features adicionais presentes nos eventos também aparecem; estrutura e pacotes permanecem nas suas abas. Em telas pequenas, a linha possui rolagem horizontal para manter os cinco cards juntos.
+
+Na demonstração/importação, reativações contam ACTIVATED ou REACTIVATED; o mock registra ACTIVATED após uma desativação. Na API, o card lê reactivated ou activated quando exposto; enquanto esse atributo não existir, mostra indisponibilidade, sem transformar ausência do campo em zero. Publicadas mantém a contagem PUBLISHED adotada pelo protótipo.

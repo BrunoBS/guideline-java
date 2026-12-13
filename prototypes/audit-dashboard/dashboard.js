@@ -117,6 +117,18 @@ function readDataset(input) {
  }
  return {events:input.events,types:catalog};
 }
+function renderFeatureSummary(rows) {
+ const featureLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras'};
+ const excluded=new Set(['PACKAGE','ACCOUNT','WORKSPACE','APPLICATION','ENVIRONMENT']);
+ const visible=rows.filter(row=>!excluded.has(row.feature));
+ for(const code of Object.keys(featureLabels))if(!visible.some(row=>row.feature===code)&&(!$('feature').value||$('feature').value===code))visible.push({feature:code,service:'',created:0,updated:0,deactivated:0,reactivated:0,published:0});
+ if(!visible.length)return empty('Nenhuma feature de recurso neste recorte.');
+ const order=Object.keys(featureLabels);
+ visible.sort((a,b)=>(order.includes(a.feature)?order.indexOf(a.feature):99)-(order.includes(b.feature)?order.indexOf(b.feature):99)||a.feature.localeCompare(b.feature)||(a.service||'').localeCompare(b.service||''));
+ const indicators=[['created','Criadas'],['updated','Atualizadas'],['deactivated','Desativadas'],['reactivated','Reativadas'],['published','Publicadas']];
+ return '<div class="feature-summary-list">'+visible.map(row=>'<section class="feature-summary-row" data-feature="'+escape(row.feature)+'"><div class="feature-summary-heading"><h3>'+escape(featureLabels[row.feature]||row.feature)+'</h3>'+(row.service?'<small>'+escape(row.service)+'</small>':'')+'</div><div class="feature-summary-scroll"><div class="feature-summary-cards">'+indicators.map(([field,label])=>'<article class="metric" data-indicator="'+field+'"><span>'+label+'</span><strong>'+((loaded||window.AuditInsights?.ready)?(row[field]==null?'—':number(row[field])):'—')+'</strong><small>'+(row[field]==null?'Ainda não disponível na API':'Eventos no período')+'</small></article>').join('')+'</div></div></section>').join('')+'</div>';
+}
+window.renderAuditFeatureSummary=renderFeatureSummary;
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ ((loaded||window.AuditInsights?.ready)?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedServiceTab='';
 let selectedChartFeature='';
@@ -254,14 +266,14 @@ function render() {
   metric('Taxa de sucesso',packageExecuted?(packageSuccess/packageExecuted*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—','Sucessos sobre pacotes executados')+
   metric('Tempo médio de execução',duration==null?'—':number(Math.round(duration))+' min','Início efetivo até sucesso ou falha')+
   metric('Recursos processados',processedResources,'Recursos com resultado, por agrupamento'))+
- summaryGroup('Features','Atividade dos recursos no período',
-  metric('Chaves criadas',featureCreated(['PARAMETER_KEY']),'Eventos CREATED da feature')+
-  metric('Menus criados',featureCreated(['MENU']),'Eventos CREATED da feature')+
-  metric('Itens de menu criados',featureCreated(['MENU_ITEM']),'Eventos CREATED da feature')+
-  metric('Toggles criados',featureCreated(['TOGGLE']),'Eventos CREATED da feature')+
-  metric('Rotas criadas',featureCreated(['ROUTE']),'Eventos CREATED da feature')+
-  metric('Regras criadas',featureCreated(['RULE']),'Eventos CREATED da feature')+
-  metric('Recursos distintos alterados',countDistinct(scoped.filter(e=>e.eventType==='UPDATED'),identity),'Recursos com evento UPDATED'))+
+ '<section class="summary-group">'+renderFeatureSummary(group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,rows])=>({
+  feature:rows[0].featureCode,service:rows[0].microserviceCode,
+  created:rows.filter(e=>e.eventType==='CREATED').length,
+  updated:rows.filter(e=>e.eventType==='UPDATED').length,
+  deactivated:rows.filter(e=>e.eventType==='DEACTIVATED').length,
+  reactivated:rows.filter(e=>['ACTIVATED','REACTIVATED'].includes(e.eventType)).length,
+  published:rows.filter(e=>e.eventType==='PUBLISHED').length
+ })))+'</section>'+
  summaryGroup('Estrutura e uso','Conta, plataforma e participação dos usuários',
   metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
   metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+

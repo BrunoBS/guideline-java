@@ -21,12 +21,28 @@ assert.equal($('feature-action-chart').querySelectorAll('.service-action-column'
 assert.equal($('feature-rows').querySelector('tr').cells.length,9);
 assert.equal($('feature-rows').querySelector('tr').cells[6].textContent,'4');
 assert.match($('account-ranking').textContent,/indisponível/);
+$('summary-tab-1').click();await tick();
+assert.equal($('summary-panel-1').hidden,false);
+const apiFeature=$('summary-panel-1').querySelector('[data-feature="PARAMETER_KEY"]');
+assert.equal(apiFeature.querySelectorAll('.metric').length,5);
+assert.deepEqual([...apiFeature.querySelectorAll('.metric > span')].map(el=>el.textContent),['Criadas','Atualizadas','Desativadas','Reativadas','Publicadas']);
+assert.equal(apiFeature.querySelector('[data-indicator="created"] strong').textContent,'4');
+assert.equal(apiFeature.querySelector('[data-indicator="reactivated"] strong').textContent,'—');
+assert.match(apiFeature.querySelector('[data-indicator="reactivated"]').textContent,/Ainda não disponível/);
+data.features[0].reactivated=0;
 $('service').value='config';$('service').dispatchEvent(new w.Event('change'));await tick();assert.match(calls.at(-1).url,/microserviceCode=config/);
+assert.equal($('summary-panel-1').querySelector('[data-feature="PARAMETER_KEY"] [data-indicator="reactivated"] strong').textContent,'0');
 data.granularity='MONTH';data.activity=[{day:'2026-11-01',startDate:'2026-11-01',endDate:'2026-11-30',auditedEvents:12,userActions:8,partial:true,pending:false}];
 mode='partial';$('week').value='2026-11-29';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('api-status').textContent,/Cobertura parcial/);assert.equal($('granularity').textContent,'Por mês');assert.match($('daily').querySelector('.day').title,/Dados parciais/);assert.match(calls.at(-1).url,/granularity=AUTO/);
 mode='missing';$('week').value='2026-11-28';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('kpis').textContent,/ainda não consolidado/);assert.equal(w.AuditInsights.ready,false);
 mode='denied';$('week').value='2026-11-27';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('api-status').textContent,/não autorizado/);assert.doesNotMatch($('kpis').textContent,/Pacotes criados/);
 $('demo').click();assert.equal(w.AuditInsights.active,false);assert.match($('data-status').textContent,/fictícios/);
+const demoFeatureRows=[...$('summary-panel-1').querySelectorAll('.feature-summary-row')];
+assert.equal(demoFeatureRows.length,6);
+for(const row of demoFeatureRows)assert.equal(row.querySelectorAll('.feature-summary-cards > .metric').length,5);
+const demoKey=$('summary-panel-1').querySelector('[data-feature="PARAMETER_KEY"]');
+assert.ok(Number(demoKey.querySelector('[data-indicator="reactivated"] strong').textContent)>0);
+assert.equal($('summary-panel-1').querySelector('[data-feature="WORKSPACE"]'),null);
 // Controlled twelve-account fixture verifies Top 10 denominator, categories and filters.
 const eventTypes=[{code:'CREATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
  {code:'UPDATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
