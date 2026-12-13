@@ -254,3 +254,8 @@ O ranking ainda não está no contrato administrativo da API: no modo API a tabe
 A aba Features exibe uma linha por feature (identificada também pelo serviço), com cinco cards fixos: Criadas, Atualizadas, Desativadas, Reativadas e Publicadas. Chaves, menus, itens de menu, toggles, rotas e regras têm linhas próprias. Features adicionais presentes nos eventos também aparecem; estrutura e pacotes permanecem nas suas abas. Em telas pequenas, a linha possui rolagem horizontal para manter os cinco cards juntos.
 
 Na demonstração/importação, reativações contam ACTIVATED ou REACTIVATED; o mock registra ACTIVATED após uma desativação. Na API, o card lê reactivated ou activated quando exposto; enquanto esse atributo não existir, mostra indisponibilidade, sem transformar ausência do campo em zero. Publicadas mantém a contagem PUBLISHED adotada pelo protótipo.
+
+
+## Linhas da aba Estrutura
+
+Workspaces, aplicações e ambientes mostram uma linha por serviço/feature com Criadas, Atualizadas, Desativadas e Outros. Outros contém todos os eventos fora de CREATED, UPDATED e DEACTIVATED (incluindo ativações, publicações e falhas); as quatro categorias somam os eventos daquele recurso no recorte. A linha Usuários exibe separadamente usuários ativos distintos no período. O layout reutiliza o padrão visual de Features, com rolagem horizontal para manter os quatro cards juntos em telas menores. As mesmas regras são aplicadas na demonstração/importação e no modo API.

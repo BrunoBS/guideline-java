@@ -117,18 +117,23 @@ function readDataset(input) {
  }
  return {events:input.events,types:catalog};
 }
-function renderFeatureSummary(rows) {
- const featureLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras'};
+function renderFeatureSummary(rows, options={}) {
+ const structure=options.structure===true;
+ const featureLabels=structure?{WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ENVIRONMENT:'Ambientes'}:{PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras'};
  const excluded=new Set(['PACKAGE','ACCOUNT','WORKSPACE','APPLICATION','ENVIRONMENT']);
- const visible=rows.filter(row=>!excluded.has(row.feature));
- for(const code of Object.keys(featureLabels))if(!visible.some(row=>row.feature===code)&&(!$('feature').value||$('feature').value===code))visible.push({feature:code,service:'',created:0,updated:0,deactivated:0,reactivated:0,published:0});
+ const visible=rows.filter(row=>structure?Object.hasOwn(featureLabels,row.feature):!excluded.has(row.feature));
+ for(const code of Object.keys(featureLabels))if(!visible.some(row=>row.feature===code)&&(!$('feature').value||$('feature').value===code))visible.push({feature:code,service:'',created:0,updated:0,deactivated:0,reactivated:0,published:0,other:0});
  if(!visible.length)return empty('Nenhuma feature de recurso neste recorte.');
  const order=Object.keys(featureLabels);
  visible.sort((a,b)=>(order.includes(a.feature)?order.indexOf(a.feature):99)-(order.includes(b.feature)?order.indexOf(b.feature):99)||a.feature.localeCompare(b.feature)||(a.service||'').localeCompare(b.service||''));
- const indicators=[['created','Criadas'],['updated','Atualizadas'],['deactivated','Desativadas'],['reactivated','Reativadas'],['published','Publicadas']];
- return '<div class="feature-summary-list">'+visible.map(row=>'<section class="feature-summary-row" data-feature="'+escape(row.feature)+'"><div class="feature-summary-heading"><h3>'+escape(featureLabels[row.feature]||row.feature)+'</h3>'+(row.service?'<small>'+escape(row.service)+'</small>':'')+'</div><div class="feature-summary-scroll"><div class="feature-summary-cards">'+indicators.map(([field,label])=>'<article class="metric" data-indicator="'+field+'"><span>'+label+'</span><strong>'+((loaded||window.AuditInsights?.ready)?(row[field]==null?'—':number(row[field])):'—')+'</strong><small>'+(row[field]==null?'Ainda não disponível na API':'Eventos no período')+'</small></article>').join('')+'</div></div></section>').join('')+'</div>';
+ const indicators=structure?[['created','Criadas'],['updated','Atualizadas'],['deactivated','Desativadas'],['other','Outros']]:[['created','Criadas'],['updated','Atualizadas'],['deactivated','Desativadas'],['reactivated','Reativadas'],['published','Publicadas']];
+ return '<div class="feature-summary-list">'+visible.map(row=>'<section class="feature-summary-row" data-feature="'+escape(row.feature)+'"><div class="feature-summary-heading"><h3>'+escape(featureLabels[row.feature]||row.feature)+'</h3>'+(row.service?'<small>'+escape(row.service)+'</small>':'')+'</div><div class="feature-summary-scroll"><div class="feature-summary-cards'+(structure?' structure-summary-cards':'')+'">'+indicators.map(([field,label])=>'<article class="metric" data-indicator="'+field+'"><span>'+label+'</span><strong>'+((loaded||window.AuditInsights?.ready)?(row[field]==null?'—':number(row[field])):'—')+'</strong><small>'+(row[field]==null?'Ainda não disponível na API':'Eventos no período')+'</small></article>').join('')+'</div></div></section>').join('')+'</div>';
 }
 window.renderAuditFeatureSummary=renderFeatureSummary;
+function renderStructureSummary(rows,activeUsers){
+ return renderFeatureSummary(rows,{structure:true})+'<section class="feature-summary-row users-summary-row"><div class="feature-summary-heading"><h3>Usuários</h3></div><div class="feature-summary-cards users-summary-cards">'+metric('Usuários ativos no período',activeUsers,'Pessoas distintas que iniciaram ações no recorte')+'</div></section>';
+}
+window.renderAuditStructureSummary=renderStructureSummary;
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ ((loaded||window.AuditInsights?.ready)?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
 let selectedServiceTab='';
 let selectedChartFeature='';
@@ -245,6 +250,15 @@ function render() {
   return root&&root.accountIdentifier===e.accountIdentifier&&types.get(root.eventType).grouping&&
    !sameResource(e,root)&&['SUCCESS','FAILURE'].includes(types.get(e.eventType).outcome);
  }),e=>JSON.stringify([e.originEventIdentifier,identity(e)]));
+ const summaryRows=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,rows])=>({
+  feature:rows[0].featureCode,service:rows[0].microserviceCode,
+  created:rows.filter(e=>e.eventType==='CREATED').length,
+  updated:rows.filter(e=>e.eventType==='UPDATED').length,
+  deactivated:rows.filter(e=>e.eventType==='DEACTIVATED').length,
+  reactivated:rows.filter(e=>['ACTIVATED','REACTIVATED'].includes(e.eventType)).length,
+  published:rows.filter(e=>e.eventType==='PUBLISHED').length,
+  other:rows.filter(e=>!['CREATED','UPDATED','DEACTIVATED'].includes(e.eventType)).length
+ }));
  const summaryGroup=(title,caption,content)=>'<section class="summary-group"><div class="summary-group-heading"><h3>'+title+'</h3><span>'+caption+'</span></div><div class="kpis">'+content+'</div></section>';
  $('kpis').innerHTML=
  summaryGroup('Motor de promoção','Pacotes e execuções no período',
@@ -256,19 +270,8 @@ function render() {
   metric('Taxa de sucesso',packageExecuted?(packageSuccess/packageExecuted*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—','Sucessos sobre pacotes executados')+
   metric('Tempo médio de execução',duration==null?'—':number(Math.round(duration))+' min','Início efetivo até sucesso ou falha')+
   metric('Recursos processados',processedResources,'Recursos com resultado, por agrupamento'))+
- '<section class="summary-group">'+renderFeatureSummary(group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,rows])=>({
-  feature:rows[0].featureCode,service:rows[0].microserviceCode,
-  created:rows.filter(e=>e.eventType==='CREATED').length,
-  updated:rows.filter(e=>e.eventType==='UPDATED').length,
-  deactivated:rows.filter(e=>e.eventType==='DEACTIVATED').length,
-  reactivated:rows.filter(e=>['ACTIVATED','REACTIVATED'].includes(e.eventType)).length,
-  published:rows.filter(e=>e.eventType==='PUBLISHED').length
- })))+'</section>'+
- summaryGroup('Estrutura e uso','Conta, plataforma e participação dos usuários',
-  metric('Aplicações criadas',featureCreated(['APPLICATION']),'Eventos CREATED da feature')+
-  metric('Workspaces criados',featureCreated(['WORKSPACE']),'Eventos CREATED da feature')+
-  metric('Ambientes criados',featureCreated(['ENVIRONMENT']),'Eventos CREATED da feature ENVIRONMENT')+
-  metric('Usuários ativos no período',countDistinct(origins,e=>e.actorIdentifier),'Atores distintos no período'));
+ '<section class="summary-group">'+renderFeatureSummary(summaryRows)+'</section>'+
+ '<section class="summary-group">'+renderStructureSummary(summaryRows,countDistinct(origins,e=>e.actorIdentifier))+'</section>';
  document.querySelectorAll('#kpis .summary-group').forEach((panel,i)=>{
   panel.id='summary-panel-'+i;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','summary-tab-'+i);panel.tabIndex=0;panel.hidden=i!==selectedSummaryTab;
  });

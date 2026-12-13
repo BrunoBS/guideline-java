@@ -30,6 +30,13 @@ assert.equal(apiFeature.querySelector('[data-indicator="created"] strong').textC
 assert.equal(apiFeature.querySelector('[data-indicator="reactivated"] strong').textContent,'—');
 assert.match(apiFeature.querySelector('[data-indicator="reactivated"]').textContent,/Ainda não disponível/);
 data.features[0].reactivated=0;
+$('summary-tab-2').click();await tick();
+assert.equal($('summary-panel-2').hidden,false);
+const apiStructures=[...$('summary-panel-2').querySelectorAll('[data-feature]')];
+assert.deepEqual(apiStructures.map(row=>row.dataset.feature),['WORKSPACE','APPLICATION','ENVIRONMENT']);
+for(const row of apiStructures)assert.deepEqual([...row.querySelectorAll('.metric > span')].map(el=>el.textContent),['Criadas','Atualizadas','Desativadas','Outros']);
+assert.equal($('summary-panel-2').querySelector('.users-summary-row strong').textContent,'3');
+$('summary-tab-1').click();await tick();
 $('service').value='config';$('service').dispatchEvent(new w.Event('change'));await tick();assert.match(calls.at(-1).url,/microserviceCode=config/);
 assert.equal($('summary-panel-1').querySelector('[data-feature="PARAMETER_KEY"] [data-indicator="reactivated"] strong').textContent,'0');
 data.granularity='MONTH';data.activity=[{day:'2026-11-01',startDate:'2026-11-01',endDate:'2026-11-30',auditedEvents:12,userActions:8,partial:true,pending:false}];
@@ -43,6 +50,15 @@ for(const row of demoFeatureRows)assert.equal(row.querySelectorAll('.feature-sum
 const demoKey=$('summary-panel-1').querySelector('[data-feature="PARAMETER_KEY"]');
 assert.ok(Number(demoKey.querySelector('[data-indicator="reactivated"] strong').textContent)>0);
 assert.equal($('summary-panel-1').querySelector('[data-feature="WORKSPACE"]'),null);
+const structurePanel=$('summary-panel-2');
+for(const code of ['WORKSPACE','APPLICATION','ENVIRONMENT']){
+ const row=structurePanel.querySelector('[data-feature="'+code+'"]');
+ assert.equal(row.querySelectorAll('.metric').length,4);
+ const events=w.AUDIT_DEMO_DATA.events.filter(event=>event.accountIdentifier===$('account').value&&event.featureCode===code&&event.occurredAt.slice(0,10)>=$('week').value&&event.occurredAt.slice(0,10)<=$('end').value);
+ const other=events.filter(event=>!['CREATED','UPDATED','DEACTIVATED'].includes(event.eventType)).length;
+ assert.equal(row.querySelector('[data-indicator="other"] strong').textContent,String(other));
+}
+assert.equal(structurePanel.querySelectorAll('.users-summary-row').length,1);
 // Controlled twelve-account fixture verifies Top 10 denominator, categories and filters.
 const eventTypes=[{code:'CREATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
  {code:'UPDATED',settings:{grouping:false,eventTerminal:[],outcome:'NONE'}},
