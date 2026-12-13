@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const categories=[['created','Criações','#2859c7'],['updated','Atualizações','#0a867c'],['deactivated','Desativações','#b78024'],['deleted','Remoções','#b64c63'],['published','Publicações','#7957c5'],['other','Outros eventos','#64748b']];
 const withOther=row=>({...row,other:Math.max(0,row.events-categories.slice(0,5).reduce((n,[key])=>n+row[key],0))});
-let connection=null, request=null, sequence=0, cache=null, signature='', service='', feature='', initialOptions=true;
+let connection=null, request=null, sequence=0, cache=null, signature='', feature='', initialOptions=true;
 const api=window.AuditInsights={active:false,revisions:0,refresh,disconnect};
 const empty=text=>'<div class="empty">'+esc(text)+'</div>';
 const metric=(label,value,caption='No período selecionado')=>'<article class="metric"><span>'+esc(label)+'</span><strong>'+esc(num(value))+'</strong><small>'+esc(caption)+'</small></article>';
@@ -16,7 +16,7 @@ function clearView(message){
  $('feature-rows').innerHTML='<tr><td colspan="9">'+esc(message)+'</td></tr>';
  $('account-ranking').innerHTML='<tr><td colspan="11">'+esc(message)+'</td></tr>';
  $('account-ranking-caption').textContent='Ranking de contas indisponível enquanto os dados não forem carregados.';
- $('change-count').textContent='—';$('feature-tabs').replaceChildren();$('feature-choice').replaceChildren();
+ $('change-count').textContent='—';$('feature-choice').replaceChildren();
  $('cost-basis').textContent=message;window.renderAuditCost?.();
 }
 function disconnect(){
@@ -69,15 +69,13 @@ function bars(rows,label,count){
 function renderFeatures(inputRows){
  const rows=inputRows.map(withOther);
  const features=rows.filter(r=>r.feature!=='PACKAGE');
- const services=[...new Set(features.map(r=>r.service))];
- if(!services.includes(service))service=services[0]||'';
- $('feature-tabs').innerHTML=services.map((s,i)=>'<button type="button" role="tab" aria-selected="'+(s===service)+'" tabindex="'+(s===service?0:-1)+'" data-api-service="'+esc(s)+'">'+esc(s)+'</button>').join('');
- const serviceRows=features.filter(r=>r.service===service);
- if(!serviceRows.some(r=>r.feature===feature))feature='';
- const total=row=>categories.reduce((n,[key])=>n+row[key],0);
- $('feature-choice').innerHTML='<option value="">Total do serviço · '+num(serviceRows.reduce((n,r)=>n+total(r),0))+' eventos</option>'+serviceRows.map(r=>'<option value="'+esc(r.feature)+'">'+esc(r.feature)+' · '+num(total(r))+' eventos</option>').join('');
+ const featureCodes=[...new Set(features.map(r=>r.feature))].sort();
+ if(!featureCodes.includes(feature))feature='';
+ const total=rows=>rows.reduce((sum,row)=>sum+row.events,0);
+ $('feature-choice').innerHTML='<option value="">Todas as features · '+num(total(features))+' eventos</option>'+featureCodes.map(code=>'<option value="'+esc(code)+'">'+esc(code)+' · '+num(total(features.filter(row=>row.feature===code)))+' eventos</option>').join('');
  $('feature-choice').value=feature;
- const selected=feature?serviceRows.filter(r=>r.feature===feature):serviceRows;
+ $('feature-choice').disabled=!featureCodes.length;
+ const selected=feature?features.filter(r=>r.feature===feature):features;
  const counts=categories.map(([key])=>selected.reduce((n,r)=>n+r[key],0));
  const max=Math.max(1,...counts);
  $('feature-action-legend').innerHTML=categories.map(([,label,color])=>'<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
@@ -143,7 +141,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }catch(error){$('api-status').textContent=error.message;}
  });
  $('api-disconnect').addEventListener('click',()=>{disconnect();$('clear').click();clearView('Desconectado. Escolha uma fonte de dados.');document.querySelector('.badge').textContent='SEM CONEXÃO';});
- $('feature-tabs').addEventListener('click',event=>{const tab=event.target.closest('[data-api-service]');if(api.active&&tab){service=tab.dataset.apiService;feature='';renderFeatures(cache[0].data.features);}});
+
  $('feature-choice').addEventListener('change',()=>{if(api.active&&cache){feature=$('feature-choice').value;renderFeatures(cache[0].data.features);}});
 });
 })();

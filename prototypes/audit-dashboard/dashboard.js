@@ -135,7 +135,6 @@ function renderStructureSummary(rows){
 }
 window.renderAuditStructureSummary=renderStructureSummary;
 function metric(title,value,caption) { return '<article class="metric"><span>'+title+'</span><strong>'+ ((loaded||window.AuditInsights?.ready)?number(value):'—')+'</strong><small>'+caption+'</small></article>'; }
-let selectedServiceTab='';
 let selectedChartFeature='';
 let selectedSummaryTab=0;
 function renderCostSimulator(){
@@ -184,28 +183,23 @@ function render() {
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
  $('action-metrics').innerHTML=metric('Total de eventos',actionTotal,'Cinco categorias principais e outros eventos; exclui pacotes')+metric('Recursos com eventos',countDistinct(actionEvents,identity),'Recursos distintos em todas as categorias')+metric('Features com eventos',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com eventos');
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
- const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
- const tabKeys=[...new Set(featureActions.map(([,rows])=>rows[0].microserviceCode))];
- if(!tabKeys.includes(selectedServiceTab))selectedServiceTab=tabKeys[0]||'';
+ const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>e.featureCode).sort((a,b)=>b[1].length-a[1].length);
  const tabLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas',ENVIRONMENT:'Ambientes'};
- $('feature-tabs').innerHTML=tabKeys.map((code,i)=>'<button type="button" role="tab" id="feature-tab-'+i+'" aria-controls="feature-action-chart" aria-selected="'+(code===selectedServiceTab)+'" tabindex="'+(code===selectedServiceTab?'0':'-1')+'" data-service-tab="'+escape(code)+'">'+escape(code)+'</button>').join('');
- if(tabKeys.length)$('feature-action-chart').setAttribute('aria-labelledby','feature-tab-'+tabKeys.indexOf(selectedServiceTab));
- else $('feature-action-chart').removeAttribute('aria-labelledby');
  const visibleCategories=actionCategories;
- const serviceFeatures=featureActions.filter(([,rows])=>rows[0].microserviceCode===selectedServiceTab);
- const featureCodes=serviceFeatures.map(([,rows])=>rows[0].featureCode);
+ const chartFeatures=featureActions;
+ const featureCodes=chartFeatures.map(([,rows])=>rows[0].featureCode);
  if(!featureCodes.includes(selectedChartFeature))selectedChartFeature='';
- const serviceRows=serviceFeatures.flatMap(([,rows])=>rows);
+ const availableRows=chartFeatures.flatMap(([,rows])=>rows);
  const totalFor=rows=>rows.length;
- $('feature-choice').innerHTML='<option value="">Total do serviço · '+number(totalFor(serviceRows))+' eventos</option>'+serviceFeatures.map(([,rows])=>'<option value="'+escape(rows[0].featureCode)+'">'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+' · '+number(totalFor(rows))+' eventos</option>').join('');
+ $('feature-choice').innerHTML='<option value="">Todas as features · '+number(totalFor(availableRows))+' eventos</option>'+chartFeatures.map(([,rows])=>'<option value="'+escape(rows[0].featureCode)+'">'+escape(tabLabels[rows[0].featureCode]||rows[0].featureCode)+' · '+number(totalFor(rows))+' eventos</option>').join('');
  $('feature-choice').value=selectedChartFeature;
- $('feature-choice').disabled=!serviceFeatures.length;
- const chartRows=selectedChartFeature?serviceRows.filter(e=>e.featureCode===selectedChartFeature):serviceRows;
- const chartLabel=selectedChartFeature?(tabLabels[selectedChartFeature]||selectedChartFeature):'Total do serviço';
+ $('feature-choice').disabled=!chartFeatures.length;
+ const chartRows=selectedChartFeature?availableRows.filter(e=>e.featureCode===selectedChartFeature):availableRows;
+ const chartLabel=selectedChartFeature?(tabLabels[selectedChartFeature]||selectedChartFeature):'Todas as features';
  const chartMax=Math.max(1,...visibleCategories.map(c=>chartRows.filter(e=>eventCategory(e)===c.code).length));
  const axisMax=Math.max(4,Math.ceil(chartMax/4)*4);
  const ticks=Array.from({length:5},(_,i)=>number(axisMax*(4-i)/4));
- $('feature-action-chart').innerHTML=!serviceFeatures.length?empty('Nenhuma feature neste recorte.'):
+ $('feature-action-chart').innerHTML=!chartFeatures.length?empty('Nenhuma feature neste recorte.'):
  '<div class="service-chart-heading"><strong>'+escape(chartLabel)+'</strong><span>'+number(totalFor(chartRows))+' eventos</span></div><div class="feature-column-layout"><div class="feature-y-axis" aria-hidden="true">'+ticks.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="feature-columns-scroll"><div class="feature-columns"><div class="feature-column-group"><div class="feature-column-bars">'+visibleCategories.map(c=>{
   const count=chartRows.filter(e=>eventCategory(e)===c.code).length;
   const description=chartLabel+' · '+c.label+': '+number(count);
@@ -366,19 +360,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')hideChartToo
 window.addEventListener('scroll',hideChartTooltip,true);
 window.addEventListener('resize',hideChartTooltip);
 
-$('feature-choice').addEventListener('change',()=>{selectedChartFeature=$('feature-choice').value;render();});
-$('feature-tabs').addEventListener('click',event=>{
- const tab=event.target.closest('[data-service-tab]');if(!tab)return;
- selectedServiceTab=tab.dataset.serviceTab;selectedChartFeature='';render();
- [...$('feature-tabs').querySelectorAll('[role="tab"]')].find(t=>t.dataset.serviceTab===selectedServiceTab)?.focus();
-});
-$('feature-tabs').addEventListener('keydown',event=>{
- const tabs=[...$('feature-tabs').querySelectorAll('[role="tab"]')],index=tabs.indexOf(event.target);
- if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
- event.preventDefault();
- const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
- tabs[next].click();
-});
+$('feature-choice').addEventListener('change',()=>{if(window.AuditInsights?.active)return;selectedChartFeature=$('feature-choice').value;render();});
 $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
 for(const id of ['feature','environment','week','period','end'])$(id).addEventListener('change',render);

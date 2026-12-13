@@ -268,3 +268,8 @@ O resumo do motor contém 12 cards em três linhas de quatro. Em telas pequenas,
 Na demonstração/importação, pacotes executados mantêm o último desfecho válido por conta/serviço/feature/recurso entre as solicitações do período. Os dois novos indicadores de mudança usam exatamente esse conjunto: com identificador no início ou no desfecho (trim não vazio) e sem identificador; a soma coincide com executados. Usuários que executaram pacotes são atores distintos dos eventos iniciais desse conjunto, pela mesma regra do ranking de usuários: ator informado, origem nula e outcome NONE; AUDIT_RECONCILER é o ator técnico explicitamente excluído. Outros atores técnicos dependem de classificação na fonte.
 
 No modo API, os novos campos opcionais do motor são averageSuccessfulExecutionMs, averageFailedExecutionMs, packagesWithChangeIdentifier, packagesWithoutChangeIdentifier e executingUsers. São expectativas futuras do cliente; o backend atual ainda não os expõe. Ausência aparece como traço, sem inferir médias segmentadas a partir da média geral nem confundir campos ausentes com zero.
+
+
+## Seleção de Ações por feature
+
+O painel possui somente o seletor de feature, incluindo Todas as features. As abas locais por microserviço foram retiradas. Uma feature presente em múltiplos serviços aparece uma vez no seletor e soma os eventos desses serviços no gráfico. O filtro geral de microserviço da página continua sendo respeitado. Distribuição e tabela de movimentação mantêm seus próprios recortes; o seletor local altera apenas o gráfico de ações.
