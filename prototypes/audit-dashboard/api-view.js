@@ -4,8 +4,9 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1});
-const categories=[['created','Criações','#2859c7'],['updated','Atualizações','#0a867c'],['deactivated','Desativações','#b78024'],['deleted','Remoções','#b64c63'],['published','Publicações','#7957c5'],['other','Outros eventos','#64748b']];
-const withOther=row=>({...row,other:Math.max(0,row.events-categories.slice(0,5).reduce((n,[key])=>n+row[key],0))});
+const categories=window.AuditActions.categories.map(item=>[item.field,item.label,item.color]);
+const withOther=window.AuditActions.normalizeAggregate;
+const categoryTotal=window.AuditActions.sum;
 let connection=null, request=null, sequence=0, cache=null, signature='', feature='', initialOptions=true;
 const api=window.AuditInsights={active:false,availableFeatures:[],refresh,disconnect};
 const empty=text=>'<div class="empty">'+esc(text)+'</div>';
@@ -13,8 +14,8 @@ const metric=(label,value,caption='No período selecionado')=>'<article class="m
 function clearView(message){
  api.ready=false;
  for(const id of ['kpis','daily','daily-total','type-chart','action-metrics','feature-action-chart','changes-by-feature','user-ranking','delivery-timelines','cost-metrics','cost-comparison','activity-summary','activity-summary-total'])$(id).innerHTML=empty(message);
- $('feature-rows').innerHTML='<tr><td colspan="9">'+esc(message)+'</td></tr>';
- $('account-ranking').innerHTML='<tr><td colspan="11">'+esc(message)+'</td></tr>';
+ $('feature-rows').innerHTML='<tr><td colspan="10">'+esc(message)+'</td></tr>';
+ $('account-ranking').innerHTML='<tr><td colspan="12">'+esc(message)+'</td></tr>';
  $('account-ranking-caption').textContent='Ranking de contas indisponível enquanto os dados não forem carregados.';
  $('change-count').textContent='—';$('feature-choice').replaceChildren();
  $('cost-basis').textContent=message;window.renderAuditCost?.();
@@ -76,14 +77,15 @@ function renderFeatures(inputRows){
  $('feature-choice').value=feature;
  $('feature-choice').disabled=!featureCodes.length;
  const selected=feature?features.filter(r=>r.feature===feature):features;
- const counts=categories.map(([key])=>selected.reduce((n,r)=>n+r[key],0));
+ const counts=categories.map(([key])=>categoryTotal(selected,key));
  const max=Math.max(1,...counts);
  $('feature-action-legend').innerHTML=categories.map(([,label,color])=>'<span><i style="background:'+color+'"></i>'+label+'</span>').join('');
- $('feature-action-chart').innerHTML=!selected.length?empty('Sem ações neste recorte.'):'<div class="feature-column-bars">'+categories.map(([,label,color],i)=>'<div class="service-action-column"><div class="feature-column" style="--column-height:'+counts[i]/max*100+'%;--column-color:'+color+'" role="img" aria-label="'+label+': '+num(counts[i])+'"><span class="service-column-value">'+num(counts[i])+'</span><span class="feature-column-fill"></span></div><span class="service-column-label">'+label+'</span></div>').join('')+'</div>';
- const totals=categories.map(([key])=>features.reduce((n,r)=>n+r[key],0));const sum=totals.reduce((n,v)=>n+v,0);let cursor=0;
+ $('feature-action-chart').innerHTML=!selected.length?empty('Sem ações neste recorte.'):'<div class="feature-column-bars">'+categories.map(([,label,color],i)=>'<div class="service-action-column"><div class="feature-column" style="--column-height:'+(counts[i]??0)/max*100+'%;--column-color:'+color+'" role="img" aria-label="'+label+': '+num(counts[i])+'"><span class="service-column-value">'+num(counts[i])+'</span><span class="feature-column-fill"></span></div><span class="service-column-label">'+label+'</span></div>').join('')+'</div>';
+ const totals=categories.map(([key])=>categoryTotal(features,key));const sum=features.reduce((n,row)=>n+row.events,0);const incomplete=totals.some(value=>value===null);let cursor=0;
  const slices=categories.map(([,label,color],i)=>{const start=cursor;cursor+=sum?totals[i]/sum*100:0;return color+' '+start+'% '+cursor+'%';});
- $('type-chart').innerHTML=!sum?empty('Sem ações neste recorte.'):'<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="Distribuição das ações" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+num(sum)+'</strong><span>eventos</span></div></div><div class="action-breakdown">'+categories.map(([,label],i)=>'<div class="action-breakdown-row"><span>'+label+'</span><strong>'+num(totals[i])+'</strong><span>'+num(totals[i]/sum*100)+'%</span></div>').join('')+'</div></div>';
- $('feature-rows').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.feature)+'<small>'+esc(r.service)+'</small></td>'+[...categories.map(([key])=>r[key]),r.events,r.distinctResources].map(v=>'<td>'+num(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="9">Sem atividade.</td></tr>';
+ const breakdown='<div class="action-breakdown">'+categories.map(([,label],i)=>'<div class="action-breakdown-row"><span>'+label+'</span><strong>'+num(totals[i])+'</strong><span>'+(totals[i]===null?'—':num(totals[i]/sum*100)+'%')+'</span></div>').join('')+'</div>';
+ $('type-chart').innerHTML=!sum?empty('Sem eventos neste recorte.'):incomplete?'<p class="footnote">Distribuição incompleta: a API ainda não informa reativações. Reativações e Outros eventos ficam indisponíveis até essa contagem ser fornecida.</p>'+breakdown:'<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="Distribuição das ações" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+num(sum)+'</strong><span>eventos</span></div></div>'+breakdown+'</div>';
+ $('feature-rows').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.feature)+'<small>'+esc(r.service)+'</small></td>'+[...categories.map(([key])=>r[key]),r.events,r.distinctResources].map(v=>'<td>'+num(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="10">Sem atividade.</td></tr>';
 }
 function render([overview,motor]){
  const metadata=overview.metadata,d=overview.data,m=motor.data;
@@ -102,7 +104,7 @@ function render([overview,motor]){
  [],
  []];
  const selected=Number(document.querySelector('[data-summary-tab][aria-selected="true"]')?.dataset.summaryTab||0);
- $('kpis').innerHTML=groups.map((rows,i)=>'<section class="summary-group" role="tabpanel" id="summary-panel-'+i+'" aria-labelledby="summary-tab-'+i+'" '+(i===selected?'':'hidden')+'>'+(i===1?window.renderAuditFeatureSummary(d.features.map(row=>({...row,reactivated:row.reactivated??row.activated??null}))):i===2?window.renderAuditStructureSummary(d.features.map(row=>({...row,other:Math.max(0,row.events-row.created-row.updated-row.deactivated)}))):'<div class="kpis">'+rows.map(([label,value])=>label==='Taxa de sucesso'?'<article class="metric"><span>'+label+'</span><strong>'+(value==null?'—':num(value)+'%')+'</strong></article>':label.startsWith('Tempo médio das execuções')?'<article class="metric"><span>'+label+'</span><strong>'+(value==null?'—':num(value/60000)+' min')+'</strong><small>Início efetivo indisponível quando não registrado</small></article>':metric(label,value,value==null?'Ainda não disponível na API':'No período selecionado')).join('')+'</div>')+'</section>').join('');
+ $('kpis').innerHTML=groups.map((rows,i)=>'<section class="summary-group" role="tabpanel" id="summary-panel-'+i+'" aria-labelledby="summary-tab-'+i+'" '+(i===selected?'':'hidden')+'>'+(i===1?window.renderAuditFeatureSummary(d.features.map(withOther)):i===2?window.renderAuditStructureSummary(d.features.map(withOther)):'<div class="kpis">'+rows.map(([label,value])=>label==='Taxa de sucesso'?'<article class="metric"><span>'+label+'</span><strong>'+(value==null?'—':num(value)+'%')+'</strong></article>':label.startsWith('Tempo médio das execuções')?'<article class="metric"><span>'+label+'</span><strong>'+(value==null?'—':num(value/60000)+' min')+'</strong><small>Início efetivo indisponível quando não registrado</small></article>':metric(label,value,value==null?'Ainda não disponível na API':'No período selecionado')).join('')+'</div>')+'</section>').join('');
  for(const [field,target,suffix] of [['userActions','daily',''],['auditedEvents','daily-total','-total']]){
   const max=Math.max(1,...d.activity.map(r=>r[field]??0));
   $(target).innerHTML=d.activity.map(r=>'<div class="day" title="'+esc((r.startDate||r.day)+' a '+(r.endDate||r.day))+(r[field]==null?' · Não consolidado':r.partial?' · Dados parciais':r.pending?' · Atualização pendente':'')+'"><span class="day-value">'+num(r[field])+'</span><div class="bar-pair"><div class="bar teal" style="height:'+(r[field]??0)/max*100+'%"></div></div><span class="day-label">'+esc((r.startDate||r.day).slice(5)+(d.granularity==='MONTH'?' / mês':d.granularity==='WEEK'?' / semana':''))+'</span></div>').join('');
@@ -111,12 +113,12 @@ function render([overview,motor]){
  }
  renderFeatures(d.features);
  const actionTotal=d.features.filter(r=>r.feature!=='PACKAGE').reduce((n,r)=>n+r.events,0);
- $('action-metrics').innerHTML=metric('Total de eventos',actionTotal,'Inclui outros eventos; exclui pacotes')+metric('Recursos com ações principais',d.resourcesWithActions,'Cinco categorias principais; demais recursos ainda não expostos pela API')+metric('Features com eventos',d.features.filter(r=>r.feature!=='PACKAGE'&&r.events>0).length);
+ $('action-metrics').innerHTML=metric('Total de eventos',actionTotal,'Inclui outros eventos; exclui pacotes')+metric('Recursos com ações (parcial)',d.resourcesWithActions,'Contagem da API ainda não inclui reativações e outros eventos')+metric('Features com eventos',d.features.filter(r=>r.feature!=='PACKAGE'&&r.events>0).length);
  $('change-count').textContent=num(d.changes);
  $('changes-by-feature').innerHTML=bars(d.changesByFeature,r=>r.service+' / '+r.feature,r=>r.changes);
  $('user-ranking').innerHTML=bars(d.topUsers,r=>r.actor,r=>r.actions);
  $('users').querySelector('p').textContent='Mais ações iniciadas nesta conta e período';
- $('account-ranking').innerHTML='<tr><td colspan="11">Ranking de contas indisponível nesta consulta. A API precisa fornecer o ranking administrativo global.</td></tr>';
+ $('account-ranking').innerHTML='<tr><td colspan="12">Ranking de contas indisponível nesta consulta. A API precisa fornecer o ranking administrativo global.</td></tr>';
  $('account-ranking-caption').textContent='A consulta atual retorna uma conta; não permite calcular participação entre contas.';
  $('delivery-timelines').innerHTML=empty('Indicador indisponível: trajetória da revisão ainda não definida na fonte.');
  api.availableFeatures=d.features.map(row=>row.feature);

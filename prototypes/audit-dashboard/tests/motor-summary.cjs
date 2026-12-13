@@ -18,7 +18,7 @@ execution('E','PROMOTION_FAILED',40,'   ',null,null);
 const eventTypes=[{code:'PROMOTION_REQUESTED',settings:{grouping:true,eventTerminal:['PROMOTED','PROMOTION_FAILED','PROMOTION_TIMED_OUT'],outcome:'NONE'}},
  ...[['PROMOTED','SUCCESS'],['PROMOTION_FAILED','FAILURE'],['PROMOTION_TIMED_OUT','TIMEOUT']].map(([code,outcome])=>({code,settings:{grouping:false,eventTerminal:[],outcome}}))];
 w.AUDIT_DEMO_DATA={events,eventTypes};w.AUDIT_DEMO_EXECUTION_STARTS=starts;
-w.eval(fs.readFileSync(path.join(base,'cost-simulator.js'),'utf8'));w.eval(fs.readFileSync(path.join(base,'dashboard.js'),'utf8'));
+w.eval(fs.readFileSync(path.join(base,'event-categories.js'),'utf8'));w.eval(fs.readFileSync(path.join(base,'cost-simulator.js'),'utf8'));w.eval(fs.readFileSync(path.join(base,'dashboard.js'),'utf8'));
 const cards=()=>[...$('summary-panel-0').querySelectorAll('.metric')];
 const value=label=>cards().find(card=>card.querySelector('span').textContent===label).querySelector('strong').textContent;
 assert.equal(cards().length,12);

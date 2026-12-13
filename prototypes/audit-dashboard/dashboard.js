@@ -3,22 +3,15 @@
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = value => value.toLocaleString('pt-BR');
-const labels = {CREATED:'Criação',UPDATED:'Edição',ACTIVATED:'Ativação',DEACTIVATED:'Desativação',DELETED:'Exclusão',PUBLISH_REQUESTED:'Publicação solicitada',PUBLISHED:'Publicação concluída',PUBLISH_FAILED:'Publicação falhou',PROMOTION_REQUESTED:'Promoção solicitada',PROMOTED:'Promoção concluída',PROMOTION_FAILED:'Promoção falhou',ROLLBACK_REQUESTED:'Rollback solicitado',ROLLBACK:'Rollback concluído',ROLLBACK_FAILED:'Rollback falhou',UNHANDLED_FAILURE:'Falha não tratada',PUBLISH_TIMED_OUT:'Timeout de publicação',PROMOTION_TIMED_OUT:'Timeout de promoção',ROLLBACK_TIMED_OUT:'Timeout de rollback'};
+const labels = {CREATED:'Criação',UPDATED:'Edição',ACTIVATED:'Reativação',REACTIVATED:'Reativação',DEACTIVATED:'Desativação',DELETED:'Exclusão',PUBLISH_REQUESTED:'Publicação solicitada',PUBLISHED:'Publicação concluída',PUBLISH_FAILED:'Publicação falhou',PROMOTION_REQUESTED:'Promoção solicitada',PROMOTED:'Promoção concluída',PROMOTION_FAILED:'Promoção falhou',ROLLBACK_REQUESTED:'Rollback solicitado',ROLLBACK:'Rollback concluído',ROLLBACK_FAILED:'Rollback falhou',UNHANDLED_FAILURE:'Falha não tratada',PUBLISH_TIMED_OUT:'Timeout de publicação',PROMOTION_TIMED_OUT:'Timeout de promoção',ROLLBACK_TIMED_OUT:'Timeout de rollback'};
 const dayFormatter = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
 const day = timestamp => {
  const parts = Object.fromEntries(dayFormatter.formatToParts(new Date(timestamp)).map(p => [p.type,p.value]));
  return parts.year+'-'+parts.month+'-'+parts.day;
 };
 const displayTime = value => new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});
-const actionCategories=[
- {code:'CREATED',label:'Criações',color:'#2859c7'},
- {code:'UPDATED',label:'Atualizações',color:'#0a867c'},
- {code:'DEACTIVATED',label:'Desativações',color:'#b78024'},
- {code:'DELETED',label:'Remoções',color:'#b64c63'},
- {code:'PUBLISHED',label:'Publicações',color:'#7957c5'},
- {code:'OTHER',label:'Outros eventos',color:'#64748b'}
-];
-const eventCategory = event => actionCategories.slice(0,5).some(c=>c.code===event.eventType)?event.eventType:'OTHER';
+const actionCategories=window.AuditActions.categories;
+const eventCategory=event=>window.AuditActions.categoryOf(event.eventType);
 let events = [], types = new Map(), loaded = false, scoped = [], demoMode = false;
 const identity = event => JSON.stringify([event.microserviceCode,event.featureCode,event.resourceIdentifier]);
 const sameResource = (a,b) => identity(a) === identity(b);
@@ -122,11 +115,11 @@ function renderFeatureSummary(rows, options={}) {
  const featureLabels=structure?{WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ENVIRONMENT:'Ambientes'}:{PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras'};
  const excluded=new Set(['PACKAGE','ACCOUNT','WORKSPACE','APPLICATION','ENVIRONMENT']);
  const visible=rows.filter(row=>structure?Object.hasOwn(featureLabels,row.feature):!excluded.has(row.feature));
- for(const code of Object.keys(featureLabels))if(!visible.some(row=>row.feature===code)&&(!$('feature').value||$('feature').value===code))visible.push({feature:code,service:'',created:0,updated:0,deactivated:0,reactivated:0,published:0,other:0});
+ for(const code of Object.keys(featureLabels))if(!visible.some(row=>row.feature===code)&&(!$('feature').value||$('feature').value===code))visible.push({feature:code,service:'',created:0,updated:0,deactivated:0,reactivated:0,deleted:0,published:0,other:0});
  if(!visible.length)return empty('Nenhuma feature de recurso neste recorte.');
  const order=Object.keys(featureLabels);
  visible.sort((a,b)=>(order.includes(a.feature)?order.indexOf(a.feature):99)-(order.includes(b.feature)?order.indexOf(b.feature):99)||a.feature.localeCompare(b.feature)||(a.service||'').localeCompare(b.service||''));
- const indicators=structure?[['created','Criadas'],['updated','Atualizadas'],['deactivated','Desativadas'],['other','Outros']]:[['created','Criadas'],['updated','Atualizadas'],['deactivated','Desativadas'],['reactivated','Reativadas'],['published','Publicadas']];
+ const indicators=actionCategories.map(item=>[item.field,item.summaryLabel]);
  return '<div class="feature-summary-list">'+visible.map(row=>'<section class="feature-summary-row" data-feature="'+escape(row.feature)+'"><div class="feature-summary-heading"><h3>'+escape(featureLabels[row.feature]||row.feature)+'</h3>'+(row.service?'<small>'+escape(row.service)+'</small>':'')+'</div><div class="feature-summary-scroll"><div class="feature-summary-cards'+(structure?' structure-summary-cards':'')+'">'+indicators.map(([field,label])=>'<article class="metric" data-indicator="'+field+'"><span>'+label+'</span><strong>'+((loaded||window.AuditInsights?.ready)?(row[field]==null?'—':number(row[field])):'—')+'</strong><small>'+(row[field]==null?'Ainda não disponível na API':'Eventos no período')+'</small></article>').join('')+'</div></div></section>').join('')+'</div>';
 }
 window.renderAuditFeatureSummary=renderFeatureSummary;
@@ -176,7 +169,7 @@ function render() {
  $('type-chart').innerHTML=!actionTotal?empty('Nenhum evento neste recorte.') :
  '<div class="action-donut-layout"><div class="action-donut" role="img" aria-label="'+escape(chartDescription)+'" style="background:conic-gradient('+slices.join(',')+')"><div class="donut-center"><strong>'+number(actionTotal)+'</strong><span>eventos no período</span></div></div><div class="action-breakdown">'+actionCounts.map(c=>
  '<div class="action-breakdown-row" data-action="'+c.code+'"><span class="action-name"><i style="background:'+c.color+'"></i>'+c.label+'</span><strong class="action-count">'+number(c.count)+'</strong><span class="action-percent">'+percent(c.count/actionTotal)+'</span></div>').join('')+'</div></div>';
- $('action-metrics').innerHTML=metric('Total de eventos',actionTotal,'Cinco categorias principais e outros eventos; exclui pacotes')+metric('Recursos com eventos',countDistinct(actionEvents,identity),'Recursos distintos em todas as categorias')+metric('Features com eventos',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com eventos');
+ $('action-metrics').innerHTML=metric('Total de eventos',actionTotal,'Seis categorias principais e outros eventos; exclui pacotes')+metric('Recursos com eventos',countDistinct(actionEvents,identity),'Recursos distintos em todas as categorias')+metric('Features com eventos',countDistinct(actionEvents,e=>JSON.stringify([e.microserviceCode,e.featureCode])),'Combinações de serviço e feature com eventos');
  $('feature-action-legend').innerHTML=actionCategories.map(c=>'<span><i style="background:'+c.color+'"></i>'+c.label+'</span>').join('');
  const featureActions=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>e.featureCode).sort((a,b)=>b[1].length-a[1].length);
  const tabLabels={PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas',ENVIRONMENT:'Ambientes'};
@@ -201,7 +194,7 @@ function render() {
   return '<div class="service-action-column"><button type="button" class="feature-column" data-action="'+c.code+'" data-count="'+count+'" style="--column-height:'+count/axisMax*100+'%;--column-color:'+c.color+'" aria-label="'+escape(description)+'"><span class="service-column-value">'+number(count)+'</span><span class="feature-column-fill"></span></button><span class="service-column-label">'+c.label+'</span></div>';
  }).join('')+'</div></div></div></div></div>';
  const features=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).sort((a,b)=>b[1].length-a[1].length);
- $('feature-rows').innerHTML=!features.length?'<tr><td colspan="9">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+actionCategories.map(c=>'<td>'+number(rows.filter(e=>eventCategory(e)===c.code).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
+ $('feature-rows').innerHTML=!features.length?'<tr><td colspan="10">'+empty()+'</td></tr>':features.map(([,rows])=>'<tr><td>'+escape(rows[0].featureCode)+'<small>'+escape(rows[0].microserviceCode)+'</small></td>'+actionCategories.map(c=>'<td>'+number(rows.filter(e=>eventCategory(e)===c.code).length)+'</td>').join('')+'<td>'+number(rows.length)+'</td><td>'+number(countDistinct(rows,identity))+'</td></tr>').join('');
  const roots=events.filter(e=>e.accountIdentifier===$('account').value&&!e.originEventIdentifier&&types.get(e.eventType).grouping&&days.includes(day(e.occurredAt))&&
  (scope(e)||events.some(c=>c.originEventIdentifier===e.identifier&&scope(c))));
  const summaries=roots.map(root=>{
@@ -246,12 +239,7 @@ function render() {
  }),e=>JSON.stringify([e.originEventIdentifier,identity(e)]));
  const summaryRows=group(scoped,e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,rows])=>({
   feature:rows[0].featureCode,service:rows[0].microserviceCode,
-  created:rows.filter(e=>e.eventType==='CREATED').length,
-  updated:rows.filter(e=>e.eventType==='UPDATED').length,
-  deactivated:rows.filter(e=>e.eventType==='DEACTIVATED').length,
-  reactivated:rows.filter(e=>['ACTIVATED','REACTIVATED'].includes(e.eventType)).length,
-  published:rows.filter(e=>e.eventType==='PUBLISHED').length,
-  other:rows.filter(e=>!['CREATED','UPDATED','DEACTIVATED'].includes(e.eventType)).length
+  ...Object.fromEntries(actionCategories.map(category=>[category.field,rows.filter(event=>eventCategory(event)===category.code).length]))
  }));
  const summaryGroup=(title,caption,content)=>'<section class="summary-group"><div class="summary-group-heading"><h3>'+title+'</h3><span>'+caption+'</span></div><div class="kpis">'+content+'</div></section>';
  $('kpis').innerHTML=
@@ -277,7 +265,7 @@ function render() {
  $('user-ranking').innerHTML=!users.length?empty('Sem ações de origem com ator identificado.') : users.slice(0,10).map(([actor,rows],i)=>'<div class="rank"><span class="position">'+String(i+1).padStart(2,'0')+'</span><div><button type="button" data-actor="'+escape(actor)+'">'+escape(actor)+'</button><div class="track"><div class="fill" style="width:'+rows.length/users[0][1].length*100+'%"></div></div></div><strong>'+number(rows.length)+'</strong></div>').join('');
  const accountEvents=events.filter(e=>scope(e,true)&&days.includes(day(e.occurredAt)));
  const accountRows=group(accountEvents,e=>e.accountIdentifier).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
- $('account-ranking').innerHTML=!accountRows.length?'<tr><td colspan="11">Sem eventos neste recorte.</td></tr>':accountRows.slice(0,10).map(([account,rows],i)=>
+ $('account-ranking').innerHTML=!accountRows.length?'<tr><td colspan="12">Sem eventos neste recorte.</td></tr>':accountRows.slice(0,10).map(([account,rows],i)=>
   '<tr data-account="'+escape(account)+'"><td>'+String(i+1).padStart(2,'0')+'</td><td>'+escape(demoMode?(window.AUDIT_DEMO_LABELS?.[account]||account):account)+'</td>'+actionCategories.map(c=>'<td>'+number(rows.filter(e=>eventCategory(e)===c.code).length)+'</td>').join('')+'<td><strong>'+number(rows.length)+'</strong></td><td>'+number(countDistinct(rows.filter(action),e=>e.actorIdentifier))+'</td><td>'+percent(rows.length/accountEvents.length)+'</td></tr>').join('');
  $('account-ranking-caption').textContent=number(accountRows.length)+' contas com atividade · '+number(accountEvents.length)+' eventos no recorte. Ranking compara todas as contas carregadas; o seletor Conta não restringe esta tabela.';
  const timelines=demoMode?(window.AUDIT_DEMO_TIMELINES||[]).filter(t=>(!$('feature').value||t.feature===$('feature').value)&&(!$('service').value||t.service===$('service').value)):[];

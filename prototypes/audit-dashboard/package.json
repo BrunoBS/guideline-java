@@ -1,1 +1,1 @@
-{"private":true,"scripts":{"test":"node tests/api-view.cjs && node tests/cost-simulator.cjs && node tests/motor-summary.cjs"},"devDependencies":{"jsdom":"26.1.0"}}
+{"private":true,"scripts":{"test":"node tests/api-view.cjs && node tests/cost-simulator.cjs && node tests/motor-summary.cjs && node tests/event-categories.cjs"},"devDependencies":{"jsdom":"26.1.0"}}

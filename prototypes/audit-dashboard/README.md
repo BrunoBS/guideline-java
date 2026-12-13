@@ -241,7 +241,7 @@ Dentro desta pasta: `npm install` e `npm test`. JSDOM é dependência apenas de 
 
 ## Outros eventos e ranking de contas
 
-Distribuição e ações por feature incluem seis categorias mutuamente exclusivas: CREATED, UPDATED, DEACTIVATED, DELETED, PUBLISHED e Outros eventos (todos os demais códigos, inclusive novos tipos de catálogo). Pacotes continuam excluídos desses dois gráficos. A movimentação por feature mantém todas as features e mostra as seis categorias, o total e recursos distintos. No modo API, Outros = events − soma das cinco categorias, sem nova classificação no backend.
+Distribuição e ações por feature incluem sete categorias mutuamente exclusivas: CREATED, UPDATED, DEACTIVATED, reativações (ACTIVATED/REACTIVATED), DELETED, PUBLISHED e Outros eventos (todos os demais códigos). Pacotes continuam excluídos desses dois gráficos. A movimentação por feature mantém todas as features e mostra as sete categorias, o total e recursos distintos. No modo API, Outros = events − soma das seis categorias principais; se faltar reactivated/activated, reativações e Outros ficam indisponíveis e a pizza não é calculada com uma fatia desconhecida.
 
 O Top 10 contas compara todas as contas dos dados carregados, ignorando somente o seletor Conta e respeitando período/serviço/feature/ambiente. Conta todos os eventos, inclusive pacotes e eventos automáticos; usuários ativos continuam sendo atores distintos de ações iniciadas. Participação = total da conta / total de todas as contas do recorte, não somente Top 10. Desempate por identificador. Nomes só vêm dos rótulos explícitos de demonstração; importação mostra identificadores.
 
@@ -250,14 +250,14 @@ O ranking ainda não está no contrato administrativo da API: no modo API a tabe
 
 ## Resumo por feature
 
-A aba Features exibe uma linha por feature (identificada também pelo serviço), com cinco cards fixos: Criadas, Atualizadas, Desativadas, Reativadas e Publicadas. Chaves, menus, itens de menu, toggles, rotas e regras têm linhas próprias. Features adicionais presentes nos eventos também aparecem; estrutura e pacotes permanecem nas suas abas. Em telas pequenas, a linha possui rolagem horizontal para manter os cinco cards juntos.
+A aba Features exibe uma linha por feature (identificada também pelo serviço), com sete cards fixos: Criadas, Atualizadas, Desativadas, Reativadas, Removidas, Publicadas e Outros eventos. Chaves, menus, itens de menu, toggles, rotas e regras têm linhas próprias. Features adicionais presentes nos eventos também aparecem; estrutura e pacotes permanecem nas suas abas. Em telas pequenas, a linha possui rolagem horizontal para manter os sete cards juntos.
 
 Na demonstração/importação, reativações contam ACTIVATED ou REACTIVATED; o mock registra ACTIVATED após uma desativação. Na API, o card lê reactivated ou activated quando exposto; enquanto esse atributo não existir, mostra indisponibilidade, sem transformar ausência do campo em zero. Publicadas mantém a contagem PUBLISHED adotada pelo protótipo.
 
 
 ## Linhas da aba Estrutura
 
-Workspaces, aplicações e ambientes mostram uma linha por serviço/feature com Criadas, Atualizadas, Desativadas e Outros. Outros contém todos os eventos fora de CREATED, UPDATED e DEACTIVATED (incluindo ativações, publicações e falhas); as quatro categorias somam os eventos daquele recurso no recorte. A aba contém somente essas três features; a linha de usuários foi removida, sem criar outro agrupamento. O layout reutiliza o padrão visual de Features, com rolagem horizontal para manter os quatro cards juntos em telas menores. As mesmas regras são aplicadas na demonstração/importação e no modo API.
+Workspaces, aplicações e ambientes mostram a mesma linha de sete categorias de Features. Outros eventos exclui as seis categorias principais, incluindo reativações; a soma das sete categorias é o total de eventos do recurso no recorte. A aba contém somente essas três features; a linha de usuários foi removida, sem criar outro agrupamento. O layout reutiliza o padrão visual de Features, com rolagem horizontal para manter os sete cards juntos em telas menores. As mesmas regras são aplicadas na demonstração/importação e no modo API.
 
 
 ## Motor: 12 indicadores, quatro por linha
@@ -272,3 +272,12 @@ No modo API, os novos campos opcionais do motor são averageSuccessfulExecutionM
 ## Seleção de Ações por feature
 
 O painel possui somente o seletor de feature, incluindo Todas as features. As abas locais por microserviço foram retiradas. Uma feature presente em múltiplos serviços aparece uma vez no seletor e soma os eventos desses serviços no gráfico. O filtro geral de microserviço da página continua sendo respeitado. Distribuição e tabela de movimentação mantêm seus próprios recortes; o seletor local altera apenas o gráfico de ações.
+
+
+## Padronização vigente das categorias
+
+`event-categories.js` é a definição compartilhada por Features, Estrutura, distribuição, ações por feature, movimentação e ranking de contas. Ordem: Criações, Atualizações, Desativações, Reativações, Remoções, Publicações, Outros eventos. ACTIVATED e REACTIVATED são aliases da categoria Reativações; cada evento é contado uma vez. Solicitações, promoções, falhas, cancelamentos e tipos futuros continuam em Outros eventos. PUBLISHED é a categoria Publicações, como antes.
+
+No modo API, `reactivated` (ou alias `activated`) ausente não significa zero. A contagem e o residual de Outros ficam nulos, com traço nas linhas/barras e indicação de distribuição incompleta, sem pizza enganosa. Com uma contagem explícita, a soma das sete categorias deve fechar com events. A contagem de recursos distintos da API segue parcial porque o backend ainda usa as cinco ações originais. Os recortes permanecem: distribuição/gráfico de ações excluem pacotes; tabela/ranking incluem pacotes. O Motor conserva seus 12 indicadores em linhas de quatro.
+
+As descrições de cinco/seis categorias e quatro cards nas seções históricas anteriores registram iterações superadas por esta padronização.

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const base=path.resolve(__dirname,'..');
 const dom=new JSDOM(fs.readFileSync(path.join(base,'index.html'),'utf8'),{runScripts:'outside-only',url:'https://dashboard.example/'});
 const w=dom.window,$=id=>w.document.getElementById(id);
-w.eval(fs.readFileSync(path.join(base,'cost-simulator.js'),'utf8'));w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+w.eval(fs.readFileSync(path.join(base,'event-categories.js'),'utf8'));w.eval(fs.readFileSync(path.join(base,'cost-simulator.js'),'utf8'));w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
 const calculate=w.AuditCost.calculate;
 const equal=calculate({quantity:4,manual:40,portal:40,hourly:100});
 assert.ok(Math.abs(equal.manualHours-2.6666666667)<1e-9);assert.equal(equal.savedHours,0);assert.equal(equal.saving,0);assert.equal(equal.reduction,0);
@@ -42,7 +42,7 @@ const integration=new JSDOM(fs.readFileSync(path.join(base,'index.html'),'utf8')
 const v=integration.window;
 const types=['CREATED','PUBLISHED','PROMOTED'].map(code=>({code,settings:{grouping:false,eventTerminal:[],outcome:code==='CREATED'?'NONE':'SUCCESS'}}));
 const records=[1,1,2,null].map((resourceRevision,i)=>({identifier:'e'+i,accountIdentifier:'account',microserviceCode:'config',featureCode:'PARAMETER_KEY',resourceIdentifier:'key',eventType:'PUBLISHED',resourceRevision,occurredAt:'2026-12-02T12:00:00Z',createdAt:'2026-12-02T12:00:01Z'}));
-v.AUDIT_DEMO_DATA={events:records,eventTypes:types};v.eval(fs.readFileSync(path.join(base,'cost-simulator.js'),'utf8'));v.eval(fs.readFileSync(path.join(base,'dashboard.js'),'utf8'));v.document.dispatchEvent(new v.Event('DOMContentLoaded'));
+v.AUDIT_DEMO_DATA={events:records,eventTypes:types};v.eval(fs.readFileSync(path.join(base,'event-categories.js'),'utf8'));v.eval(fs.readFileSync(path.join(base,'cost-simulator.js'),'utf8'));v.eval(fs.readFileSync(path.join(base,'dashboard.js'),'utf8'));v.document.dispatchEvent(new v.Event('DOMContentLoaded'));
 assert.equal(v.document.getElementById('cost-item-quantity').value,'1');
 v.document.getElementById('cost-item-quantity').value='20';v.document.getElementById('cost-item-quantity').dispatchEvent(new v.Event('input'));
 v.document.getElementById('week').value='2026-12-14';v.document.getElementById('week').dispatchEvent(new v.Event('change'));
