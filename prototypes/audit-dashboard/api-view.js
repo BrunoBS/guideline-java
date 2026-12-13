@@ -7,11 +7,11 @@ const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigi
 const categories=[['created','Criações','#2859c7'],['updated','Atualizações','#0a867c'],['deactivated','Desativações','#b78024'],['deleted','Remoções','#b64c63'],['published','Publicações','#7957c5'],['other','Outros eventos','#64748b']];
 const withOther=row=>({...row,other:Math.max(0,row.events-categories.slice(0,5).reduce((n,[key])=>n+row[key],0))});
 let connection=null, request=null, sequence=0, cache=null, signature='', feature='', initialOptions=true;
-const api=window.AuditInsights={active:false,revisions:0,refresh,disconnect};
+const api=window.AuditInsights={active:false,availableFeatures:[],refresh,disconnect};
 const empty=text=>'<div class="empty">'+esc(text)+'</div>';
 const metric=(label,value,caption='No período selecionado')=>'<article class="metric"><span>'+esc(label)+'</span><strong>'+esc(num(value))+'</strong><small>'+esc(caption)+'</small></article>';
 function clearView(message){
- api.revisions=0;api.revisionFeatures=null;api.ready=false;
+ api.ready=false;
  for(const id of ['kpis','daily','daily-total','type-chart','action-metrics','feature-action-chart','changes-by-feature','user-ranking','delivery-timelines','cost-metrics','cost-comparison','activity-summary','activity-summary-total'])$(id).innerHTML=empty(message);
  $('feature-rows').innerHTML='<tr><td colspan="9">'+esc(message)+'</td></tr>';
  $('account-ranking').innerHTML='<tr><td colspan="11">'+esc(message)+'</td></tr>';
@@ -20,7 +20,7 @@ function clearView(message){
  $('cost-basis').textContent=message;window.renderAuditCost?.();
 }
 function disconnect(){
- request?.abort();sequence++;connection=null;api.active=false;api.ready=false;api.revisions=0;api.revisionFeatures=null;cache=null;signature='';
+ request?.abort();sequence++;connection=null;api.active=false;api.ready=false;api.availableFeatures=[];cache=null;signature='';
  for(const id of ['account','service','feature','environment'])$(id).disabled=false;
  $('api-token').value='';$('api-status').textContent='Desconectado. Selecione demonstração ou importe dados para continuar.';
 }
@@ -119,8 +119,7 @@ function render([overview,motor]){
  $('account-ranking').innerHTML='<tr><td colspan="11">Ranking de contas indisponível nesta consulta. A API precisa fornecer o ranking administrativo global.</td></tr>';
  $('account-ranking-caption').textContent='A consulta atual retorna uma conta; não permite calcular participação entre contas.';
  $('delivery-timelines').innerHTML=empty('Indicador indisponível: trajetória da revisão ainda não definida na fonte.');
- api.revisions=d.publishedRevisions;
- api.revisionFeatures=Array.isArray(d.revisionsByFeature)?d.revisionsByFeature.map(row=>({service:row.service,feature:row.feature,revisions:row.publishedRevisions})):null;
+ api.availableFeatures=d.features.map(row=>row.feature);
  window.renderAuditCost?.();
 }
 document.addEventListener('DOMContentLoaded',()=>{

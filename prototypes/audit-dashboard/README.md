@@ -204,13 +204,13 @@ A legenda de ações agora é fixa, sem botões de ocultar séries. As cinco aç
 
 Tooltip do gráfico renderizado diretamente no body, com posição fixa e camada acima dos painéis, fora do contêiner com rolagem. Abre no mouse, foco ou clique; respeita as bordas da tela e fecha com Escape, rolagem, redimensionamento ou clique fora.
 
-### Simulador de economia — fluxo simplificado
+### Simulador de economia — quantidade de itens editável
 
-Selecionar uma feature → informar valor da hora, minutos manuais e minutos pelo portal por revisão → visualizar seis indicadores e um gráfico comparativo. A tabela de premissas, os pesos e os cenários foram retirados. Tempos iniciais são exemplos fictícios editáveis, mantidos por serviço/feature somente durante a sessão. O custo da hora é compartilhado.
+Selecionar uma feature da lista → informar quantidade de itens, valor da hora e minutos por item nos dois processos → visualizar seis indicadores e um gráfico. A lista mantém as features conhecidas do protótipo e acrescenta códigos disponíveis nos dados importados ou na resposta da API, sem duplicatas; PACKAGE é excluído. A seleção não é texto livre.
 
-Revisões = DISTINCT(conta, serviço, feature, recurso, revisão) em PUBLISHED/PROMOTED no recorte, excluindo PACKAGE e revisão ausente. Horas = revisões × minutos por revisão / 60. Economia = (horas manuais − horas pelo portal) × valor da hora. Redução usa custo manual como denominador; sem base positiva mostra traço. Se o portal for mais caro, a tela mostra horas adicionais, custo adicional e aumento estimado. Revisões em vários ambientes contam uma vez.
+Quantidade é um inteiro informado pelo usuário (zero a um milhão), inicialmente 1. Não é obtida de revisões, publicações ou eventos e não muda ao alterar os filtros do dashboard. Quantidade e tempos são mantidos por feature somente durante a sessão; valor da hora é compartilhado. Horas = quantidade × minutos por item / 60; economia = diferença de horas × valor da hora. Redução usa custo manual como denominador e, sem base positiva, mostra traço. Custo/esforço adicional é exibido quando o portal fica mais caro.
 
-A API atual fornece apenas publishedRevisions total. Enquanto faltar revisionsByFeature (service, feature, publishedRevisions), a simulação por feature mostra indisponibilidade; não distribui o total proporcionalmente aos eventos. Demonstração/importação calculam a distribuição dos eventos reais carregados ou fictícios. Não mede esforço humano pela duração entre ambientes, não inclui infraestrutura/manutenção e não representa economia financeira comprovada. Limpar dados descarta as premissas da sessão.
+A simulação funciona sem dados de auditoria, sem revisões por feature e sem conexão com a API, usando a lista conhecida. Filtrar ou trocar dados não substitui a quantidade informada. A API contribui somente com nomes/códigos de features disponíveis. Limpar dados restaura as premissas iniciais. Valores iniciais são exemplos editáveis; não inclui infraestrutura/manutenção nem comprova economia financeira real.
 
 ## Refinamento de consolidação e consultas
 

@@ -14,7 +14,9 @@ $('api-url').value='https://audit.example';$('api-workspace').value='workspace-o
 $('api-connection').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();
 assert.equal(calls.length,2);assert.equal(calls[0].opts.headers.authorization,'Bearer secret');assert.equal($('api-token').value,'');
 assert.match($('kpis').textContent,/66,7%/);assert.match($('user-ranking').textContent,/<img/);assert.equal($('user-ranking').querySelector('img'),null);
-assert.equal(w.localStorage.length,0);assert.match($('daily').textContent,/—/);assert.match($('cost-basis').textContent,/4 revisões/);
+assert.equal(w.localStorage.length,0);assert.match($('daily').textContent,/—/);assert.match($('cost-basis').textContent,/1 itens informados/);
+$('cost-item-quantity').value='7';$('cost-item-quantity').dispatchEvent(new w.Event('input'));
+assert.equal($('cost-metrics').querySelector('strong').textContent,'7');
 assert.match($('type-chart').textContent,/Outros eventos/);
 const apiOther=[...$('type-chart').querySelectorAll('.action-breakdown-row')].find(row=>row.textContent.includes('Outros eventos'));
 assert.match(apiOther.textContent,/4/);assert.match(apiOther.textContent,/25%/);
@@ -63,7 +65,7 @@ assert.match($('feature-action-chart').querySelector('.feature-column').getAttri
 $('feature-choice').value='MENU';$('feature-choice').dispatchEvent(new w.Event('change'));await tick();
 assert.match($('feature-action-chart').querySelectorAll('.feature-column')[1].getAttribute('aria-label'),/Atualizações: 2/);
 $('feature-choice').value='';$('feature-choice').dispatchEvent(new w.Event('change'));await tick();
-mode='missing';$('week').value='2026-11-28';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('kpis').textContent,/ainda não consolidado/);assert.equal(w.AuditInsights.ready,false);
+mode='missing';$('week').value='2026-11-28';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('kpis').textContent,/ainda não consolidado/);assert.equal(w.AuditInsights.ready,false);assert.equal($('cost-item-quantity').value,'7');assert.equal($('cost-metrics').querySelectorAll('.metric').length,6);
 mode='denied';$('week').value='2026-11-27';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('api-status').textContent,/não autorizado/);assert.doesNotMatch($('kpis').textContent,/Pacotes criados/);
 $('demo').click();assert.equal(w.AuditInsights.active,false);assert.match($('data-status').textContent,/fictícios/);
 const demoFeatureRows=[...$('summary-panel-1').querySelectorAll('.feature-summary-row')];
