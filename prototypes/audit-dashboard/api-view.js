@@ -11,16 +11,16 @@ const api=window.AuditInsights={active:false,revisions:0,refresh,disconnect};
 const empty=text=>'<div class="empty">'+esc(text)+'</div>';
 const metric=(label,value,caption='No período selecionado')=>'<article class="metric"><span>'+esc(label)+'</span><strong>'+esc(num(value))+'</strong><small>'+esc(caption)+'</small></article>';
 function clearView(message){
- api.revisions=0;api.ready=false;
+ api.revisions=0;api.revisionFeatures=null;api.ready=false;
  for(const id of ['kpis','daily','daily-total','type-chart','action-metrics','feature-action-chart','changes-by-feature','user-ranking','delivery-timelines','cost-metrics','cost-comparison','activity-summary','activity-summary-total'])$(id).innerHTML=empty(message);
  $('feature-rows').innerHTML='<tr><td colspan="9">'+esc(message)+'</td></tr>';
  $('account-ranking').innerHTML='<tr><td colspan="11">'+esc(message)+'</td></tr>';
  $('account-ranking-caption').textContent='Ranking de contas indisponível enquanto os dados não forem carregados.';
  $('change-count').textContent='—';$('feature-tabs').replaceChildren();$('feature-choice').replaceChildren();
- $('cost-basis').textContent=message;
+ $('cost-basis').textContent=message;window.renderAuditCost?.();
 }
 function disconnect(){
- request?.abort();sequence++;connection=null;api.active=false;api.ready=false;api.revisions=0;cache=null;signature='';
+ request?.abort();sequence++;connection=null;api.active=false;api.ready=false;api.revisions=0;api.revisionFeatures=null;cache=null;signature='';
  for(const id of ['account','service','feature','environment'])$(id).disabled=false;
  $('api-token').value='';$('api-status').textContent='Desconectado. Selecione demonstração ou importe dados para continuar.';
 }
@@ -121,8 +121,9 @@ function render([overview,motor]){
  $('account-ranking').innerHTML='<tr><td colspan="11">Ranking de contas indisponível nesta consulta. A API precisa fornecer o ranking administrativo global.</td></tr>';
  $('account-ranking-caption').textContent='A consulta atual retorna uma conta; não permite calcular participação entre contas.';
  $('delivery-timelines').innerHTML=empty('Indicador indisponível: trajetória da revisão ainda não definida na fonte.');
- api.revisions=d.publishedRevisions;window.renderAuditCost?.();
- $('cost-basis').textContent='Base da API: '+num(d.publishedRevisions)+' revisões publicadas no recorte. '+state[metadata.availability]+'. Tempos e valor da hora são premissas de simulação.';
+ api.revisions=d.publishedRevisions;
+ api.revisionFeatures=Array.isArray(d.revisionsByFeature)?d.revisionsByFeature.map(row=>({service:row.service,feature:row.feature,revisions:row.publishedRevisions})):null;
+ window.renderAuditCost?.();
 }
 document.addEventListener('DOMContentLoaded',()=>{
  $('api-connection').addEventListener('submit',event=>{

@@ -134,25 +134,15 @@ let selectedServiceTab='';
 let selectedChartFeature='';
 let selectedSummaryTab=0;
 function renderCostSimulator(){
- if(window.AuditInsights?.active&&!window.AuditInsights.ready){$('cost-metrics').innerHTML='';$('cost-comparison').innerHTML='';$('cost-basis').textContent='Sem dados consolidados para simular.';return;}
- const inputs=['hourly-cost','manual-minutes','portal-minutes'].map(id=>$(id));
- const valid=inputs.every(input=>input.value.trim()!==''&&input.validity.valid&&Number.isFinite(Number(input.value)));
- $('cost-error').hidden=valid;
- if(!valid){$('cost-metrics').innerHTML='';$('cost-comparison').innerHTML='';$('cost-basis').textContent='Ajuste as premissas para calcular a estimativa.';return;}
- const [hourly,manualMinutes,portalMinutes]=inputs.map(input=>Number(input.value));
+ const api=window.AuditInsights;
+ const context=$('week').value+' a '+$('end').value+' · '+($('account').value||'Sem conta')+' · '+($('service').value||'Todos os serviços')+' · '+($('feature').value||'Todas as features')+' · '+($('environment').value||'Todos os ambientes');
+ if(api?.active){window.AuditCost.render({rows:api.revisionFeatures??null,ready:api.ready,totalRevisions:api.revisions,context:'API · '+context});return;}
  const published=scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision!=null&&['PUBLISHED','PROMOTED'].includes(e.eventType));
- const revisions=window.AuditInsights?.active ? window.AuditInsights.revisions : countDistinct(published,e=>JSON.stringify([identity(e),e.resourceRevision]));
- const manualHours=revisions*manualMinutes/60,portalHours=revisions*portalMinutes/60;
- const manualCost=manualHours*hourly,portalCost=portalHours*hourly,saving=manualCost-portalCost;
- const money=value=>value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
- const decimal=value=>value.toLocaleString('pt-BR',{maximumFractionDigits:1});
- const reduction=manualCost>0?(saving/manualCost*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
- $('cost-metrics').innerHTML=metric('Revisões publicadas',revisions,'Uma vez por recurso e revisão no período')+metric('Horas poupadas',decimal(manualHours-portalHours)+' h','Esforço manual menos esforço pelo portal')+metric(saving<0?'Custo adicional estimado':'Economia estimada',money(Math.abs(saving)),saving<0?'Portal acima do cenário manual':'Diferença estimada entre os cenários')+metric('Redução estimada',reduction,'Em relação ao custo manual informado');
- const maxCost=Math.max(manualCost,portalCost,1);
- $('cost-comparison').innerHTML=!(loaded||window.AuditInsights?.ready)?empty('Carregue dados para simular os custos.'):!revisions?empty('Nenhuma revisão publicada identificada neste recorte.'): '<div class="cost-chart" aria-label="Comparação dos custos estimados"><div class="cost-chart-row"><div><strong>Processo manual</strong><span>'+decimal(manualHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+manualCost/maxCost*100+'%;background:#b78024"></div></div><strong>'+money(manualCost)+'</strong></div><div class="cost-chart-row"><div><strong>Pelo portal</strong><span>'+decimal(portalHours)+' horas de trabalho estimadas</span></div><div class="cost-track"><div style="width:'+portalCost/maxCost*100+'%;background:#0a867c"></div></div><strong>'+money(portalCost)+'</strong></div></div>';
- const missing=countDistinct(scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision==null&&['PUBLISHED','PROMOTED'].includes(e.eventType)),e=>e.identifier);
- $('cost-basis').textContent='Base: '+number(revisions)+' revisões distintas com publicação ou promoção concluída no período e filtros selecionados. A mesma revisão em vários ambientes conta uma vez. '+number(missing)+' eventos sem número de revisão foram excluídos. Quantidades '+(demoMode?'fictícias de demonstração.':'da exportação carregada.');
+ const rows=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,events])=>({service:events[0].microserviceCode,feature:events[0].featureCode,revisions:countDistinct(published.filter(e=>e.microserviceCode===events[0].microserviceCode&&e.featureCode===events[0].featureCode),e=>JSON.stringify([e.accountIdentifier,identity(e),e.resourceRevision]))}));
+ const missing=scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision==null&&['PUBLISHED','PROMOTED'].includes(e.eventType)).length;
+ window.AuditCost.render({rows,ready:loaded,missing,context:(demoMode?'Demonstração fictícia':'Exportação')+' · '+context});
 }
+
 function render() {
  hideChartTooltip();
  if(window.AuditInsights?.active){weekDays();window.AuditInsights.refresh();return;}
@@ -363,7 +353,7 @@ document.addEventListener('pointerdown',event=>{if(!event.target.closest('.featu
 document.addEventListener('keydown',event=>{if(event.key==='Escape')hideChartTooltip();});
 window.addEventListener('scroll',hideChartTooltip,true);
 window.addEventListener('resize',hideChartTooltip);
-for(const id of ['hourly-cost','manual-minutes','portal-minutes'])$(id).addEventListener('input',renderCostSimulator);
+
 $('feature-choice').addEventListener('change',()=>{selectedChartFeature=$('feature-choice').value;render();});
 $('feature-tabs').addEventListener('click',event=>{
  const tab=event.target.closest('[data-service-tab]');if(!tab)return;
@@ -381,7 +371,7 @@ $('account').addEventListener('change',()=>{refreshOptions();render();});
 $('service').addEventListener('change',()=>{refreshOptions();render();});
 for(const id of ['feature','environment','week','period','end'])$(id).addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
- window.AuditInsights?.disconnect();
+ window.AuditInsights?.disconnect();window.AuditCost?.reset();
  events=[];types=new Map();loaded=false;scoped=[];demoMode=false;setOptions('account',[],'Importe dados para selecionar');refreshOptions();
  $('clear').disabled=true;$('error').hidden=true;document.querySelector('.badge').textContent='PROTÓTIPO · SEM DADOS';$('data-status').textContent='Aguardando dados de auditoria';
  $('data-caption').textContent='Nenhum número foi simulado. Importe uma exportação autorizada de eventos e catálogo.';render();
