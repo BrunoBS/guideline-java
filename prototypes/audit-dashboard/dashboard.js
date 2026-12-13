@@ -142,7 +142,7 @@ function renderCostSimulator(){
  const context=$('week').value+' a '+$('end').value+' · '+($('account').value||'Sem conta')+' · '+($('service').value||'Todos os serviços')+' · '+($('feature').value||'Todas as features')+' · '+($('environment').value||'Todos os ambientes');
  if(api?.active){window.AuditCost.render({rows:api.revisionFeatures??null,ready:api.ready,totalRevisions:api.revisions,context:'API · '+context});return;}
  const published=scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision!=null&&['PUBLISHED','PROMOTED'].includes(e.eventType));
- const rows=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,events])=>({service:events[0].microserviceCode,feature:events[0].featureCode,revisions:countDistinct(published.filter(e=>e.microserviceCode===events[0].microserviceCode&&e.featureCode===events[0].featureCode),e=>JSON.stringify([e.accountIdentifier,identity(e),e.resourceRevision]))}));
+ const rows=group(scoped.filter(e=>e.featureCode!=='PACKAGE'),e=>JSON.stringify([e.microserviceCode,e.featureCode])).map(([,events])=>({service:events[0].microserviceCode,feature:events[0].featureCode,missing:events.filter(e=>e.resourceRevision==null&&['PUBLISHED','PROMOTED'].includes(e.eventType)).length,revisions:countDistinct(published.filter(e=>e.microserviceCode===events[0].microserviceCode&&e.featureCode===events[0].featureCode),e=>JSON.stringify([e.accountIdentifier,identity(e),e.resourceRevision]))}));
  const missing=scoped.filter(e=>e.featureCode!=='PACKAGE'&&e.resourceRevision==null&&['PUBLISHED','PROMOTED'].includes(e.eventType)).length;
  window.AuditCost.render({rows,ready:loaded,missing,context:(demoMode?'Demonstração fictícia':'Exportação')+' · '+context});
 }

@@ -204,14 +204,13 @@ A legenda de ações agora é fixa, sem botões de ocultar séries. As cinco aç
 
 Tooltip do gráfico renderizado diretamente no body, com posição fixa e camada acima dos painéis, fora do contêiner com rolagem. Abre no mouse, foco ou clique; respeita as bordas da tela e fecha com Escape, rolagem, redimensionamento ou clique fora.
 
-### Simulador de economia
-Premissas por serviço/feature: minutos manuais e pelo portal, com seletor de unidade minutos/horas. Valores iniciais são exemplos fictícios editáveis: chaves 20/5, menus 60/15, itens de menu 15/4, toggles 10/2, rotas 45/10, regras 120/30; demais features 60/10. A unidade é de apresentação; o modelo conserva minutos para não alterar o resultado ao alternar a unidade. Pesos opcionais simples/média/alta iniciam em 1/1,5/2 e multiplicam ambos os processos. A tela mostra os tempos finais aplicados. Não infere complexidade nem esforço humano da duração entre criação/publicação.
+### Simulador de economia — fluxo simplificado
 
-Revisões = DISTINCT(conta, serviço, feature, recurso, revisão) em PUBLISHED/PROMOTED no recorte; exclui PACKAGE e revisão ausente. Horas manuais/portal = revisões × minutos efetivos / 60. Economia = (horas manuais − portal) × valor da hora. Redução usa custo manual como denominador; sem base positiva fica traço. Custos adicionais e horas adicionais são exibidos, preservando os saldos negativos na tabela de cenários.
+Selecionar uma feature → informar valor da hora, minutos manuais e minutos pelo portal por revisão → visualizar seis indicadores e um gráfico comparativo. A tabela de premissas, os pesos e os cenários foram retirados. Tempos iniciais são exemplos fictícios editáveis, mantidos por serviço/feature somente durante a sessão. O custo da hora é compartilhado.
 
-O usuário pode guardar até três cenários em memória, com recorte, revisões e premissas usados. Alterar os filtros não modifica cenários guardados. Restaurar reaplica somente premissas aos dados atuais. Limpar dados também descarta os cenários e as premissas. Não usa localStorage, não inclui infraestrutura/manutenção e não comprova economia financeira real.
+Revisões = DISTINCT(conta, serviço, feature, recurso, revisão) em PUBLISHED/PROMOTED no recorte, excluindo PACKAGE e revisão ausente. Horas = revisões × minutos por revisão / 60. Economia = (horas manuais − horas pelo portal) × valor da hora. Redução usa custo manual como denominador; sem base positiva mostra traço. Se o portal for mais caro, a tela mostra horas adicionais, custo adicional e aumento estimado. Revisões em vários ambientes contam uma vez.
 
-O contrato atual da API oferece apenas publishedRevisions total; não distribuir esse total proporcionalmente às publicações. A simulação por feature fica indisponível enquanto faltar a distribuição distinta por serviço/feature. O cliente aceita, quando o contrato for estendido, revisionsByFeature com service, feature e publishedRevisions; isso é suporte opcional do protótipo, não endpoint já implementado. Demonstração/importação calculam essa distribuição diretamente dos eventos.
+A API atual fornece apenas publishedRevisions total. Enquanto faltar revisionsByFeature (service, feature, publishedRevisions), a simulação por feature mostra indisponibilidade; não distribui o total proporcionalmente aos eventos. Demonstração/importação calculam a distribuição dos eventos reais carregados ou fictícios. Não mede esforço humano pela duração entre ambientes, não inclui infraestrutura/manutenção e não representa economia financeira comprovada. Limpar dados descarta as premissas da sessão.
 
 ## Refinamento de consolidação e consultas
 
