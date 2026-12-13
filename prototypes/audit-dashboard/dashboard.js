@@ -223,12 +223,6 @@ function render() {
   return {root,terminal,timedOut:terminals.some(e=>types.get(e.eventType).outcome==='TIMEOUT'),status:real.length>1?'CONFLICT':terminal?types.get(terminal.eventType).outcome:'NO_OUTCOME'};
  });
  const ended=summaries.filter(s=>['SUCCESS','FAILURE','TIMEOUT'].includes(s.status));
- const timedExecutions=ended.map(s=>{
-  const start=demoMode?window.AUDIT_DEMO_EXECUTION_STARTS?.[s.root.identifier]:null;
-  const minutes=start&&s.terminal?(Date.parse(s.terminal.occurredAt)-Date.parse(start))/60000:null;
-  return {...s,minutes};
- }).filter(s=>s.minutes!=null&&s.minutes>=0);
- const duration=timedExecutions.length?timedExecutions.reduce((n,s)=>n+s.minutes,0)/timedExecutions.length:null;
  const packages=group(ended.filter(s=>s.root.featureCode==='PACKAGE'),s=>identity(s.root)).map(([,rows])=>
   [...rows].sort((a,b)=>Date.parse(a.terminal.occurredAt)-Date.parse(b.terminal.occurredAt)).at(-1));
  const packageSuccess=packages.filter(s=>s.status==='SUCCESS').length;
@@ -239,6 +233,17 @@ function render() {
   const root=rootsById.get(e.originEventIdentifier);
   return (e.changeIdentifier?.trim()||(root?.accountIdentifier===e.accountIdentifier?root.changeIdentifier?.trim():'')||'');
  };
+ const packageWithChange=packages.filter(item=>changeOf(item.root)||changeOf(item.terminal)).length;
+ const packageExecutingUsers=countDistinct(packages.filter(item=>action(item.root)&&item.root.actorIdentifier.trim()),item=>item.root.actorIdentifier);
+ const averageDuration=statuses=>{
+  const values=packages.filter(item=>statuses.includes(item.status)).map(item=>{
+   const started=demoMode?window.AUDIT_DEMO_EXECUTION_STARTS?.[item.root.identifier]:null;
+   return started?(Date.parse(item.terminal.occurredAt)-Date.parse(started))/60000:null;
+  }).filter(minutes=>minutes!==null&&Number.isFinite(minutes)&&minutes>=0);
+  return values.length?values.reduce((total,value)=>total+value,0)/values.length:null;
+ };
+ const successfulDuration=averageDuration(['SUCCESS']);
+ const failedDuration=averageDuration(['FAILURE','TIMEOUT']);
  const changeEvents=scoped.filter(e=>changeOf(e));
  const featureLabel=code=>({PARAMETER_KEY:'Chaves',MENU:'Menus',MENU_ITEM:'Itens de menu',TOGGLE:'Toggles',ROUTE:'Rotas',RULE:'Regras',WORKSPACE:'Workspaces',APPLICATION:'Aplicações',ACCOUNT:'Contas',ENVIRONMENT:'Ambientes'}[code]||code);
  $('change-count').textContent=loaded?number(countDistinct(changeEvents,changeOf)):'—';
@@ -268,8 +273,12 @@ function render() {
   metric('Pacotes executados com sucesso',packageSuccess,'Último desfecho considerado por pacote')+
   metric('Pacotes executados com falha',packageFailures,'Inclui encerramento por timeout')+
   metric('Taxa de sucesso',packageExecuted?(packageSuccess/packageExecuted*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—','Sucessos sobre pacotes executados')+
-  metric('Tempo médio de execução',duration==null?'—':number(Math.round(duration))+' min','Início efetivo até sucesso ou falha')+
-  metric('Recursos processados',processedResources,'Recursos com resultado, por agrupamento'))+
+  metric('Tempo médio das execuções com sucesso',successfulDuration==null?'—':number(Math.round(successfulDuration))+' min','Somente execuções com início efetivo registrado')+
+  metric('Tempo médio das execuções com falha',failedDuration==null?'—':number(Math.round(failedDuration))+' min','Inclui timeout; exige início efetivo registrado')+
+  metric('Recursos processados',processedResources,'Recursos com resultado, por agrupamento')+
+  metric('Pacotes executados com identificador de mudança',packageWithChange,'Identificador informado no início ou no desfecho')+
+  metric('Pacotes executados sem identificador de mudança',packageExecuted-packageWithChange,'Nulo, vazio ou somente espaços')+
+  metric('Usuários que executaram pacotes',packageExecutingUsers,'Usuários distintos no evento inicial; exclui atores técnicos conhecidos'))+
  '<section class="summary-group">'+renderFeatureSummary(summaryRows)+'</section>'+
  '<section class="summary-group">'+renderStructureSummary(summaryRows,countDistinct(origins,e=>e.actorIdentifier))+'</section>';
  document.querySelectorAll('#kpis .summary-group').forEach((panel,i)=>{

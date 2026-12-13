@@ -259,3 +259,12 @@ Na demonstração/importação, reativações contam ACTIVATED ou REACTIVATED; o
 ## Linhas da aba Estrutura
 
 Workspaces, aplicações e ambientes mostram uma linha por serviço/feature com Criadas, Atualizadas, Desativadas e Outros. Outros contém todos os eventos fora de CREATED, UPDATED e DEACTIVATED (incluindo ativações, publicações e falhas); as quatro categorias somam os eventos daquele recurso no recorte. A linha Usuários exibe separadamente usuários ativos distintos no período. O layout reutiliza o padrão visual de Features, com rolagem horizontal para manter os quatro cards juntos em telas menores. As mesmas regras são aplicadas na demonstração/importação e no modo API.
+
+
+## Motor: 12 indicadores, quatro por linha
+
+O resumo do motor contém 12 cards em três linhas de quatro. Em telas pequenas, rolagem horizontal mantém quatro cards por linha. A média geral foi substituída por médias de sucesso e de falha (inclui timeout), somente com início efetivo conhecido. O mock fornece esses horários fictícios; importação sem início efetivo mostra traço.
+
+Na demonstração/importação, pacotes executados mantêm o último desfecho válido por conta/serviço/feature/recurso entre as solicitações do período. Os dois novos indicadores de mudança usam exatamente esse conjunto: com identificador no início ou no desfecho (trim não vazio) e sem identificador; a soma coincide com executados. Usuários que executaram pacotes são atores distintos dos eventos iniciais desse conjunto, pela mesma regra do ranking de usuários: ator informado, origem nula e outcome NONE; AUDIT_RECONCILER é o ator técnico explicitamente excluído. Outros atores técnicos dependem de classificação na fonte.
+
+No modo API, os novos campos opcionais do motor são averageSuccessfulExecutionMs, averageFailedExecutionMs, packagesWithChangeIdentifier, packagesWithoutChangeIdentifier e executingUsers. São expectativas futuras do cliente; o backend atual ainda não os expõe. Ausência aparece como traço, sem inferir médias segmentadas a partir da média geral nem confundir campos ausentes com zero.

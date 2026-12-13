@@ -5,8 +5,9 @@ const dom=new JSDOM(fs.readFileSync(base+'index.html','utf8'),{runScripts:'outsi
 const w=dom.window,d=w.document,$=id=>d.getElementById(id),tick=()=>new Promise(r=>setImmediate(r));
 const metadata={availability:'READY',processedDays:7,expectedDays:7,warnings:[],updatedAt:'2026-12-07T03:00:00Z'};
 const data={auditedEvents:16,userActions:8,activeUsers:3,changes:2,publishedRevisions:4,resourcesWithActions:7,featuresWithActions:1,resourcesEdited:2,resourcesProcessed:5,packagesCancelled:1,activity:[{day:'2026-11-30',auditedEvents:12,userActions:8,consolidated:true,pending:false},{day:'2026-12-01',auditedEvents:null,userActions:null,consolidated:false,pending:false}],features:[{service:'config',feature:'PARAMETER_KEY',created:4,updated:2,deactivated:1,deleted:1,published:4,events:16,distinctResources:7}],topUsers:[{actor:'<img src=x onerror=alert(1)>',actions:8}],changesByFeature:[{service:'config',feature:'PARAMETER_KEY',changes:2}]};
+const motorData={executedPackages:12,successfulPackages:8,failedPackages:4,successRate:66.666,averageExecutionMs:null};
 let mode='ready',calls=[];
-w.fetch=async(url,opts)=>{calls.push({url,opts});if(mode==='denied')return {ok:false,status:403};if(mode==='network')throw new TypeError('network');return {ok:true,json:async()=>({metadata:{...metadata,availability:mode==='missing'?'NOT_PROCESSED':mode==='partial'?'PARTIAL':'READY'},data:mode==='missing'?null:url.includes('/motor?')?{executedPackages:12,successfulPackages:8,failedPackages:4,successRate:66.666,averageExecutionMs:null}:data})};};
+w.fetch=async(url,opts)=>{calls.push({url,opts});if(mode==='denied')return {ok:false,status:403};if(mode==='network')throw new TypeError('network');return {ok:true,json:async()=>({metadata:{...metadata,availability:mode==='missing'?'NOT_PROCESSED':mode==='partial'?'PARTIAL':'READY'},data:mode==='missing'?null:url.includes('/motor?')?motorData:data})};};
 w.structuredClone=structuredClone;w.eval(fs.readFileSync(base+'cost-simulator.js','utf8'));w.eval(fs.readFileSync(base+'api-view.js','utf8'));w.eval(fs.readFileSync(base+'demo-data.js','utf8'));w.eval(fs.readFileSync(base+'dashboard.js','utf8'));
 (async()=>{await tick();
 $('api-url').value='https://audit.example';$('api-workspace').value='workspace-one';$('api-token').value='secret';
@@ -37,7 +38,17 @@ assert.deepEqual(apiStructures.map(row=>row.dataset.feature),['WORKSPACE','APPLI
 for(const row of apiStructures)assert.deepEqual([...row.querySelectorAll('.metric > span')].map(el=>el.textContent),['Criadas','Atualizadas','Desativadas','Outros']);
 assert.equal($('summary-panel-2').querySelector('.users-summary-row strong').textContent,'3');
 $('summary-tab-1').click();await tick();
+assert.equal($('summary-panel-0').querySelectorAll('.metric').length,12);
+const motorCard=label=>[...$('summary-panel-0').querySelectorAll('.metric')].find(card=>card.querySelector('span').textContent===label);
+assert.equal(motorCard('Pacotes executados com identificador de mudança').querySelector('strong').textContent,'—');
+assert.equal(motorCard('Usuários que executaram pacotes').querySelector('strong').textContent,'—');
+Object.assign(motorData,{averageSuccessfulExecutionMs:600000,averageFailedExecutionMs:1200000,packagesWithChangeIdentifier:7,packagesWithoutChangeIdentifier:5,executingUsers:3});
 $('service').value='config';$('service').dispatchEvent(new w.Event('change'));await tick();assert.match(calls.at(-1).url,/microserviceCode=config/);
+assert.equal(motorCard('Tempo médio das execuções com sucesso').querySelector('strong').textContent,'10 min');
+assert.equal(motorCard('Tempo médio das execuções com falha').querySelector('strong').textContent,'20 min');
+assert.equal(motorCard('Pacotes executados com identificador de mudança').querySelector('strong').textContent,'7');
+assert.equal(motorCard('Pacotes executados sem identificador de mudança').querySelector('strong').textContent,'5');
+assert.equal(motorCard('Usuários que executaram pacotes').querySelector('strong').textContent,'3');
 assert.equal($('summary-panel-1').querySelector('[data-feature="PARAMETER_KEY"] [data-indicator="reactivated"] strong').textContent,'0');
 data.granularity='MONTH';data.activity=[{day:'2026-11-01',startDate:'2026-11-01',endDate:'2026-11-30',auditedEvents:12,userActions:8,partial:true,pending:false}];
 mode='partial';$('week').value='2026-11-29';$('week').dispatchEvent(new w.Event('change'));await tick();assert.match($('api-status').textContent,/Cobertura parcial/);assert.equal($('granularity').textContent,'Por mês');assert.match($('daily').querySelector('.day').title,/Dados parciais/);assert.match(calls.at(-1).url,/granularity=AUTO/);
